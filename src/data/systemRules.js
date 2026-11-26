@@ -81,7 +81,8 @@ export const systemRulesData = {
       { name: "즉사", category: "지속 피해", description: "매 턴 현재 생명력 20% 피해, 만료/2중첩 시 즉시 사망" },
       { name: "출혈", category: "지속 피해", description: "매 턴 시전자 공격력 60% 관통 피해 (중첩당 피해 증가, 최대 5중첩)" },
       { name: "화상", category: "지속 피해", description: "매 턴 시전자 공격력 80% 피해" },
-      { name: "중독", category: "지속 피해", description: "매 턴 대상 최대 생명력 6% 피해 (최대 시전자 공격력 150% 제한)" }
+      { name: "중독", category: "지속 피해", description: "매 턴 대상 최대 생명력 6% 피해 (최대 시전자 공격력 150% 제한)" },
+      { name: "홍염", category: "지속 피해", description: "매 턴 시전자 공격력 120% 피해 (화상 효과로 간주)" }
     ],
     survival_effects: [
       { name: "피해 면역", category: "생존", description: "지정 턴 동안 특정/모든 피해 무시 (관통/턴감으로 파훼 가능)" },
@@ -115,7 +116,12 @@ export const systemRulesData = {
       { name: "반점", description: "주는 피해량 30% 및 방어력 50% 증가" },
       { name: "칠흑의 낙인", description: "쥬다스 공격 시 대상에게 추가 피해 (각 라운드 공격력이 가장 높은 적군 3명에게 고정)" },
       { name: "각성 게이지 감소", description: "대상의 각성 게이지를 지정 수치만큼 감소" },
-      { name: "각성 게이지 강탈", description: "대상의 각성 게이지를 지정 수치만큼 빼앗고, 강탈한 수치만큼 자신의 각성 게이지 증가" }
+      { name: "각성 게이지 강탈", description: "대상의 각성 게이지를 지정 수치만큼 빼앗고, 강탈한 수치만큼 자신의 각성 게이지 증가" },
+      { name: "[표식 : 실타래](중첩)", description: "2중첩 시 발동 — 대상 턴제 버프 감소 1턴 및 시전자 공격력 20% 추가 고정 피해, 자신 마법 공격력 15% 증가 1중첩 (최대 8중첩)" },
+      { name: "마력 고치", description: "3개 보유 시 모두 소모하고 모든 피해 무효화 [피격 4회] 및 모든 행동 제어 해제" },
+      { name: "수정 결정", description: "지정 횟수만큼 피격 시 터지며 고정 피해 및 100% 확률로 쿨타임 증가 14초" },
+      { name: "수정 공명", description: "대상에게 적용된 수정 결정의 피격 횟수를 지정 횟수만큼 감소" },
+      { name: "신체 강화 : 수정룡", description: "밀리아의 기본 방어력과 생명력 상승" }
     ]
   }
 };

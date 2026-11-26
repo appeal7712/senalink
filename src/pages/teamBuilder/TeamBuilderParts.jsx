@@ -586,8 +586,9 @@ function CheckReq({ req }) {
         {req.have.map((h) => (
           <span key={h.role} className={`tb-ck-chip ${h.short ? 'is-short' : 'is-on'}`}>
             <i aria-hidden="true">{h.short ? '✕' : '✓'}</i>
-            {h.role} <b>{h.n}명</b>{h.boosted ? <small>({h.boostedBy ? `${h.boostedBy} ` : ''}+1)</small> : null}
-            {h.short ? <em>{h.short}명 부족</em> : null}
+            {/* 부족하면 현재 인원은 빼고 부족한 수만(「마법형 1명 2명 부족」이 헷갈림 — 밍봉 2026-11-26) */}
+            {h.role} {h.short ? <em>{h.short}명 부족</em> : <b>{h.n}명</b>}
+            {h.boosted ? <small>({h.boostedBy ? `${h.boostedBy} ` : ''}+1)</small> : null}
           </span>
         ))}
         <span className={`tb-ck-state ${req.met ? 'is-on' : 'is-off'}`}>{req.met ? '발동' : '미발동'}</span>

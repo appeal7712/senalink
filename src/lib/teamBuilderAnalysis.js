@@ -16,7 +16,7 @@ const ROLE_BY_KR = {
 const CC_NAMES = new Set([
   '기절', '마비', '감전', '빙결', '빙극', '침묵', '수면', '깊은 수면', '석화', '실명', '공포', '오라', '혼란', '진탕',
 ]);
-const DOT_NAMES = new Set(['출혈', '화상', '중독', '극독', '즉사', '출혈 폭발', '용염']);
+const DOT_NAMES = new Set(['출혈', '화상', '중독', '극독', '즉사', '출혈 폭발', '용염', '홍염']);
 
 const DURATION_TOKEN_RE = /^(상시|\d+\s*턴\s*지속|\d+\s*턴지속|\d+\s*턴|피격\s*\d+회|타격\s*\d+회|\d+%\s*확률|최대\s*\d+\s*(?:중첩|개)|전투당\s*\d+회\s*발동|해제 불가|\d+회 부여|피격 \d+회 감소)$/;
 
@@ -40,11 +40,25 @@ export function skillSlotLabel(skill) {
   return '스킬';
 }
 
+/**
+ * 툴팁 이름 → 엔진 이름 별칭까지. 스킬 문장은 「[표식 : 실타래]」를 「실타래」로, 「신체 강화 - 수정룡」처럼 「-」로 읽는데
+ * 툴팁은 「[표식 : 실타래](중첩)」 · 「신체 강화 : 수정룡」이라 그대로는 툴팁 · 고유 효과(rareSet) 판정이 안 걸림(바엘 · 밀리아 2026-11-26).
+ */
+function tooltipKeys(k) {
+  const key = normKey(k);
+  const out = [key];
+  const bare = key.replace(/^\[\s*표식\s*:\s*([^\]]+?)\s*\]\s*/, '$1');
+  if (bare !== key) out.push(normKey(bare));
+  if (/\s:\s/.test(key)) out.push(normKey(key.replace(/\s:\s/, ' - ')));
+  return out;
+}
+
 function heroTooltips(hero) {
   const map = {};
   for (const s of hero?.skills || []) {
     for (const [k, v] of Object.entries(s.tooltips || hero.tooltips || {})) {
-      if (k && v && !map[normKey(k)]) map[normKey(k)] = String(v);
+      if (!k || !v) continue;
+      for (const key of tooltipKeys(k)) if (!map[key]) map[key] = String(v);
     }
   }
   return map;
@@ -321,7 +335,12 @@ function makeEntries({ hero, skill, target: rawTarget, raw, source, tips, rareSe
     const key = stacking ? `${normKey(keyName).replace(/\(중첩\)$/, '')}(중첩)` : normKey(keyName);
     const category = classify(name);
     const tip = lookupTooltip(tips, stacking ? `${baseName}(중첩)` : baseName) || lookupTooltip(tips, baseName);
-    const tv = category === 'cc' || category === 'dot' ? { base: null, enhanced: null } : tooltipValue(tip);
+    /* 「[표식 : 실타래]」 같은 표식은 툴팁의 피해 수치(「공격력의 20%만큼 추가 고정 피해」)는 빼고 확률(「[100% 확률]」)만 뱃지로(밍봉 2026-11-26) */
+    const markLine = /\[\s*표식\s*:/.test(line);
+    const markChance = markLine ? String(tip || '').match(/([\d.]+)%\s*확률/) : null;
+    const tv = category === 'cc' || category === 'dot'
+      ? { base: null, enhanced: null }
+      : markLine ? { base: markChance ? Number(markChance[1]) : null, enhanced: null } : tooltipValue(tip);
     const direct = amount && /^[\d.]+%$/.test(amount) ? Number(amount.replace('%', '')) : pctInName;
     const enhanced = enhanceValues?.get(normKey(baseName)) ?? null;
     const rare = rareSet?.has(stacking ? key : normKey(baseName));
@@ -550,7 +569,7 @@ export function buildRareEffectSet(allHeroes) {
   const owners = new Map();
   for (const h of allHeroes || []) {
     const keys = new Set();
-    for (const s of h.skills || []) for (const k of Object.keys(s.tooltips || h.tooltips || {})) keys.add(normKey(k));
+    for (const s of h.skills || []) for (const k of Object.keys(s.tooltips || h.tooltips || {})) tooltipKeys(k).forEach((x) => keys.add(x));
     keys.forEach((k) => owners.set(k, (owners.get(k) || 0) + 1));
   }
   const rare = new Set();
@@ -1643,7 +1662,7 @@ const DUEL_STATS = [
   { id: 'guardMag', label: '마법 감쇄', re: /^마법 감쇄$/, buff: '마법 감쇄', debuff: null },
   { id: 'guard5', label: '5인 공격기 감쇄', re: /^5인 공격기 감쇄$/, buff: '5인 공격기 감쇄', debuff: null },
   { id: 'heal', label: '받는 회복량', re: /^받는 회복량$/ },
-  { id: 'barrier', label: '받는 보호막', re: /^받는 보호막$/ },
+  { id: 'barrier', label: '받는 보호막', re: /^받는 보호막량?$/ },
   { id: 'vulnPhys', label: '물리 취약', re: /^물리 취약$/, buff: null, debuff: '물리 취약' },
   { id: 'vulnMag', label: '마법 취약', re: /^마법 취약$/, buff: null, debuff: '마법 취약' },
 ];

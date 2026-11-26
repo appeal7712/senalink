@@ -192,7 +192,8 @@ if (r.status !== 0) throw new Error(`이미지 변환 실패 (python + Pillow �
 const addMeta = (file, key, value) => {
   const raw = fs.readFileSync(file, 'utf8');
   const meta = JSON.parse(raw);
-  meta[key] = value;
+  /* 기존 필드(negiRarity · negiRole · negiStar 등 카드 등급 · 역할 · 별 아이콘용) 보존 — 리메이크 · 각성 때 지워졌던 것 */
+  meta[key] = { ...meta[key], ...value };
   writeJson(file, meta, raw);
 };
 if (portrait) addMeta(CARD_META, id, { id, name, cardUrl: `/images/${id}/card.webp`, source: 'asset_portrait' });

@@ -46,7 +46,10 @@
     "negiRarity": "legendary++",
     "negiStar": "6",
     "negiRole": "2",
-    "cardUrl": "/images/밀리아/card.webp"
+    "cardUrl": "/images/밀리아/card.webp",
+    "id": "밀리아",
+    "name": "밀리아",
+    "source": "asset_portrait"
   },
   "쥬리": {
     "negiId": "101256",
@@ -60,7 +63,10 @@
     "negiRarity": "legendary++",
     "negiStar": "6",
     "negiRole": "1",
-    "cardUrl": "/images/파이/card.webp"
+    "cardUrl": "/images/파이/card.webp",
+    "id": "파이",
+    "name": "파이",
+    "source": "asset_portrait"
   },
   "실베스타": {
     "negiId": "400557",
@@ -850,6 +856,12 @@
     "id": "이브",
     "name": "이브",
     "cardUrl": "/images/이브/card.webp",
+    "source": "asset_portrait"
+  },
+  "바엘": {
+    "id": "바엘",
+    "name": "바엘",
+    "cardUrl": "/images/바엘/card.webp",
     "source": "asset_portrait"
   }
 }

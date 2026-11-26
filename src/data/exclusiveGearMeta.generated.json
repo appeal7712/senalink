@@ -478,5 +478,9 @@
   "이브": {
     "heroName": "이브",
     "iconUrl": "/images/이브/exclusive-gear.png"
+  },
+  "바엘": {
+    "heroName": "바엘",
+    "iconUrl": "/images/바엘/exclusive-gear.png"
   }
 }
