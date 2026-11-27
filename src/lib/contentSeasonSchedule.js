@@ -245,9 +245,14 @@ const ADVANCED_ARENA_SEASON_MODES = {
     title: '영웅 밴',
     desc: '',
   },
+  legendSpecialBan: {
+    icon: '/images/content-season/season-rule/mode-hero-ban.png',
+    title: '전설 스페셜 영웅 금지 모드',
+    desc: '전설 스페셜 영웅을 사용할 수 없습니다.',
+  },
 };
 
-const CURRENT_ADVANCED_ARENA_MODE = 'threeVsThree';
+const CURRENT_ADVANCED_ARENA_MODE = 'legendSpecialBan';
 
 function advancedArenaSeasonRule() {
   return ADVANCED_ARENA_SEASON_MODES[CURRENT_ADVANCED_ARENA_MODE] || ADVANCED_ARENA_SEASON_MODES.normal;
