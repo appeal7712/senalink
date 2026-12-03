@@ -47,6 +47,8 @@
 6. **허브 생성** — 「허브 생성」→ **해시태그 1개 이상** 필수(없으면 생성 실패).
 7. 길드전·공격·파생덱 등 패치 확인 후, 배포는 **밍봉/김봉 명시 시만** `npm run build` + `firebase deploy --only hosting --project senalink`.
 
+> Claude 데스크톱 앱: `.claude/launch.json`에 `emulators`(4000) · `dev`(5173) 등록됨 → `preview_start`로 둘 다 켠 뒤 **에뮬레이터 포트(9099 · 8080 · 5001 · 9199)가 다 열릴 때까지 기다렸다가** `/hub`를 열 것(먼저 열면 `auth/network-request-failed`).
+
 #### 사전 조건 (처음이거나 연결 실패 시)
 
 - `.env.local` — `.env.example` 참고해 `VITE_FIREBASE_*` 채움(gitignore, **senalink 프로젝트 ID** 그대로 써도 됨. dev일 때 트래픽은 에뮬레이터로만 감).
