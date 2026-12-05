@@ -44,3 +44,6 @@ tmp_negi_chars_ko.json
 *.njsproj
 *.sln
 *.sw?
+
+# 게임 클라이언트 추출 도구 (원래 D:\senalink_tools, 커밋 금지)
+senalink_tools/

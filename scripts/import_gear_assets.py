@@ -6,7 +6,7 @@ import shutil
 
 from PIL import Image
 
-root = Path(r"D:\안티그래비티 프로젝트 폴더\sevennight_guild_web_formal")
+root = Path(__file__).resolve().parents[1]  # 저장소 루트 (scripts/ 위)
 acc_dir = root / "asset" / "장비, 장신구" / "장신구"
 eq_dir = root / "asset" / "장비, 장신구" / "장비"
 pub_eq = root / "public" / "images" / "equipment"

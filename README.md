@@ -1,4 +1,4 @@
-# 세나링크 (sevennight_guild_web_formal)
+# 세나링크 (저장소 `appeal7712/senalink` · 로컬 `D:\Claude_Main\Senalink_Main`)
 
 세븐나이츠 유저용 길드 허브 · 커뮤니티 · 도감 웹앱.
 
