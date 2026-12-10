@@ -264,7 +264,7 @@ Provider 순서(`main.jsx`): **SuperAdmin → UserProfile → Lounge → App**. 
 
 - 운영 문의 메일: `src/config/siteContact.js` → `OPERATOR_EMAIL`
 - 최근 릴리즈 브랜치 예: `release/2026-08-20` (작업 전 `git status` / remote 확인)
-- 최근 호스팅 버전대: **v2026.11.27.232** (푸터 `APP_VERSION` 확인)
+- 최근 호스팅 버전대: **v2026.12.10.233** (푸터 `APP_VERSION` 확인)
 - 저장소 2개: 사이트 `appeal7712/senalink`(이 폴더) · 원본 에셋 `appeal7712/senalink-assets`(비공개, `asset/` 폴더 = 그 저장소, 브랜치 `main`). 새 컴퓨터 복구 = 사이트 clone → 그 안에 `git clone …/senalink-assets.git asset` → `.env.local`(Firebase 웹 설정 6줄, 콘솔 → 프로젝트 설정에서 복사) → `npm install` → `npx firebase login`.
 - Windows 포맷·새 PC 함정(2026-12-05 겪음): ① 폴더를 그대로 살려도 사용자 SID가 바뀌어 git이 「dubious ownership」으로 막힘 → `git config --global --add safe.directory <폴더>` (사이트 · `asset` 둘 다). ② 도구는 winget으로: `OpenJS.NodeJS`(`--version 24.x`, LTS 패키지는 26이라 안 씀) · `Python.Python.3.11`(+ `pip install pillow`) · `Microsoft.OpenJDK.21` · `GitHub.cli`. ③ PowerShell이 `npx.ps1`을 막으면 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`(밍봉이 직접). ④ git `user.name`/`user.email` = `appeal7712` / 기존 커밋과 같은 이메일. ⑤ 로그인 3개는 밍봉이 직접: Git Credential Manager(첫 fetch/push 때 브라우저) · `gh auth login` · `npx firebase login`.
 - 저장소에 안 들어가는 로컬 전용: `.env.local` · `node_modules` · `senalink_tools/`(게임 추출 도구 4GB+, `.gitignore`) · 미커밋 `public/images/ui/tb-duel-crest-vs.png`. 포맷 전 D드라이브에 두거나 따로 백업.

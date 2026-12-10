@@ -210,7 +210,7 @@ function splitCondition(core) {
     const cond = [labeled[1].trim(), inner.condition].filter(Boolean).join(' · ');
     return { condition: cond, effect: inner.effect };
   }
-  const m = core.match(/^(.*(?:\s시|발동시|사망시|사용시|되면|경우|않으면|이면|마다|발동 후|이하에서)),?\s+(.+)$/);
+  const m = core.match(/^(.*(?:\s시|발동시|사망시|사용시|되면|경우|않으면|이면|마다|\d+명\s*당|발동 후|이하에서)),?\s+(.+)$/);
   if (!m) return { condition: null, effect: core };
   const cond = m[1].trim();
   if (!cond || cond.length < 3) return { condition: null, effect: core };

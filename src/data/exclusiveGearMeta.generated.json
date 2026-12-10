@@ -482,5 +482,9 @@
   "바엘": {
     "heroName": "바엘",
     "iconUrl": "/images/바엘/exclusive-gear.png"
+  },
+  "기드온": {
+    "heroName": "기드온",
+    "iconUrl": "/images/기드온/exclusive-gear.png"
   }
 }

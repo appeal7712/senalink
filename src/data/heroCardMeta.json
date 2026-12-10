@@ -11,7 +11,10 @@
     "negiRarity": "legendary+",
     "negiStar": "6",
     "negiRole": "5",
-    "cardUrl": "/images/카르마/card.webp"
+    "cardUrl": "/images/카르마/card.webp",
+    "id": "카르마",
+    "name": "카르마",
+    "source": "asset_portrait"
   },
   "카일": {
     "negiId": "101436",
@@ -862,6 +865,12 @@
     "id": "바엘",
     "name": "바엘",
     "cardUrl": "/images/바엘/card.webp",
+    "source": "asset_portrait"
+  },
+  "기드온": {
+    "id": "기드온",
+    "name": "기드온",
+    "cardUrl": "/images/기드온/card.webp",
     "source": "asset_portrait"
   }
 }
