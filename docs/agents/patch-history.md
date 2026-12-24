@@ -5,6 +5,10 @@
 
 ## 17. 패치 내역
 
+### 2026-12-25 (`v2026.12.25.235`) — 오늘의 공성전 오전 9시 교체
+- 길드 허브 「오늘의 공성전」과 공성전 탭 첫 요일이 자정이 아니라 오전 9시(KST)에 다음 요일로 넘어감(`data/siegeDays.js` `todaySiegeDay`).
+- Hosting만 (UI만).
+
 ### 2026-12-24 (`v2026.12.24.234`) — 길드전 오더 · 공격 결과 · 사이트 전체 화면 정리 · 못 읽은 데이터 덮어쓰기 방지
 - **데이터 보호(중요)**: 연결이 느리거나 끊기면 Firestore가 「아직 못 읽은 문서」를 「없음」으로 먼저 알리는데, 그걸 믿고 ① 공략(`builds/main`)을 빈 값으로 열어 덱 하나만 저장해도 전체를 덮고 ② `users.hubId`를 지우고 ③ 닉네임 창을 다시 띄울 수 있었음. 문서 구독은 `lib/confirmedDoc.js` `onConfirmedDoc`(「없음」은 서버가 답했을 때만)로, 공략은 실제로 읽은 뒤에만 탭을 그리고 저장(`buildsLoadedFor`). 닉네임 창 · 마이페이지는 `profileConfirmed`, 메인 CMS 저장은 `useSiteMain().confirmed`일 때만.
 - 뒤로 가기: 바깥 눌러 닫는 모든 창이 뒤로 가기로도 닫힘(`ModalScrim` → `useOverlayBack`). 여는 쪽에서 직접 `pushOverlay`를 부르는 창은 `ownBack`. 폰 팀 빌더 영웅 고르기 판도 같음.

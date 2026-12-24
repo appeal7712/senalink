@@ -337,7 +337,7 @@ export default function GuildLounge() {
   };
 
   const [activeTab, setActiveTab]           = useState('home');
-  const [siegeDay, setSiegeDay]             = useState(todaySiegeDay);
+  const [siegeDay, setSiegeDay]             = useState(() => todaySiegeDay());
   const guildWar = useGuildWarStatus();
   const gwOrders = useGwOrders(activeLounge?.id);
   const isRealMember = canEditBuilds && Boolean(activeLounge?.members?.some((m) => m.id === me?.id));

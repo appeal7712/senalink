@@ -9,5 +9,5 @@ export const SIEGE_DAYS = [
   { id: 'sun', day: '일', boss: '크리스', type: '단일', color: '#c3a6ff' },
 ];
 
-/** 공성전 탭은 오늘(한국 시간) 보스부터 */
-export const todaySiegeDay = () => ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date(Date.now() + 9 * 3600e3).getUTCDay()];
+/** 지금 열려 있는 공성전. 오전 9시(한국 시간)에 다음 요일로 넘어감 — 그 시각이 UTC 자정이라 UTC 요일이 곧 공성 요일 */
+export const todaySiegeDay = (nowMs = Date.now()) => ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date(nowMs).getUTCDay()];
