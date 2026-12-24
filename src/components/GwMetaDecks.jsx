@@ -35,8 +35,8 @@ export default function GwMetaDecks() {
                 <GwMiniTrio heroNames={p.atk} resolveHeroByName={resolveHero} size={44} />
               </div>
               <p className="gw-meta-rate">
-                <strong className={rateTone(rate)}>승률 {rate}%</strong>
                 <span>공격 {total.toLocaleString('ko-KR')}번</span>
+                <strong className={rateTone(rate)}>승률 {rate}%</strong>
               </p>
             </li>
           );
