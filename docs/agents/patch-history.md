@@ -9,7 +9,7 @@
 - **데이터 보호(중요)**: 연결이 느리거나 끊기면 Firestore가 「아직 못 읽은 문서」를 「없음」으로 먼저 알리는데, 그걸 믿고 ① 공략(`builds/main`)을 빈 값으로 열어 덱 하나만 저장해도 전체를 덮고 ② `users.hubId`를 지우고 ③ 닉네임 창을 다시 띄울 수 있었음. 문서 구독은 `lib/confirmedDoc.js` `onConfirmedDoc`(「없음」은 서버가 답했을 때만)로, 공략은 실제로 읽은 뒤에만 탭을 그리고 저장(`buildsLoadedFor`). 닉네임 창 · 마이페이지는 `profileConfirmed`, 메인 CMS 저장은 `useSiteMain().confirmed`일 때만.
 - 뒤로 가기: 바깥 눌러 닫는 모든 창이 뒤로 가기로도 닫힘(`ModalScrim` → `useOverlayBack`). 여는 쪽에서 직접 `pushOverlay`를 부르는 창은 `ownBack`. 폰 팀 빌더 영웅 고르기 판도 같음.
 - 길드 허브: 길드전 날 홈이 오더 화면으로 바뀜(작성은 길드마스터 · 관리자), 공격 성공 · 실패 · 후기 기록, 덱별 승률. 방어 덱 1덱~5덱 칸(`gwDefenses[].defenseNo` 선택 필드 — 없는 기존 덱은 읽을 때만 1덱). 관리자 최대 5명(길드마스터 제외).
-- 메인 「길드전 공격 덱」 통계(`functions/gwMeta.js`, 매일 02:30, 30전 · 3개 길드 이상만, 길드 · 유저 정보 없음), 메인 캐릭터, 시즌 원화.
+- 메인 「길드전 공격 덱」 통계(`functions/gwMeta.js`, 매일 02:30, 20번 · 길드 2곳 이상만, 길드 · 유저 정보 없음), 메인 캐릭터, 시즌 원화.
 - 화면: 전 페이지 색 · 여백 · 버튼 정리, 폰 하단 탭, 강림 원정대 = 공성전 구조, 덱 편성 창 공통화(`DeckEditPanel`), 마이페이지, 도감 원화, 티어리스트.
 - 신규 영웅 태오(혼돈형), 레이첼 각성, 이벤트 결투장 장신구 금지 모드, 4초월 표시.
 - rules(추가만: `gwOrders` · `gwResults` · `gwStats`) · indexes(`gwResults`) · Functions(`onGwResultWritten` · `updateGwMeta` 신규, `disbandHub` · `purgeIdleHubs`는 새 하위 컬렉션 정리) · Hosting.

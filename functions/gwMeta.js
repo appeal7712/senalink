@@ -2,12 +2,12 @@
  * 메인 「길드전 공격 덱」 통계.
  * 길드전이 끝난 새벽에 그날 기록(hubs/{허브}/gwResults)만 한 번 읽어 gwMetaDays/{전투일}에 요약하고,
  * 최근 30일 요약을 합쳐 site/gwMeta(누구나 읽기)에 공개한다. 허브 · 유저 문서는 읽기만 함.
- * 공개 값에는 길드 · 유저 정보가 없고, 길드 3곳 이상에서 30번 이상 쓴 조합만 나간다.
+ * 공개 값에는 길드 · 유저 정보가 없고, 길드 2곳 이상에서 20번 이상 쓴 조합만 나간다.
  */
 const DAY_MS = 86_400_000;
 const WINDOW_DAYS = 30;
-const MIN_RECORDS = 30;
-const MIN_HUBS = 3;
+const MIN_RECORDS = 20;
+const MIN_HUBS = 2;
 const MAX_PUBLIC = 12;
 const MAX_DAY_PAIRS = 1500;
 
