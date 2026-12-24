@@ -7,6 +7,7 @@ const ROLE_FILTERS = [
   { id: 'defensive', label: '방어형', icon: ROLE_ICONS.defensive },
   { id: 'support',   label: '지원형', icon: ROLE_ICONS.support },
   { id: 'universal', label: '만능형', icon: ROLE_ICONS.universal },
+  { id: 'chaos',     label: '혼돈형', icon: ROLE_ICONS.chaos },
 ];
 
 /** 영웅 목록 공통 필터 바 (역할 + 초성 검색). 항상 한 줄 — 칸이 좁으면 역할 칩이 아이콘만 남는다 (index.css @container). */

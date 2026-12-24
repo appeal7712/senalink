@@ -1,0 +1,181 @@
+/* 메인 화면 (PublicMainDashboard · ContentSeasonBadges · GuildRankBoard)
+ * 구역 = 하늘 배경 위의 제목 + 그 아래 내용 판 하나. 판을 판으로 다시 감싸지 않는다.
+ * 굵기: 제목 700 · 이름 600 · 본문 500 */
+
+.main-page { gap: 44px; }
+
+/* ── 첫 줄: 상자 없이 로고 · 소개 왼쪽, 버튼 오른쪽 ── */
+.boss-stage.main-intro { display: flex; flex-direction: column; align-items: flex-start; min-height: 320px; padding: 40px 40px 24px; }
+.main-intro .boss-stage-art img { height: 100%; mask-image: linear-gradient(to right, transparent 0%, #000 42%); }
+.main-intro .hero-lockup { justify-content: flex-start; gap: 16px; margin: 0 0 14px; }
+.main-intro .hero-game-logo { height: 62px; }
+.main-intro .hero-lockup-rule { height: 36px; }
+.main-intro .hero-site-name { font-size: 40px; }
+.main-intro .hero-subhead { margin: 0; font-size: 16px; font-weight: 500; line-height: 1.55; max-width: 30em; text-align: left; word-break: keep-all; }
+.main-intro-side { margin-top: 24px; }
+.main-intro-foot { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 18px; margin-top: auto; padding-top: 24px; }
+.main-intro-foot p { margin: 0; font-size: 13px; font-weight: 500; letter-spacing: 0; color: rgba(255, 255, 255, 0.66); }
+.main-intro-foot p strong { margin: 0 2px; color: #fff; font-weight: 700; }
+
+/* ── 시즌 카드 ── */
+.main-page .season-board { margin: -14px 0 0; }
+.season-board-grid { display: grid; grid-template-columns: var(--season-cols); gap: 12px; }
+/* 칸마다 게임 원화가 꽉 참. 글씨는 그림 아래 어두운 부분에. 진행 중 = 넓은 칸 + 제 색, 준비 중 = 좁은 칸 + 어두운 흑백 */
+.season-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 290px;
+  box-sizing: border-box;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 12px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #10162a;
+}
+.season-card-art { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.season-card::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, #10162a 6%, rgba(16, 22, 42, 0.9) 34%, rgba(16, 22, 42, 0.25) 62%, transparent 80%); }
+.season-card.is-prep .season-card-art { filter: grayscale(0.9) brightness(0.55); }
+/* 컨텐츠 고유 색 */
+.season-card.theme-guildwar { --season: #f87171; }
+.season-card.theme-arena { --season: #38bdf8; }
+.season-card.theme-totalwar { --season: #facc15; }
+.season-card.theme-expedition { --season: #a78bfa; }
+.season-card-copy { min-width: 0; }
+.season-card-title { margin: 0; font-size: 23px; font-weight: 700; line-height: 1.3; letter-spacing: -0.03em; color: #fff; }
+.season-card.is-prep .season-card-title { font-size: 19px; }
+.season-card-status { margin: 2px 0 0; font-size: 13.5px; font-weight: 600; line-height: 1.35; color: var(--season, var(--accent-gold)); }
+.season-card.is-prep .season-card-status { font-weight: 500; color: rgba(255, 255, 255, 0.72); }
+.season-card-round { margin: 3px 0 0; font-size: 13px; font-weight: 500; line-height: 1.35; color: rgba(255, 255, 255, 0.88); font-variant-numeric: tabular-nums; }
+.season-card-rule { margin: 3px 0 0; display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 500; line-height: 1.35; color: rgba(255, 255, 255, 0.88); }
+.season-card-rule img { width: 18px; height: 18px; object-fit: contain; flex-shrink: 0; }
+.season-card-foot { min-width: 0; }
+.season-card-meter { height: 5px; margin-bottom: 9px; border-radius: 3px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
+.season-card-meter span { display: block; height: 100%; border-radius: inherit; background: var(--season, var(--accent-gold)); }
+.season-card.is-prep .season-card-meter span { background: rgba(255, 255, 255, 0.55); }
+.season-card-time { margin: 0; display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0 10px; font-size: 13px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.season-card-time b { font-size: 17px; font-weight: 700; color: #fff; }
+.season-card-end { font-weight: 500; color: rgba(255, 255, 255, 0.72); }
+
+/* ── 구역 ── */
+.main-section { min-width: 0; }
+.main-section-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; margin-bottom: 16px; }
+.main-section-title { margin: 0; display: flex; align-items: center; gap: 9px; font-size: 22px; font-weight: 700; line-height: 1.35; letter-spacing: -0.035em; color: #fff; }
+.main-section-hint { margin: 3px 0 0; font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, 0.65); }
+.main-surface { padding: 8px; border-radius: 20px; }
+
+/* 메타 덱: 판 하나를 네 칸으로 (≤1100 캐러셀은 카드마다 판) */
+.main-page .meta-deck-row--desktop { gap: 0; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.08); background: var(--glass-bg); }
+.main-page .meta-deck-item { padding: 18px 16px 16px; gap: 6px; background: none; border: none; border-radius: 0; }
+.main-page .meta-deck-row--desktop .meta-deck-item + .meta-deck-item { border-left: 1px solid rgba(255, 255, 255, 0.08); }
+.main-page .meta-deck-carousel .meta-deck-item { border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.08); background: var(--glass-bg); }
+.main-page .meta-deck-copy { align-items: flex-start; gap: 2px; padding: 0 4px; text-align: left; }
+.main-page .meta-deck-title { width: 100%; font-size: 16px; font-weight: 700; text-align: left; }
+.main-page .meta-deck-tags { justify-content: flex-start; gap: 10px; font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, 0.7); }
+.main-page .meta-deck-tags b { font-weight: 700; }
+.main-page .meta-deck-tier { color: #fff; }
+.main-page .meta-deck-item .deck-stage { background: none; backdrop-filter: none; border-color: transparent; box-shadow: none; }
+/* 흰 버튼 4개가 나란히 있으면 덱보다 먼저 보여서 메인에서만 조용한 버튼 */
+.main-page .meta-deck-visual .btn-ops { background: rgba(255, 255, 255, 0.08); color: #fff; font-weight: 600; }
+.main-page .meta-deck-visual .btn-ops:hover { background: rgba(255, 255, 255, 0.16); }
+.main-page .meta-deck-visual .btn-ops .icon-inline { filter: none; }
+.main-page .meta-deck-share-btn { font-weight: 600; border-color: transparent; }
+
+/* 길드전 공격 덱: 왼쪽 상대(빨강) · 오른쪽 우리 공격(파랑) */
+.gw-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.gw-meta-item { display: grid; grid-template-columns: 1fr 1fr; min-width: 0; border-radius: 20px; overflow: hidden; background: rgba(24, 48, 88, 0.62); }
+.gw-meta-side { display: flex; flex-direction: column; align-items: center; gap: 9px; min-width: 0; padding: 14px 8px; font-size: 13px; font-weight: 600; }
+.gw-meta-side.is-enemy { background: rgba(96, 28, 44, 0.72); color: #ffb4b4; }
+.gw-meta-side.is-ally { color: #9cc7ff; }
+.gw-meta-rate { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0; padding: 10px 18px 12px; background: rgba(8, 12, 26, 0.42); font-size: 13px; color: rgba(255, 255, 255, 0.72); font-variant-numeric: tabular-nums; }
+.gw-meta-rate strong { font-size: 16px; font-weight: 700; color: #fff; }
+.gw-meta-rate strong.is-win { color: #7fdcae; }
+.gw-meta-rate strong.is-lose { color: #ffb4b4; }
+@media (max-width: 1100px) { .gw-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .gw-meta { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
+
+/* 순위 · 기용률 · 뉴스: 줄 사이 가는 선만 */
+.main-page .rank-head { font-weight: 500; color: rgba(255, 255, 255, 0.72); }
+.main-page .main-surface .rank-list { gap: 0; }
+.main-page .main-surface .rank-row { padding: 9px 12px; border-radius: 0; background: none; }
+.main-page .main-surface .rank-row + .rank-row { border-top: 1px solid rgba(255, 255, 255, 0.06); }
+.main-page .main-surface .rank-head { padding: 6px 12px 8px; margin: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
+.main-page .rank-num { font-weight: 600; background: none; box-shadow: none; }
+.main-page .rank-member-name { font-weight: 600; }
+.main-page .guild-board .rank-pts span { font-weight: 600; }
+.main-page .guild-board-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; }
+.main-page .guild-board-filters { margin: 0; }
+.main-page .guild-board-filter,
+.main-page .guild-board-mode { font-weight: 600; }
+/* 한 번에 6줄 */
+.main-page .guild-board-scroller { max-height: 306px; }
+.main-page .guild-board-modes { border-color: transparent; }
+.main-page .guild-board-filter:not(.is-on) { border-color: transparent; background: none; }
+.main-page .guild-board-name .glass-avatar { background: none; border-color: transparent; }
+.main-page .guild-board-aff { padding: 0 !important; background: none !important; border: none; box-shadow: none; font-size: 12.5px; font-weight: 500; color: rgba(255, 255, 255, 0.62); }
+
+.main-page .grid-2-responsive { gap: 28px; }
+.main-page .main-side { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.main-page .main-side .main-surface { flex: 1; min-height: 0; }
+/* 기용률이 줄 높이를 정하고 뉴스는 그 안에서 스크롤 */
+.main-page .main-side--news { height: 0; min-height: 100%; }
+.main-page .main-side--news .main-surface { padding: 4px 6px 4px 18px; overflow: hidden; display: flex; }
+.main-page .main-news-scroller { gap: 0; padding-right: 12px; }
+.main-page .main-news-card { padding: 16px 0; gap: 8px; border: none; border-radius: 0; background: none; }
+.main-page .main-news-card + .main-news-card { border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.main-news-meta { font-size: 12.5px; font-weight: 500; color: rgba(255, 255, 255, 0.7); }
+.main-news-meta b { margin-right: 7px; font-weight: 600; color: var(--gold-light); }
+.main-news-title { margin-top: 3px; font-size: 15px; font-weight: 700; line-height: 1.45; color: #fff; }
+.main-page .main-news-card-body { padding: 0; border: none; font-size: 13.5px; font-weight: 500; line-height: 1.65; color: rgba(255, 255, 255, 0.85); }
+
+@media (max-width: 1100px) {
+  .main-page .meta-deck-section { overflow: hidden; touch-action: pan-y; }
+  .main-page { padding-left: 20px; padding-right: 20px; }
+  .season-board-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .season-card { min-height: 220px; }
+  .theme-totalwar .season-card-art,
+  .theme-arena .season-card-art { object-position: 50% 42%; }
+}
+
+@media (max-width: 900px) {
+  .main-page .main-side--news { height: auto; min-height: 0; }
+  .main-page .grid-2-responsive { gap: 36px; }
+}
+
+@media (max-width: 760px) {
+  .main-page { gap: 32px; padding-left: 12px; padding-right: 12px; }
+  .boss-stage.main-intro { min-height: 260px; padding: 22px 18px 16px; }
+  .main-intro .boss-stage-art img { height: 250px; right: -205px; }
+  .main-intro .boss-stage-art::after { background: linear-gradient(to right, rgba(27, 33, 55, 0.86) 20%, rgba(27, 33, 55, 0.35) 52%, transparent 70%); }
+  .main-intro .hero-lockup { gap: 12px; margin-bottom: 10px; }
+  .main-intro .hero-game-logo { height: 40px; }
+  .main-intro .hero-lockup-rule { height: 24px; }
+  .main-intro .hero-site-name { font-size: 25px; }
+  .main-intro .hero-subhead { max-width: 15em; font-size: 13.5px; }
+  .main-intro-side { margin-top: 18px; }
+  .main-intro-foot { flex-direction: column; gap: 3px; padding-top: 18px; }
+  .main-intro-foot p { font-size: 12px; }
+  .main-page .season-board { margin-top: -10px; }
+  /* 폰: 컨텐츠마다 한 줄 — 글씨 왼쪽, 그림은 오른쪽에서 왼쪽으로 녹아듦 */
+  .season-board-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .season-card { min-height: 132px; padding: 14px 16px; border-radius: 16px; gap: 9px; }
+  .season-card.is-prep { min-height: 104px; }
+  .season-card-art { left: auto; width: 68%; mask-image: linear-gradient(to right, transparent, #000 55%); }
+  .season-card::after { background: linear-gradient(to top, rgba(16, 22, 42, 0.95) 12%, rgba(16, 22, 42, 0.5) 42%, transparent 72%); }
+  .season-card-title { font-size: 19px; }
+  .season-card.is-prep .season-card-title { font-size: 16px; }
+  .season-card-status { font-size: 13px; }
+  .season-card-meter { height: 4px; margin-bottom: 7px; }
+  .season-card-time b { font-size: 16px; }
+  .main-section-title { font-size: 19px; }
+  .main-section-head { margin-bottom: 12px; }
+  .main-surface { border-radius: 16px; }
+  .main-page .guild-board { padding: 0 !important; }
+  .main-page .main-surface .rank-row,
+  .main-page .main-surface .rank-head { padding-left: 8px; padding-right: 8px; }
+  .main-page .guild-board-aff { font-size: 11.5px !important; }
+}

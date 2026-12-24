@@ -17,6 +17,7 @@
 | 결투장 메타 덱 배치 | **항상 가로 한 줄**(밍봉 — 2×2로 두 줄 깔리면 안 됨). PC(>1100) 4열 그리드(`.meta-deck-row--desktop`) · ≤1100 캐러셀(`MetaDeckCarousel`, 한 장씩 넘김): 900~1100 세 장(`is-three`) · 700~899 두 장(`is-two`) · 700 미만 폰 한 장. 넘기기 = 카드 양옆 글라스 `<` `>`(34×64, 원래 모양 유지 — 카드 아래 바로 옮겨 봤다가 밍봉이 되돌림 2026-11-11) + 아래 점(누르면 그 덱으로) + 터치로 좌우 밀기(40px 이상 · 가로가 세로보다 클 때), 넘긴 방향에서 카드가 들어옴(`is-from-next` / `is-from-prev`). 한 줄 4장은 ≤1100에서 카드가 덱 배치보다 좁아져서 안 씀. CSS는 index.css 「메인 결투장 메타 덱: ≤1100은 캐러셀」 블록(기본 `.meta-deck-carousel { display: none }`보다 뒤에 둘 것) |
 | 입장 배너 UI | `SiteEntranceBanner.jsx` (오늘 안 보기: localStorage) |
 | 방문 집계 | `siteVisitStats.js` — 쓰기: **32 샤드** `site/stats/visitShards/{id}` 랜덤 +1(충돌 시 다른 샤드). 읽기: 레거시 `site/stats` + 샤드 합산. 브라우저당 KST 하루 1회(`senalink_site_visit_day`). 히어로·ops 표시. 시크릿 창 어뷰징 완전차단 불가 |
+| 메인 구조 | 하늘 배경 위 제목 + 내용 판 하나. **판을 판으로 다시 감싸지 말 것**(`mainPage.css`, `.main-section` · `.main-surface`). 굵기 = 제목 700 · 이름 600 · 본문 500 |
 | 기용률·뉴스 2열 | PC: 기용률 패널이 행 높이 기준, 뉴스(`.main-news-scroller`)만 내부 스크롤. 모바일(≤900px): 1열, 뉴스 `max-height` 후 스크롤 |
 | 결투장 메타 덱 공유 | 메인 제목 「결투장 메타 덱」 옆 「메타 덱 공유하기」 → `MetaDeckShare.jsx`(lazy): 안내(감사 · 결투장 랭킹 300위 안 권장 · 승인 시 메인 배너 + 인게임 닉네임) → 로그인 필요 → `OpsMetaDeckModal variant="submit"`(티어 · 픽률 · 모드 칸 없음, 인게임 닉네임 칸) → `submitMetaDeck`. 모달 배치는 원래 덱 수정 모달과 같게: 왼쪽 덱 카드 + 바로 밑 「세팅 디테일」(빈 공간 없음) · 오른쪽 장비, 모바일(≤980, `index.css` `.meta-deck-editor-*` 블록)은 제목+X 한 줄 → 덱 · 세팅 디테일 → 영웅 목록 → 장비. 저장 `metaDeckSubmissions/{uid}`(계정당 1개, 다시 내면 덮어씀, 덱은 `deckJson` 문자열 ≤20,000자, status `pending`) — `lib/metaDeckSubmissions.js` |
 | 메타 덱 승인 | `/ops` 메인페이지 「유저가 제출한 덱 보기」 → `OpsMetaDeckSubmissions.jsx`: 승인 = 칸 1~4 · 티어 · 픽률 고르기 → `MainSiteEditor.approveSubmission`(지금 폼에 그 칸만 바꿔 **기존 `saveSiteMain`으로 저장**, 저장 안 한 편집이 있으면 확인창) → 성공 후 제출 `approved`(+`approvedSlot`). 반려 = `rejected`. **반려 탭 = 휴지통**(밍봉 지시): 대기 → 승인 · 반려, 승인됨 → 다른 칸에 다시 승인 · 반려, 반려 → 다시 승인 · 「기록 삭제」(`deleteMetaDeckSubmission`, 완전 삭제는 반려 탭에서만, 메인에 걸린 덱은 그대로). 탭 대기 · 승인됨 · 반려(휴지통) · 전체(기본 대기). 문서가 계정당 1개라 무한히 쌓이지는 않음. 제출 화면 하단 = 준비 칩(제목 · 인게임 닉네임 · 영웅 n/5, 모바일 가운데) + 사이트 기본 `btn-ops` 「관리자에게 제출」(다 채워야 켜짐 — 버튼 색 · 모양 바꾸지 말 것). 메인 카드 「작성 · 인게임 닉네임」 = `metaDecks[i].author.ingameName`(ops 덱 세팅에서 수정 · 비우기 가능) |
@@ -33,7 +34,32 @@
 
 규칙 주석: community guides는 길드 builds와 **완전 분리**.
 
-길드전 공격/방어 패널: `GuildWarAttackPanel.jsx`, `GuildWarDefensePanel.jsx`.
+**길드전 오더 · 성공/실패 기록 (2026-12-24):** 공략 본문 `builds/main`과 **따로** 저장(본문은 배열 통째 저장이라 동시에 누르면 덮어씀 — 투표 · 오더를 거기 넣지 말 것). 로직 `lib/guildWarOrders.js` · `lib/gwOrderText.js`, 화면 `lounge/GuildWarOrders.jsx`(홈) · `GwResult.jsx`(덱 밑 정보 박스 `GwDeckInfo` + 창 안 기록 칸) · `GwCounterModal.jsx`(덱 상세 창, 홈 · 공격 탭 공용), 모양 `styles/guildWarOrder.css`.
+
+| 경로 | 읽기 | 쓰기 |
+|------|------|------|
+| `hubs/{id}/gwOrders/{id}` | 멤버 · 연합 게스트 | 마스터 · 관리자. 상대 덱 하나 = 문서 하나(id `gwo_{상대}_{파생}`). `text` = 코멘트(4000자, 비어도 됨) + `links`(「상대\|파생\|」 id). `expiresAt`(다음 전투가 끝나는 02:00 KST) 뒤엔 화면에서 안 보임. id `guide` = 고정 글 「공격 가이드라인」(끝나는 날 없음) |
+| `hubs/{id}/gwResults/{uid}_{day}_{key}` | 본인 것 + 이유 · 한 줄을 남긴 것(`shared`, 공격 후기) | 멤버 본인만, 당일(UTC 날짜 = 09:00~다음 날 02:00 KST가 한 날짜)만. 삭제 금지, 취소 = `result: ''` |
+| `hubs/{id}/gwStats/main` | 멤버 · 연합 게스트 | Functions `onGwResultWritten`만 — `win` · `lose` · `why.<이유>` · `notes` |
+
+- **오더 = 공격 탭의 상대 덱을 「오늘 상대 주요 덱」으로 끌어오고 덱마다 코멘트(밍봉 확정 2026-12-24)** — 단톡처럼 글만 쌓는 방식 · 위치를 고르는 폼으로 되돌리지 말 것. 덱 내용은 복사하지 않고 id로 가리키므로 공격 탭에서 고치면 바로 바뀜. 공격 덱은 우선순위대로 3개 + 더 보기, 코멘트에 적힌 덱(「선탄이」 — `findGuidesInText`)은 맨 앞에 「오더」 표시. 새 별명은 `gwDeckSearch.js` `HERO_SEARCH_ALIASES`(긷 = 기드온, 겔두 = 겔리두스).
+- **오더 한 칸 = 왼쪽 빨강 「상대 덱」 + 오른쪽 파랑 「우리 공격 덱」(코멘트 포함)**, 휴대폰은 위아래. 공격 탭과 같은 색 약속이라 우리 덱 · 코멘트에 빨강을 쓰지 말 것(밍봉: 둘 다 빨강이면 분간이 안 됨).
+- **보는 것은 목록, 적는 것은 창(밍봉 확정)** — 공격 덱 줄 바로 밑 박스(`GwDeckInfo`)에 승률(51% 이상 초록 · 49% 이하 빨강 · 50% 흰색) · 진 이유 · 길드원 후기(누를 때만 펼침). 덱을 눌러 여는 `GwCounterModal`에는 「N라운드 내 공격」 성공/실패 + 이유 + 한 줄만. 창에 승률이나 남의 후기를 다시 넣지 말 것(적는 자리에서 헷갈림). 홈에서 눌러도 탭을 옮기지 않고 그 자리에서 열림.
+- 공격 후기는 라운드가 바뀌어도 그 덱에 계속 쌓임. 최근 50개(`MAX_REVIEWS`), 정해진 높이 안에서 스크롤. 색인 `gwResults(key, shared, updatedAt desc)` 필요 → `firestore.indexes.json`.
+- 합계는 내 기록 중 서버가 아직 안 센 만큼(`applied`와의 차이)을 미리 더해 보여 줌 — `resultCells`는 Functions의 `cells`와 같아야 함.
+- 가이드라인은 공격 탭 위에도 접힌 채로 나옴(홈 오더 칸은 길드전 날에만 있으므로).
+- 홈 맨 위는 하나만(밍봉 확정): 길드전 날(매칭 08:00 ~ 다음 날 02:00) = 「길드전 N라운드 오더」, 그 외 = 공성전. 둘을 같이 띄우지 말 것.
+- 성공 · 실패 단추는 전투 중(09:00 ~ 02:00)에만. 한 사람이 공략 하나에 하루 한 번. 이유 · 한 줄은 선택. 합계는 늘 보임, 승률 %는 5건부터(`MIN_RATE_COUNT`). 집계 열쇠 = 카운터 id + 영웅 3명 → 영웅을 바꾼 덱은 새로 셈. 메인 통계용으로 `atk` · `def` 영웅도 저장.
+- 펫을 안 고르면 첫 펫(이린)이 저장되므로 목록에서 이린은 표시하지 않음(`petName`).
+- 미리보기: `/hub?season=2027-01-04T19:00`(전투 중). 배포는 **rules · 색인(`firestore:indexes`) · Functions 먼저, Hosting 나중**.
+
+**공략 탭 머리 화면 = `BossStage.jsx` + `styles/bossStage.css` (2026-12-24):** 공성전 · 강림 · 결투장 · 총력전(허브 · 공용)이 같은 틀 — 왼쪽 이름 · 공략 수 · 「공략 추가」, 오른쪽 게임 원화, 아래 요일/보스/등급 탭. 강림은 「길드원 배치」가 이름 아래. 그림 `public/images/boss-art/`는 `python scripts/make-boss-art.py`로 asset 원화에서 생성(얼굴 위치 통일). 공성 요일 · 보스 데이터 `src/data/siegeDays.js`. **색은 지금 고른 것 하나만**(원화 뒤 빛 · 탭 밑줄), 안 고른 탭과 공략 카드는 무채색 — 보스 색을 버튼 · 카드에 전부 칠했더니 밍봉이 「알록달록 난잡」이라 함. 메인 첫 화면(`.main-intro`)은 이번 신규 영웅 원화 — 아래 「2주마다 바꾸기」. 길드전 공격 · 방어, 허브 홈(오늘의 공성전), 공용 PvE(레이드 · 돌발 · 성장던전), 티어리스트도 같은 틀. 그림은 전부 `scripts/make-boss-art.py`가 만들고, 작은 아이콘 하나만 덩그러니 놓지 말 것(밍봉: 「박스는 큰데 꼴랑 하나」 → 오른쪽을 꽉 채우는 원화 · 겹친 메달).
+**메인 그림 2주마다 바꾸기:** ① `python scripts/make-main-hero.py <원본 그림> <파일이름> <얼굴x> <얼굴y>` → `public/images/main-hero/` ② `src/data/mainHero.js`의 kind(신규 영웅 · 각성) · name · art · tone만 교체. 새 파일 이름을 쓸 것(캐시).
+**도감 영웅 원화:** `scripts/hero-art-map.json`(영웅 id → 게임 번호) → `python scripts/make-hero-art.py` → `public/images/hero-art/` + `src/data/heroArt.json`. 원화가 없으면 초상화를 크게 보여 줌. 각성 전 모습 · 다른 인물 원화는 넣지 않음(현재 파이 · 레이첼 · 아일린 · 벨리카 · 리 · 하연 · 쥬다스 · 이브 · 바엘 · 기드온 · 귀멸 콜라보 4명은 초상화).
+덱 편성 창 구조는 ui-layout.md §12.4 「작업 칸」.
+
+길드전 공격/방어 패널: `GuildWarAttackPanel.jsx`, `GuildWarDefensePanel.jsx`.  
+**넣은 영웅 빼기 ✕(2026-12-24, 유저 문의):** `InGameDeckCard`에 `onHeroRemove(idx)`를 넘긴 편성 창만 초상화 모서리에 ✕(`.deck-hero-remove`). 지금은 길드전 상대 · 파생 · 카운터 · 방어 · 대체 덱. 빼면 그 칸 장비와 그 영웅 스킬 예약(`lib/skillReservations.js`)도 비움. 저장 형식은 그대로(빈 칸 = `''`).
 
 - **공격 상대 목록:** 최대 ~12행 높이에서 내부 스크롤(`.gw-attack-list-body`). 선택 카드는 더 진한 테두리·배경. 카운터는 별도 레이어(`.gw-counter-layer`).
 - **상대 덱 검색:** 「상대 덱 목록」과 「상대 덱 추가」 사이 `.gw-attack-search` (≤480은 제목 아래 한 줄). 판정은 `lib/gwDeckSearch.js` `gwDeckMatchesQuery` — ① 덱 제목 부분 일치 ② 아니면 검색어를 덱 영웅 이름(단어마다 — 카마도 탄지로 = 카마도 · 탄지로)의 **앞부분**들로 끝까지 나눌 수 있으면 일치(순서 무관 — 윤동목 · 목동윤, 「오」 = 오공 · 오목 · 오르카 전부, 「오공선」처럼 이름 통째로도 됨, 초성 ㅇㄷㅁ도 앞글자 기준). **이름 중간 글자는 안 봄**(밍봉: 오공은 「공」이 아니라 「오」로 부름). 앞글자가 아닌 말로 부르는 예외는 같은 파일 **`HERO_SEARCH_ALIASES`**에만 추가(지금 오목 → 「목」). 파생 덱만 걸리면 파생 목록을 자동으로 펼침. 화면 상태만, 저장 없음.
@@ -42,6 +68,8 @@
 - **카운터 우선순위:** `counters[]` **배열 순서 = 1위부터**. 왼쪽 그립 드래그로 재정렬(스키마 추가 없음). 리드 UI: **그립 `|` 우선순위 `|` 초상** (구분선은 lead 안에 두어 모바일에서도 유지).
 - **파생 덱 행:** 순서 바꾸기 손잡이가 없음(기능 없음) → lead 칸(손잡이 자리 · `|`) 자체를 렌더하지 않고 `[초상 | 제목 · 메타 | 수정 · 삭제]`(`.gw-attack-list .gw-attack-target-row.gw-attack-alt-row`), 빈 자리만큼 제목이 넓음(밍봉 2026-11-11 — 세 글자도 잘림). 상대 덱 행은 손잡이로 순서 변경이 되므로 lead 유지.
 - **태블릿 세로 · 좁은 2열(1021~1300):** PC 축소 규칙이 `orientation: landscape`라 세로 태블릿엔 안 걸림 → 카운터 덱 행 수정 · 삭제를 **상대 덱 목록과 같은 모양**(위아래 · 같은 크기 버튼)으로, 「상세」 글자 숨김(행을 누르면 열림). 권한 없는 행은 버튼 칸이 비고 제목이 그만큼 넓어짐(상대 덱 목록과 같은 동작). 1024 측정: 카운터 제목 0 → 120px, 파생 덱 제목 37 → 79px.
+- **메인 「길드전 공격 덱」 통계:** `functions/gwMeta.js`가 매일 02:30(KST) 그날 `gwResults`만 읽어 `gwMetaDays/{전투일}`(서버 전용 요약) → 최근 30일을 합쳐 `site/gwMeta`(공개 읽기). 3명 덱끼리, **30번 이상 · 길드 3곳 이상**만 공개하고 길드 · 유저 정보는 넣지 않음. 화면 `GwMetaDecks.jsx` + `lib/gwMeta.js`(결투장 메타 덱 밑, 최대 6개, 모인 게 없으면 칸 자체를 숨김). `gwResults.day` 컬렉션 그룹 인덱스가 먼저 배포돼 있어야 함.
+- **방어 1덱~5덱 칸(밍봉 요청):** `gwDefenses[].defenseNo`(1~5, 선택 필드)로만 나눔 — `lib/gwDefenseLines.js`(`defenseNoOf` · `moveDefense` · `firstEmptyNo`). 칸마다 조합 여러 개, 5칸 모두 항상 보임(보통 4덱까지 씀). 값 없는 옛 덱은 1덱에 보임(밍봉 확정 · 보여 줄 때만 1로 읽고 **문서를 일괄로 고치지 않음**). 옮기기 = 손잡이 끌기(덱 위 = 그 자리, 칸 빈 곳 = 맨 뒤, 휴대폰은 화면 끝에서 자동 스크롤) 또는 편성 창의 칸 선택(PC 제목 옆 · 휴대폰 덱 티어 위). ≤980은 바깥 상자 여백 없음(카드가 좁아지면 초상화와 수정 버튼이 겹침).
 - **방어 리스트:** PC·모바일 모두 **1열** (공용 PvP 결투장과 동일). `.gw-defense-grid--stack`. 접힌 헤더 lead: **그립 `|` 덱 티어 `|`** 초상·메타 | 수정·삭제·대체 덱. 펼침: 덱(세팅 확인) → 스킬 예약 → **기타 디테일**. **방어 덱 수정 모달**은 결투장과 동일 PC 통스크롤(`arena-body-scroll-modal` · §12.4) — 헤더만 덱 티어·세팅·덱 유형·기타 디테일·속공 수치 유지. 모달 클래스 `gw-defense-edit-modal`.
 - **기타 디테일 박스:** PC에서 스킬 예약과 **같은 열 폭** (`max-width` 제한 없음). 모바일에서 `.build-panel-body { display: contents }` 사용 시 **반드시 `order: 4`** — 없으면 order 0으로 맨 위에 붙음.
 
@@ -93,14 +121,14 @@
 ### 10.4 「수정 및 고정자」 시각
 
 `AuthorMeta` / `formatUpdateAtDisplay` (`PublicProfileModal.jsx`):  
-저장은 ISO 유지, **표시만** `YYYY-MM-DD|HH:mm` · **Asia/Seoul 24시**.
+저장은 ISO 유지, **표시만** `YYYY.MM.DD HH:mm` · **Asia/Seoul 24시**.
 
 ### 10.5 도구 · 도감
 
 - 도구: `ToolsPage` / `data/tools.js` (승확 계산기·세공 시뮬레이터·티어리스트 메이커 등). 세공 시뮬레이터 확률·규칙은 `src/lib/craftSim.js`가 단일 소스
 - **외부 링크 도구:** `TOOL_ITEMS` 항목에 `href`가 있으면 우리 화면을 열지 않고 새 탭으로 그 주소를 엶(`noopener,noreferrer`), `/tools/{id}` 주소로도 열리지 않음. 지금 「과금 효율 계산기」(`spend-calc`, 세공 시뮬레이터 다음 자리, 아이콘 `toolSpendCalc`) → `https://senalog.kr/`.
 - 도감: `EncyclopediaPage` → `DbHub` → `HeroDB` / `EquipDB` / `SystemDB`
-- **상단 메뉴 카드 (공용 허브 · 도구 · 도감 공통):** `src/components/HoverGateCard.jsx` + `src/styles/hoverGate.css`(`main.jsx`에서 import). 팀 빌더 모드 카드(§10.10)의 작은 판 — 평소 아이콘 26px + 이름, 올리면 아이콘 `scale(2.2)` · `blur(5px)` · 둥실 + 이름 · 설명. 카드 높이 104px(팀 빌더 250px보다 낮음): **이 메뉴 아이콘은 작은 화면용 원본(50~74px)이라 크게 또렷이 보이면 화질이 떨어져 보임** → 평소엔 작게, 키울 땐 항상 흐리게. 선택 = 흰 카드 + 검은 아이콘(`is-on`), 준비 중 = 흐림(`is-soon`, disabled). 터치 · `hover: none` · 폭 760px 이하는 처음부터 아이콘 + 이름 + 설명 세로 배치. 선명 다크 테마는 `--glass-inset` 단색 배경. 감싸는 칸 배치(4열 · 2열 등)는 기존 `.dex-hub-tabs` · `.tools-hero-gates` · `.community-hero-gates` 그대로. 예전 버튼 클래스(`dex-hub-tab` · `tools-hero-gate` · `community-hero-gate`) CSS는 `index.css`에 남아 있지만 더 이상 안 씀.
+- **상단 메뉴 카드 (공용 허브 · 도구 · 도감 공통):** `src/components/HoverGateCard.jsx` + `src/styles/hoverGate.css`(`main.jsx`에서 import). 팀 빌더 모드 카드(§10.10)의 작은 판 — 평소 아이콘 26px + 이름, 올리면 아이콘 `scale(2.2)` · `blur(5px)` · 둥실 + 이름 · 설명. 카드 높이 104px(팀 빌더 250px보다 낮음): **이 메뉴 아이콘은 작은 화면용 원본(50~74px)이라 크게 또렷이 보이면 화질이 떨어져 보임** → 평소엔 작게, 키울 땐 항상 흐리게. 선택 = 흰 카드 + 검은 아이콘(`is-on`), 준비 중 = 흐림(`is-soon`, disabled). 터치 · `hover: none` · 폭 760px 이하는 처음부터 아이콘 + 이름 + 설명 세로 배치. 선명 다크 테마는 `--glass-inset` 단색 배경. 감싸는 칸 배치(4열 · 2열 등)는 기존 `.dex-hub-tabs` · `.tools-hero-gates` · `.community-hero-gates` 그대로. 예전 버튼 클래스(`dex-hub-tab` · `tools-hero-gate` · `community-hero-gate`) CSS는 `index.css`에 남아 있지만 더 이상 안 씀. **아이콘은 흰 글리프 유지 — 게임 컬러 아이콘으로 바꾸지 말 것(2026-12-24 써 봤다가 밍봉이 되돌림).**
 - **길드 허브 상단 탭:** 알약 모양 · 배치 그대로(밍봉 선택). `GuildLounge` 탭 줄에 `hub-tab-bar` 클래스 → `hoverGate.css`에서 마우스 있는 PC(≥981)만 올릴 때 `scale(1.05) rotate(-1.5deg)` + 그림자 + 아이콘 둥실(`hgPillFloat`). 가로 스크롤 칸이라 `padding: 4px; margin: -4px`로 커진 알약이 안 잘리게 함. 모바일 탭 줄 규칙은 안 건드림. `/ops` 탭 줄(`tab-bar-wrap`)에는 적용 안 됨.
 - **도감 영웅 DB 레이아웃:** PC **3열**은 **≥981** 유지. **1열 스택은 ≤980만** (예전 1100 중간 브레이크 없음).
 - **영웅 DB 위쪽 순서(≤980, 밍봉 확정):** 영웅 도감(제목 · 대분류 탭 · 검색) → 소속(카테고리) → **역할군 속성** → 영웅 목록. 역할군 필터는 `renderRoleFilter('top')`(PC, 도감 칸 위) · `('stack')`(≤980, `hero-db-grid` 안 소속 다음)으로 두 번 그리고 CSS로 하나만 보임. ≤980 역할군 줄은 소속 줄과 같이 **한 줄 + 가로로 넘김**(줄바꿈 금지, 「옆으로 넘기세요」 같은 안내 글은 넣지 않음 — 밍봉). 소속 · 역할군은 **선택된 걸 다시 누르면 풀림**(소속 `activeFaction = null` → 대분류 안 전체, 역할군 → 「전체」). 501~980은 제목 · 검색 한 줄 + 「스페셜/일반/…」탭 아래 한 줄(가로 스크롤) — 탭을 제목과 검색 사이에 두면 2~3줄로 세로로 쌓임.
@@ -122,24 +150,24 @@
 
 ### 10.7 컨텐츠 시즌 카드 (메인)
 
-메인 히어로 아래 플립 카드 4장. Firestore 없음 · KST만 계산 · 앵커 기준 자동 사이클.
+메인 첫 줄 아래 카드 4장(뒤집기 없음). Firestore 없음 · KST만 계산 · 앵커 기준 자동 사이클.
 
 | 파일 | 역할 |
 |------|------|
 | **`docs/content-season-schedule.md`** | **정본** — 일정·`frontStatus` 문자열·함정·체크리스트. **패치 전 필수 열람** |
 | `src/config/contentSeasonAnchors.js` | 라이브 앵커일 (일정 틀어지면 여기만) |
 | `src/lib/contentSeasonSchedule.js` | `frontStatus` · `burning` · `endsAtLabel` · progress |
-| `src/components/ContentSeasonBadges.jsx` | UI (PC hover / 모바일 탭+3초 복귀) |
+| `src/components/ContentSeasonBadges.jsx` | UI — 모양은 `src/styles/mainPage.css` |
 | `public/images/content-season/` | 아이콘 |
 
 **표시 순서:** 길드전 → 상급결투장 → 총력전 → 강림원정대  
 
-**앞면:** 아이콘 + `frontStatus` · **뒷면:** 이름 + `YYYY.MM.DD 종료` + 게이지  
+**한 면:** 아이콘 · 이름 · `frontStatus` · 라운드/시즌 룰 · 게이지 · 남은 기간 · 종료일. 진행 중만 넓고 색이 있음  
 
-**상급결투장 시즌 룰 (뒷면 뱃지):**  
+**상급결투장 시즌 룰:**  
 - UI: `SeasonRuleBadge` — 모드 아이콘 + 「Season Rules」텍스트, 유리 테마 바  
 - 데이터: `contentSeasonSchedule.js`의 `ADVANCED_ARENA_SEASON_MODES` (아이콘·`title`·`desc`) + **`CURRENT_ADVANCED_ARENA_MODE`** (기본 `normal` = 「기본 모드 · 5대5의 기본 규칙으로 진행됩니다.」) · `getAdvancedArenaSeasonRule()`. **자동 순회 없음** — 게임 모드 순서가 고정이 아님  
-- **표시 위치:** 메인 시즌 카드 뒷면 · **공용 허브 PvP → 상급 결투장** 제목 「상급 결투장 공략」옆 `|` 구분 (`CommunityPvpPanel`)  
+- **표시 위치:** 메인 시즌 카드 셋째 줄(아이콘 + 이름, 뱃지 아님) · **공용 허브 PvP → 상급 결투장** 제목 「상급 결투장 공략」옆 `|` 구분 (`CommunityPvpPanel`)  
 - **툴팁:** PC hover / 모바일 tap — 도감 스킬 팁(`.skill-tip-pop`)과 동일. `desc` 있을 때만 활성  
 - **시즌 바뀔 때:** 밍봉이 이번 모드를 알려주면 `CURRENT_ADVANCED_ARENA_MODE` 키만 교체(필요 시 해당 모드 `title`/`desc`/아이콘 보강). 별말 없으면 **기본 모드 유지**. Firestore 없음  
 
@@ -198,7 +226,7 @@ GNB **메인 → 팀 빌더 → 길드 허브**. `/team` 모드 선택(카드 4�
 - **PvE 모드** (`MODE_META.pve`, `pve: true`): 상대 덱 없음(`DeckBar allowEnemy={false}` → 덱 칸만 `is-solo`, 상대 덱 · 「조심할 것」 · 내 덱/상대 덱 전환 없음). **탑 전용 효과 포함**(`analyzeTeam(..., { allowTower: true })`, 효과 카드 · 영웅 효과 요약에 초록 「탑 전용」 표시). **「보스」가 들어간 줄도 PvE에서만 읽음**(`SKIP_PVE_RE` — 비스킷 스킬1 「보스 대상 피해량 증가 40% · 5턴」, 결투장 · 길드전은 `SKIP_RE`로 건너뜀). 상단 설명은 「PvE는 아군만 봐요.」(탑 전용 문구 빼라는 밍봉 지시). 디버프 칸 제목은 「보스에게 거는 디버프」. 덱은 `decks.pve` 따로 저장(5칸) — 예전 저장본에 `pve`가 없으면 `EMPTY_DECKS`로 채움. 효과 사전 「덱에 넣기」에도 PvE.
 - **자기 자신만 받는 버프 (모든 모드, 별도 칸 없음):** 「우리 팀이 받는 버프」 목록 = 팀원에게 거는 버프만. 대상이 「자신」인 효과는 **예외 없이** 팀 목록 · 팀 버프 겹침 판정(`findOverlaps`에 `teamGroups`)에서 빠짐. 같은 버프 칸 안 아래쪽(점선 구분) `SelfBuffSection` — 자기 버프가 있는 영웅만 알약으로, 누르면 그 영웅 것만 펼침(한 번 더 누르면 접힘). 알약은 **한 줄 고정**(`flex-wrap: nowrap`) — 칸 너비에 이름이 다 안 들어가면 컨테이너 쿼리(`data-n` = 영웅 수)로 이름을 숨기고 얼굴 + 숫자만(이름은 title). 패시브 탭 = `effectCards(..., { selfOnly: true })`, 스킬 · 발동 탭 = `skillCards` 중 `scopeKind === 'self'`. 같은 효과 · 같은 timing의 팀 버프를 본인도 받으면 `selfClash` 문구(「선란 +25% 팀 버프와 같은 효과라 헤브니아 본인은 가장 높은 수치 하나만 받아요」).
 - **스킬 · 발동 탭 (모든 모드):** 「우리 팀이 받는 버프」 · 「상대에게 거는 디버프」 칸 안 `FxTabs` [패시브 | 스킬 · 발동] 전환 (기본 패시브, 칸을 늘리지 않으려고 새 칸 대신 탭). 스킬 탭 = `skillCards(analysis, team)` — 기본 공격 · 스킬1 · 스킬2 · 각성기 + 패시브 조건 발동(부활 시 등)으로 거는 `stat` · `survival` · `antiheal` 효과 중 `effectTiming`이 없는 것(패시브 칸과 안 겹침). 카드 = 영웅 · 스킬 · 대상 · 조건 · 효과마다 하나(조건이 다르면 따로 — 델론즈 「권능 발동 시」 무효화와 조건 없는 무효화), 겹침 판정 없음. 화면은 `SkillEffectList`가 **영웅 · 스킬 단위 상자 하나**로 묶음(대상이 줄마다 다르면 줄에 「→ 대상」). 줄 표시: 수치(%) · `amountText`(% 아닌 수치 19초 · 25 · 물리 공격력 250%) · 확률(100% 미만) · 지속 · 중첩(「1중첩 · 최대 4중첩」) · 조건. 스킬 꼬리표 = 슬롯 이름, 슬롯이 「스킬」뿐이면 스킬 이름(델론즈 「기본 공격 [변신]」). 표시 이름 다듬기 `skillCardText`(불굴 피격 횟수 +1회 · 성진우 레벨 +N). 쿨타임 · 즉사 턴은 `effectLabel`이 ▲▼로 안 바꾸고 이름 그대로(「스킬 쿨타임 감소」).
-- **도감 · 효과 사전 · 찾기와 같은 규칙:** 도감 「효과 요약」 순서(밍봉 확정) = 역할 → 편성 조건 → 핵심 기믹 → 「버프」 → 「디버프」 → (탑 전용) → 전설 장신구. **버프 · 디버프 배치(밍봉 확정, `HeroEffectSummary` `FxGroup` · `SkillBlock`):** 받는 대상 묶음(왼쪽 띠 — 팀에게 파랑 · 자신에게만 노랑 · 적에게 빨강, 자기 버프 나눔은 팀 빌더 `selfSkillCards`와 같음) → 「패시브(상시 · 전투 시작)」 / 「스킬 · 발동(스킬 사용 · 조건 충족 시)」 — 탭 아님, 전부 펼침 → **스킬 하나에 블록 하나**(왼쪽 스킬 아이콘 + 꼬리표, 기본 공격 → 스킬1 → 스킬2 → 패시브 → 각성기 순) → **효과마다 옅은 칸 하나**: [이름 칸(묶음 안 가장 긴 이름 너비 · 가운데, 팀 빌더 `tb-fxl-key`와 같은 모양)] [수치 뱃지 56×26 — 버프 초록 · 디버프 보라] [디버프 지속 턴 = 빨간 테 뱃지] [확률 · 수량 · 중첩 · 버프 지속 = 회색 글자], 조건은 그 칸 안 아래 노란 줄. 대상은 버프는 팀 전체가 아닐 때만 · 디버프는 항상, 블록 안 줄이 같으면 블록 위에 한 번(「→ 아군 3명」). ▲◆ 표시 없음. 패시브라도 조건 발동이면 「스킬 · 발동」. 스킬 · 발동 줄 = `heroSummary().skillFx`(`skillCards`), 패시브 줄 = `buffs` / `selfBuffs` / `debuffs`(`skillName`으로 아이콘). 이름 `listLabel`, 뱃지 `fmtFxValue`. 「스킬 효과 포함」 찾기(`isSkillCastEntry`)도 패시브 조건 발동(아일린 청천벽력·진)을 포함. 찾기 칩은 `finderKey`로 「(중첩)」 · 「… 효과」 표기 차이를 한 칩으로(영웅별 글에 「· 중첩」).
+- **도감 · 효과 사전 · 찾기와 같은 규칙:** 도감 「효과 요약」 순서(밍봉 확정) = 역할 → 편성 조건 → 핵심 기믹 → 「버프」 → 「디버프」 → (탑 전용) → 전설 장신구. **버프 · 디버프 배치(밍봉 확정, `HeroEffectSummary` `FxGroup` · `SkillBlock`):** 받는 대상 묶음(소제목 색(2026-12-24 왼쪽 띠는 없앰) — 팀에게 파랑 · 자신에게만 노랑 · 적에게 빨강, 자기 버프 나눔은 팀 빌더 `selfSkillCards`와 같음) → 「패시브(상시 · 전투 시작)」 / 「스킬 · 발동(스킬 사용 · 조건 충족 시)」 — 탭 아님, 전부 펼침 → **스킬 하나에 블록 하나**(왼쪽 스킬 아이콘 + 꼬리표, 기본 공격 → 스킬1 → 스킬2 → 패시브 → 각성기 순) → **효과마다 옅은 칸 하나**: [이름 칸(묶음 안 가장 긴 이름 너비 · 가운데, 팀 빌더 `tb-fxl-key`와 같은 모양)] [수치 뱃지 56×26 — 버프 초록 · 디버프 보라] [디버프 지속 턴 = 빨간 테 뱃지] [확률 · 수량 · 중첩 · 버프 지속 = 회색 글자], 조건은 그 칸 안 아래 노란 줄. 대상은 버프는 팀 전체가 아닐 때만 · 디버프는 항상, 블록 안 줄이 같으면 블록 위에 한 번(「→ 아군 3명」). ▲◆ 표시 없음. 패시브라도 조건 발동이면 「스킬 · 발동」. 스킬 · 발동 줄 = `heroSummary().skillFx`(`skillCards`), 패시브 줄 = `buffs` / `selfBuffs` / `debuffs`(`skillName`으로 아이콘). 이름 `listLabel`, 뱃지 `fmtFxValue`. 「스킬 효과 포함」 찾기(`isSkillCastEntry`)도 패시브 조건 발동(아일린 청천벽력·진)을 포함. 찾기 칩은 `finderKey`로 「(중첩)」 · 「… 효과」 표기 차이를 한 칩으로(영웅별 글에 「· 중첩」).
 - **빠지면 안 되는 효과 (`isSkillCastEntry` · `isSelfPassiveEntry` · `isPassiveSpecialEntry`):** 아군 전투 메커니즘(반격 · 협공 · 도발 · 관통 · 쿨타임 초기화 `MECHANIC_BUFFS`), 적에게 거는 상태 이상(cc · dot — 기절 · 공포 · 극독 · 중독 · 즉사 …), 버프 해제 · 버프 차단 · 턴제 버프 감소, 아군 디버프 해제 → 스킬 · 발동 탭 + 찾기 칩. 고유 기믹(special): 조건부 = 스킬 · 발동 탭(시노부 「독 축적」 자기), 상시 = 패시브 탭(쥬다스 「칠흑의 낙인」) — special은 찾기 칩 X. 「숫자만큼」 · 「아래 효과」 같은 문장 조각(`isTextFragment`)만 제외.
 - **공격 자기 보너스(`ownHit`):** 공격 대상이 적인 줄의 「치명타 확률 증가 100%」 · 「약점 공격 확률 증가 100%」(지속 턴 없음 — 관우 · 룩 · 팔라누스 · 토미오카 기유)는 그 공격의 자기 보너스 → 자신 버프 「이 스킬 공격 때」. 적 디버프 칩에서 빠짐.
 - **칸 숫자:** 탭 · 칸 머리 숫자 = **팀 목록에 보이는 상자 수**(`fxGroups.js` `fxBoxCount`, 자기 자신만 받는 버프는 안 셈). 자기 버프 알약 숫자 = 그 영웅 상자 수. 「자신 부활 시, [청천벽력·진] 발동」처럼 발동 줄 다음 줄 효과는 그 발동 조건을 앞에 붙임(같은 영웅 · 스킬 · 대상). 비스킷 스킬1 약점 공격 확률, 아일린 청천벽력·진 방어력 감소 중첩이 여기 나옴.

@@ -9,7 +9,7 @@ import { signInWithGoogleNow } from '../lib/googleSignIn';
 import { showToast } from './Toast';
 
 export default function ProfileDropdown() {
-  const { authUser, profile } = useUserProfile();
+  const { authUser, profile, profileConfirmed } = useUserProfile();
   const { signOutAccount } = useLounge();
   const [open, setOpen] = useState(false);
   const [myPage, setMyPage] = useState(false);
@@ -55,7 +55,7 @@ export default function ProfileDropdown() {
   const btnStyle = {
     display: 'flex', alignItems: 'center', gap: 8, width: '100%',
     padding: '8px 12px', background: 'none', border: 'none',
-    fontSize: 13, fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap',
+    fontSize: 13, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap',
   };
 
   return (
@@ -100,7 +100,7 @@ export default function ProfileDropdown() {
           document.body,
         )}
       </div>
-      {myPage && <MyPageModal onClose={() => setMyPage(false)} />}
+      {myPage && profileConfirmed && <MyPageModal onClose={() => setMyPage(false)} />}
     </>
   );
 }

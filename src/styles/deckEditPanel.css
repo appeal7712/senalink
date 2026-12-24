@@ -1,0 +1,45 @@
+/* 덱 편성 창 작업 칸(DeckEditPanel) · 스킬 순서 추가(SkillStepAdder) — PC 높이 토큰은 deckEditScrollModal.css */
+.deck-work-panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 12px 14px; box-sizing: border-box; }
+.deck-work-tabs { display: flex; align-items: center; gap: 4px; flex-shrink: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.deck-work-tab { padding: 6px 10px 10px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: none; color: rgba(255, 255, 255, 0.62); font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.deck-work-tab span { margin-left: 3px; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.deck-work-tab:hover:not(:disabled) { color: #fff; }
+.deck-work-tab.is-on { color: #fff; border-bottom-color: #f0c14b; }
+.deck-work-tab:disabled { opacity: 0.45; cursor: default; }
+.deck-work-hint { flex: 1 1 0; min-width: 0; margin: 0 2px 4px 8px; overflow: hidden; color: var(--text-muted); font-size: 12px; font-weight: 500; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+.deck-work-extra { display: flex; margin: 0 0 6px auto; }
+.deck-work-view { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; min-width: 0; }
+.deck-work-view[hidden] { display: none; }
+
+.skill-adder { display: flex; flex-direction: column; flex-shrink: 0; gap: 8px; padding: 10px 12px; }
+.skill-adder-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.skill-adder-row strong { font-size: 13px; font-weight: 600; color: #fff; }
+.skill-adder-row small { margin-left: 6px; font-size: 11px; font-weight: 500; color: var(--text-muted); }
+.skill-adder-turns { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.skill-adder-turns.is-fine { grid-template-columns: repeat(10, 1fr); gap: 3px; }
+.skill-adder-turns button { padding: 6px 0; border: 0; border-radius: 6px; background: rgba(255, 255, 255, 0.06); color: #fff; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; cursor: pointer; }
+.skill-adder-turns.is-fine button { padding: 3px 0; font-size: 11px; }
+.skill-adder-turns button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
+.skill-adder-turns button.is-on { background: #f0c14b; color: #14182a; font-weight: 700; }
+.skill-adder-turns button:disabled { opacity: 0.32; cursor: not-allowed; }
+.skill-adder-heroes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.skill-adder-heroes button { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 6px 2px 5px; border: 1px solid transparent; border-radius: 10px; background: rgba(255, 255, 255, 0.05); color: rgba(255, 255, 255, 0.72); cursor: pointer; }
+.skill-adder-heroes button:hover { background: rgba(255, 255, 255, 0.1); }
+.skill-adder-heroes button.is-on { border-color: #f0c14b; background: rgba(240, 193, 75, 0.12); color: #fff; }
+.skill-adder-face { width: 34px; }
+.skill-adder-name { max-width: 100%; overflow: hidden; font-size: 11px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.skill-adder-memo { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 8px; background: rgba(0, 0, 0, 0.22); color: #fff; font-family: inherit; font-size: 13px; font-weight: 500; }
+.skill-adder-dirs { display: flex; gap: 6px; }
+.skill-adder-dirs button { flex: 1 1 0; min-width: 0; padding: 9px 4px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.skill-adder-dirs button:hover { background: rgba(255, 255, 255, 0.22); }
+.skill-adder-empty { margin: 0; padding: 14px 0; color: var(--text-muted); font-size: 12px; font-weight: 500; text-align: center; }
+
+/* 휴대폰: 작업 칸이 한 번에 한 가지만 보이므로 영웅을 3줄까지 */
+@media (max-width: 980px) {
+  .deck-work-hint { display: none; }
+  .deck-work-tab { flex: 1 1 0; }
+  .editing-build-modal .deck-work-panel .hero-grid-picker-grid { max-height: 244px !important; }
+}
+.skill-step-remove { display: flex; padding: 6px; border: 0; background: none; opacity: 0.6; cursor: pointer; }
+.skill-step-remove img { filter: brightness(0) invert(1); }
+.skill-step-remove:hover { opacity: 1; }

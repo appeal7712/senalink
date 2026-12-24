@@ -1,28 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { heroes, sortHeroesForList } from '../../data/heroes';
+import { heroes } from '../../data/heroes';
 import { pets } from '../../data/pets';
 import InGameDeckCard from '../../components/InGameDeckCard';
-import HeroGearPanel, { emptyGearConfig } from '../../components/HeroGearPanel';
-import HeroListFilterBar from '../../components/HeroListFilterBar';
-import HeroPortraitCard from '../../components/HeroPortraitCard';
+import DeckEditPanel from '../../components/DeckEditPanel';
+import { useDeckEditView } from '../../lib/deckEditView';
+import { dropHeroReservations } from '../../lib/skillReservations';
+import { emptyGearConfig } from '../../components/HeroGearPanel';
 import Icon from '../../components/icons/Icon';
 import PvpModeToggle, { normalizePvpMode } from '../../components/PvpModeToggle';
 import { MetaDeckKindToggle } from '../../components/ArenaDeckKind';
 import { DeckEditField, DeckEditFields } from '../../components/DeckEditHeader';
-import { heroMatchesQuery } from '../../lib/heroSearch';
 import { nextEmptySlotAfter } from '../../lib/deckSlots';
-import {
-  deckEditScrollBodyWrapperProps,
-  deckEditScrollGridBodyStyle,
-  deckEditScrollHeroGridClass,
-  deckEditScrollHeroGridStyle,
-  deckEditScrollModalClassSuffix,
-  useDeckEditScrollWheelForward,
-} from '../../lib/deckEditScrollModal';
+import { deckEditScrollBodyWrapperProps, deckEditScrollGridBodyStyle, deckEditScrollModalClassSuffix, useDeckEditScrollWheelForward } from '../../lib/deckEditScrollModal';
 import { backdropDismissProps } from '../../utils/backdropDismiss';
-import { setDeckDragData, startDeckPointerDrag, markDeckPointerDown, allowHtml5DeckDrag, markDeckHtml5DragStarted, shouldSuppressDeckClick, resetDeckDragState } from '../../utils/deckDrag';
+import { resetDeckDragState } from '../../utils/deckDrag';
 import { useUnsavedGuard } from '../../utils/unsavedGuard';
 import ModalScrim from '../../components/ModalScrim';
+import { heroLabel } from '../../lib/heroName';
 
 const DECK_TYPES = ['결투장', '상급결투장'];
 /** 저장값은 기존 그대로(상급결투장), 화면 표시만 이벤트 결투장 */
@@ -49,9 +43,9 @@ function resolveHeroByName(name) {
 
 const fieldStyle = {
   width: '100%', padding: '8px 10px', background: '#07090e', border: '1px solid var(--border-gold)',
-  color: '#fff', borderRadius: 8, fontSize: 13, fontWeight: 800, boxSizing: 'border-box', colorScheme: 'dark',
+  color: '#fff', borderRadius: 8, fontSize: 13, fontWeight: 700, boxSizing: 'border-box', colorScheme: 'dark',
 };
-const labelStyle = { display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, fontWeight: 800, color: '#94a3b8' };
+const labelStyle = { display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, fontWeight: 700, color: '#94a3b8' };
 
 /**
  * 메타 덱 세팅 — /ops 메인 편집(variant 'ops') · 메인 「메타 덱 공유하기」 유저 제출(variant 'submit') 공용.
@@ -73,22 +67,13 @@ export default function OpsMetaDeckModal({ deck, onSave, onClose, variant = 'ops
   const [skills, setSkills] = useState(() => Array.isArray(deck.reservedSkills) ? deck.reservedSkills : (deck.skillSequence || []));
   const [petId, setPetId] = useState(deck.petId || pets[0]?.id || '');
   const [slot, setSlot] = useState(0);
-  const [roleFilter, setRoleFilter] = useState('all');
-  const [heroQuery, setHeroQuery] = useState('');
   const scrollBodyRef = useRef(null);
   useDeckEditScrollWheelForward(scrollBodyRef, true);
   useEffect(() => () => resetDeckDragState(), []);
 
   const petObj = useMemo(() => pets.find((p) => p.id === petId) || pets[0], [petId]);
-  const filledNames = heroNames.filter(Boolean);
 
-  const filteredHeroes = useMemo(() => sortHeroesForList(heroes.filter((h) => {
-    if (roleFilter !== 'all' && h.role !== roleFilter) return false;
-    const cleanName = h.name.replace('(각성)', '');
-    if (filledNames.includes(cleanName) && cleanName !== (heroNames[slot] || '')) return false;
-    if (heroQuery.trim() && !heroMatchesQuery(h, heroQuery.trim())) return false;
-    return true;
-  })), [roleFilter, heroQuery, filledNames, heroNames, slot]);
+  const editView = useDeckEditView({ heroNames });
 
   const pickHero = (name) => {
     const next = padNames5(heroNames);
@@ -107,6 +92,15 @@ export default function OpsMetaDeckModal({ deck, onSave, onClose, variant = 'ops
       next[b] = tmp;
       return next;
     });
+  };
+
+  const removeHeroAt = (idx) => {
+    const removed = heroNames[idx];
+    if (!removed) return;
+    setHeroNames(padNames5(heroNames).map((n, i) => (i === idx ? '' : n)));
+    setGear((prev) => padGear5(prev).map((g, i) => (i === idx ? emptyGearConfig() : g)));
+    setSkills((prev) => dropHeroReservations(prev, removed));
+    setSlot(idx);
   };
 
   const onDrop = (payload, toIdx) => {
@@ -269,7 +263,7 @@ export default function OpsMetaDeckModal({ deck, onSave, onClose, variant = 'ops
                   const baseHero = resolveHeroByName(name);
                   return baseHero ? { hero: baseHero, gearConfig: gear[idx] } : name;
                 })}
-                onSlotClick={(idx) => setSlot(idx)}
+                onSlotClick={(idx) => { setSlot(idx); editView.openSlot(idx); }}
                 selectedSlotIdx={slot}
                 isSelected
                 isEditMode
@@ -277,12 +271,13 @@ export default function OpsMetaDeckModal({ deck, onSave, onClose, variant = 'ops
                 reservedSkills={skills}
                 onReservationChange={setSkills}
                 onHeroDrop={onDrop}
+                onHeroRemove={removeHeroAt}
                 pvpMode={mode}
               />
               </div>
               <div className="glass-inset editing-build-detail-panel" style={{ padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <div style={{ fontSize: 11, color: 'var(--accent-cyan)', fontWeight: 800 }}>
-                  세팅 디테일{heroNames[slot] ? ` · ${heroNames[slot]}` : ''}
+                <div style={{ fontSize: 11, color: 'var(--accent-cyan)', fontWeight: 700 }}>
+                  세팅 디테일{heroNames[slot] ? ` · ${heroLabel(heroNames[slot])}` : ''}
                 </div>
                 <textarea
                   className="editing-build-detail-textarea"
@@ -299,74 +294,16 @@ export default function OpsMetaDeckModal({ deck, onSave, onClose, variant = 'ops
               </div>
             </div>
 
-            <div
-              className="glass-inset editing-build-gear-panel editing-build-right-panel"
-              style={{
-                flex: 1, minWidth: 0, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10,
-                alignSelf: 'stretch', minHeight: 0, boxSizing: 'border-box',
-              }}
-            >
-              <HeroGearPanel
-                embedded
-                showDetail={false}
-                heroNames={heroNames}
-                configs={gear}
-                selectedIdx={slot}
-                onSelectIdx={setSlot}
-                onChange={(next) => setGear(padGear5(next))}
-              />
-            </div>
-
-            <div className="glass-inset editing-build-hero-picker" style={{ padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10, width: '100%', boxSizing: 'border-box', flexShrink: 0, minHeight: 0 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', flexShrink: 0 }}>
-                <div style={{ fontSize: 14, fontWeight: 900, color: '#fff', display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <Icon name="hero" size={14} /> 영웅 목록
-                </div>
-                <div style={{ flex: '1 1 380px', minWidth: 0 }}>
-                  <HeroListFilterBar role={roleFilter} onRoleChange={setRoleFilter} query={heroQuery} onQueryChange={setHeroQuery} />
-                </div>
-              </div>
-              <div className={deckEditScrollHeroGridClass(SCROLL_KIND)} style={deckEditScrollHeroGridStyle(SCROLL_KIND)}>
-                {filteredHeroes.map((h) => {
-                  const cleanName = h.name.replace('(각성)', '');
-                  const isCurrent = (heroNames[slot] || '') === cleanName;
-                  return (
-                    <div
-                      key={h.id}
-                      draggable
-                      onPointerDown={(e) => {
-                        markDeckPointerDown(e);
-                        startDeckPointerDrag(e, { source: 'picker', name: cleanName }, { label: cleanName });
-                      }}
-                      onDragStart={(e) => {
-                        if (!allowHtml5DeckDrag(e)) {
-                          e.preventDefault();
-                          return;
-                        }
-                        markDeckHtml5DragStarted();
-                        setDeckDragData(e, { source: 'picker', name: cleanName });
-                      }}
-                      onClick={() => {
-                        if (shouldSuppressDeckClick()) return;
-                        pickHero(cleanName);
-                      }}
-                      style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', cursor: 'pointer', touchAction: 'manipulation' }}
-                    >
-                      <div style={{ width: 58, outline: isCurrent ? '2px solid var(--accent-cyan)' : 'none', outlineOffset: 1, borderRadius: 8 }}>
-                        <HeroPortraitCard hero={h} showStars showRole showName={false} />
-                      </div>
-                      <div style={{
-                        width: 58, marginTop: 2, background: '#000', borderRadius: 3, padding: '1px 0',
-                        textAlign: 'center', fontSize: 8, color: '#fff', fontWeight: 800,
-                        whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-                      }}>
-                        {cleanName}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+            <DeckEditPanel
+              heroNames={heroNames}
+              slot={slot}
+              onSlotChange={setSlot}
+              onPick={pickHero}
+              gear={gear}
+              onGearChange={(next) => setGear(padGear5(next))}
+              view={editView.view}
+              onViewChange={editView.setView}
+            />
           </div>
         </div>
 

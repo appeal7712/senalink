@@ -2,6 +2,7 @@ import Icon from './icons/Icon';
 import { EQUIPMENT_SET_ICONS, weaponOptions, armorOptions } from '../data/equipments';
 import AccessorySlots from './AccessorySlots';
 import ExclusiveGearButton from './ExclusiveGearPicker';
+import { heroLabel } from '../lib/heroName';
 
 export const emptyGearConfig = () => ({
   setName: '복수자',
@@ -48,7 +49,7 @@ export function buildOptionCode(cfg = {}) {
 
 const selectStyle = {
   width: '100%', padding: '7px', background: '#07090e', border: '1px solid var(--border-gold)',
-  color: '#fff', borderRadius: '5px', fontSize: '12.5px', fontWeight: 800, boxSizing: 'border-box',
+  color: '#fff', borderRadius: '5px', fontSize: '12.5px', fontWeight: 700, boxSizing: 'border-box',
   colorScheme: 'dark'
 };
 
@@ -63,6 +64,8 @@ export default function HeroGearPanel({
   onChange,
   embedded = false,
   showDetail = true,
+  /** false = 「장비 세팅」 제목 생략(덱 편성 창은 탭 이름이 제목) — 전용장비 버튼도 탭 줄(DeckEditPanel)에 */
+  showTitle = true,
 }) {
   const filled = heroNames.map((n, i) => ({ name: n, idx: i })).filter(x => x.name);
   const activeIdx = filled.some(f => f.idx === selectedIdx)
@@ -95,37 +98,39 @@ export default function HeroGearPanel({
 
   return (
     <div className={`hero-gear-panel${embedded ? ' hero-gear-panel--embedded' : ''}`} style={shellStyle}>
-      <div style={{ fontSize: '13px', fontWeight: 900, color: embedded ? '#fff' : 'var(--gold-primary)', display: 'flex', alignItems: 'center', gap: '5px', flexShrink: 0 }}>
-        <Icon name="gearSetting" size={13} /> 장비 세팅
-        <ExclusiveGearButton heroName={heroNames[activeIdx]} gear={cfg} onChange={updateMany} />
-      </div>
+      {showTitle ? (
+        <div style={{ fontSize: '13px', fontWeight: 700, color: embedded ? '#fff' : 'var(--gold-primary)', display: 'flex', alignItems: 'center', gap: '5px', flexShrink: 0 }}>
+          <Icon name="gearSetting" size={13} /> 장비 세팅
+          <ExclusiveGearButton heroName={heroNames[activeIdx]} gear={cfg} onChange={updateMany} />
+        </div>
+      ) : null}
 
       <div style={{ display: 'flex', gap: '5px', flexShrink: 0 }}>
         {filled.map(({ name, idx }) => (
           <button key={idx} type="button" onClick={() => onSelectIdx(idx)}
             style={{
-              flex: 1, minWidth: 0, padding: '7px 4px', fontSize: '12px', fontWeight: 900, borderRadius: '6px', border: 'none', cursor: 'pointer',
+              flex: 1, minWidth: 0, padding: '7px 4px', fontSize: '12px', fontWeight: 700, borderRadius: '6px', border: 'none', cursor: 'pointer',
               background: activeIdx === idx ? 'var(--gold-primary)' : 'rgba(255,255,255,0.08)',
               color: activeIdx === idx ? '#000' : '#cbd5e1',
               whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
             }}>
-            {name}
+            {heroLabel(name)}
           </button>
         ))}
       </div>
 
       <div style={{ flexShrink: 0 }}>
-        <div style={{ fontSize: '11px', color: 'var(--accent-cyan)', marginBottom: '6px', fontWeight: 800 }}>장비 세트</div>
+        <div style={{ fontSize: '11px', color: 'var(--accent-cyan)', marginBottom: '6px', fontWeight: 700 }}>장비 세트</div>
         <div className="hero-gear-panel-set-grid">
           {SET_NAMES.map(setName => {
             const isCur = (cfg.setName || '복수자') === setName;
             return (
               <button key={setName} type="button" onClick={() => update('setName', setName)}
                 style={{
-                  padding: '8px 8px', fontSize: '12px', fontWeight: 800, borderRadius: '8px',
-                  border: isCur ? '1.5px solid var(--gold-primary)' : '1px solid rgba(255,255,255,0.1)',
+                  padding: '8px 8px', fontSize: '12px', fontWeight: 700, borderRadius: '8px',
+                  border: isCur ? '1px solid var(--gold-primary)' : '1px solid transparent',
                   cursor: 'pointer',
-                  background: isCur ? 'rgba(236,232,224,0.22)' : 'rgba(255,255,255,0.04)',
+                  background: isCur ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.05)',
                   color: isCur ? 'var(--gold-light)' : '#cbd5e1',
                   display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: '8px'
                 }}>
@@ -140,13 +145,13 @@ export default function HeroGearPanel({
       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flexShrink: 0 }}>
         <div style={{ display: 'flex', gap: '8px' }}>
           <div style={{ flex: 1 }}>
-            <div style={{ fontSize: '11px', color: '#94a3b8', marginBottom: '3px', fontWeight: 800 }}>무기 1</div>
+            <div style={{ fontSize: '11px', color: '#94a3b8', marginBottom: '3px', fontWeight: 700 }}>무기 1</div>
             <select value={cfg.weapon1 || '치명타 확률'} onChange={e => update('weapon1', e.target.value)} style={selectStyle}>
               {WEAPON_OPTS.map(o => <option key={o} value={o}>{o}</option>)}
             </select>
           </div>
           <div style={{ flex: 1 }}>
-            <div style={{ fontSize: '11px', color: '#94a3b8', marginBottom: '3px', fontWeight: 800 }}>방어구 1</div>
+            <div style={{ fontSize: '11px', color: '#94a3b8', marginBottom: '3px', fontWeight: 700 }}>방어구 1</div>
             <select value={cfg.armor1 || '모든 공격력(%)'} onChange={e => update('armor1', e.target.value)} style={selectStyle}>
               {ARMOR_OPTS.map(o => <option key={o} value={o}>{o}</option>)}
             </select>
@@ -154,13 +159,13 @@ export default function HeroGearPanel({
         </div>
         <div style={{ display: 'flex', gap: '8px' }}>
           <div style={{ flex: 1 }}>
-            <div style={{ fontSize: '11px', color: '#94a3b8', marginBottom: '3px', fontWeight: 800 }}>무기 2</div>
+            <div style={{ fontSize: '11px', color: '#94a3b8', marginBottom: '3px', fontWeight: 700 }}>무기 2</div>
             <select value={cfg.weapon2 || '치명타 확률'} onChange={e => update('weapon2', e.target.value)} style={selectStyle}>
               {WEAPON_OPTS.map(o => <option key={o} value={o}>{o}</option>)}
             </select>
           </div>
           <div style={{ flex: 1 }}>
-            <div style={{ fontSize: '11px', color: '#94a3b8', marginBottom: '3px', fontWeight: 800 }}>방어구 2</div>
+            <div style={{ fontSize: '11px', color: '#94a3b8', marginBottom: '3px', fontWeight: 700 }}>방어구 2</div>
             <select value={cfg.armor2 || '모든 공격력(%)'} onChange={e => update('armor2', e.target.value)} style={selectStyle}>
               {ARMOR_OPTS.map(o => <option key={o} value={o}>{o}</option>)}
             </select>
@@ -174,7 +179,7 @@ export default function HeroGearPanel({
 
       {showDetail && (
         <div>
-          <div style={{ fontSize: '11px', color: 'var(--accent-cyan)', marginBottom: '4px', fontWeight: 800 }}>세팅 디테일</div>
+          <div style={{ fontSize: '11px', color: 'var(--accent-cyan)', marginBottom: '4px', fontWeight: 700 }}>세팅 디테일</div>
           <textarea
             value={cfg.detailNote || ''}
             onChange={e => update('detailNote', e.target.value)}

@@ -120,7 +120,7 @@ Senalink_Main/   (옛 폴더명 sevennight_guild_web_formal)
 │   ├── main.jsx              ← Provider 트리
 │   ├── App.jsx               ← 페이지 스위치 + GNB/푸터/배너
 │   ├── index.css             ← 거의 모든 스타일
-│   ├── styles/               ← settingOverview.css(세팅 확인 창) · deckEditScrollModal.css(PC 덱 수정) · teamBuilder · hoverGate · themeSolidDark … — `main.jsx` import 순서 = 우선순위 (§14.1)
+│   ├── styles/               ← settingOverview.css(세팅 확인 창) · deckEditScrollModal.css(PC 덱 수정) · sharedUi(공용 버튼 · 제목 · 빈 목록) · mainPage · hubPage · teamBuilder · hoverGate · themeSolidDark … — `main.jsx` import 순서 = 우선순위 (§14.1)
 │   ├── config/               ← routes, firestorePaths, appVersion, deployMode, siteContact
 │   ├── context/              ← SuperAdmin / UserProfile / Lounge (3개뿐)
 │   ├── lib/                  ← Firebase·도메인 헬퍼
@@ -232,6 +232,8 @@ Provider 순서(`main.jsx`): **SuperAdmin → UserProfile → Lounge → App**. 
 3. `npm run check:content` → 「새로 생김」만 고침(항목별 고칠 곳 표는 encyclopedia.md §13.0), 원래 그런 것이면 `-- --update`. 문장별 판정은 `-- --hero 이름`.
 4. 새 특수 효과는 도감 시스템 카드 `src/data/systemRules.js` `effects_registry`에도 추가. 화면 확인은 미리보기 허브 `/dex` · `/team`.
 
+**이름이 같은 영웅(이격)** — 태오 · 혼돈형 태오: 데이터 · 덱 저장 · 비교는 구분 이름 `태오(혼돈형)`(id `태오_혼돈형`), 화면 글자는 항상 `heroLabel(name)`(`src/lib/heroName.js`) → 둘 다 「태오」. 새 화면에서 이름을 찍을 때도 이것만, 저장 · 비교에는 쓰지 말 것(기존 덱의 「태오」 = 원래 태오). 상세 encyclopedia.md §13.0.1.
+
 툴팁은 영웅 단위 `tooltips` 하나(스킬에 따로 있으면 그것 — `heroes.js`가 스킬마다 연결). 스킬 텍스트 정본 = 7katlas. 장신구 기본값에 `accessory2` 넣지 말 것. UI 아이콘 그림을 바꿀 땐 새 파일 이름으로(캐시).
 
 ---
@@ -264,7 +266,7 @@ Provider 순서(`main.jsx`): **SuperAdmin → UserProfile → Lounge → App**. 
 
 - 운영 문의 메일: `src/config/siteContact.js` → `OPERATOR_EMAIL`
 - 최근 릴리즈 브랜치 예: `release/2026-08-20` (작업 전 `git status` / remote 확인)
-- 최근 호스팅 버전대: **v2026.12.10.233** (푸터 `APP_VERSION` 확인)
+- 최근 호스팅 버전대: **v2026.12.24.234** (푸터 `APP_VERSION` 확인)
 - 저장소 2개: 사이트 `appeal7712/senalink`(이 폴더) · 원본 에셋 `appeal7712/senalink-assets`(비공개, `asset/` 폴더 = 그 저장소, 브랜치 `main`). 새 컴퓨터 복구 = 사이트 clone → 그 안에 `git clone …/senalink-assets.git asset` → `.env.local`(Firebase 웹 설정 6줄, 콘솔 → 프로젝트 설정에서 복사) → `npm install` → `npx firebase login`.
 - Windows 포맷·새 PC 함정(2026-12-05 겪음): ① 폴더를 그대로 살려도 사용자 SID가 바뀌어 git이 「dubious ownership」으로 막힘 → `git config --global --add safe.directory <폴더>` (사이트 · `asset` 둘 다). ② 도구는 winget으로: `OpenJS.NodeJS`(`--version 24.x`, LTS 패키지는 26이라 안 씀) · `Python.Python.3.11`(+ `pip install pillow`) · `Microsoft.OpenJDK.21` · `GitHub.cli`. ③ PowerShell이 `npx.ps1`을 막으면 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`(밍봉이 직접). ④ git `user.name`/`user.email` = `appeal7712` / 기존 커밋과 같은 이메일. ⑤ 로그인 3개는 밍봉이 직접: Git Credential Manager(첫 fetch/push 때 브라우저) · `gh auth login` · `npx firebase login`.
 - 저장소에 안 들어가는 로컬 전용: `.env.local` · `node_modules` · `senalink_tools/`(게임 추출 도구 4GB+, `.gitignore`) · 미커밋 `public/images/ui/tb-duel-crest-vs.png`. 포맷 전 D드라이브에 두거나 따로 백업.

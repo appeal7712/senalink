@@ -7,11 +7,37 @@ import { uploadAvatar } from '../lib/avatarUpload';
 import { TOTALWAR_TIERS } from '../data/totalwarTiers';
 import { ARENA_LEAGUES, ARENA_TIERS, normalizeArenaLeague, normalizeArenaTier } from '../data/arenaTiers';
 import { backdropDismissProps } from '../utils/backdropDismiss';
+import { useUnsavedGuard } from '../utils/unsavedGuard';
 
 const ALL_TIERS = [
   ...TOTALWAR_TIERS,
   { id: 'legend_plus', label: '신화', deckCount: 5, color: '#f472b6', iconUrl: '/images/totalwar/myth.png' },
 ];
+
+/** 등급 · 리그 · 티어 고르기 — 고른 것만 밝게 */
+function ChoiceRow({ label, options, value, onChange, note }) {
+  return (
+    <div className="mypage-row">
+      <span className="mypage-row-label">{label}</span>
+      {options ? (
+        <div className="mypage-choices" role="group" aria-label={label}>
+          {options.map((o) => (
+            <button
+              key={o.id}
+              type="button"
+              className={value === o.id ? 'is-on' : ''}
+              aria-pressed={value === o.id}
+              onClick={() => onChange(o.id)}
+            >
+              <img src={o.iconUrl} alt="" />
+              {o.label}
+            </button>
+          ))}
+        </div>
+      ) : <p className="mypage-row-note">{note}</p>}
+    </div>
+  );
+}
 
 const formatScore = (n) => (n || 0).toLocaleString('ko-KR');
 const parseScore = (s) => Number(String(s).replace(/[^0-9]/g, '')) || 0;
@@ -41,6 +67,15 @@ export default function MyPageModal({ onClose, mandatory = false }) {
       if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current);
     };
   }, []);
+
+  const form = {
+    nickname: nickname.trim(), tier, arenaLeague, arenaTier,
+    score: parseScore(scoreRaw), power: parseScore(combatPowerRaw), photo: file ? photoPreview : '',
+  };
+  const formKey = JSON.stringify(form);
+  const [savedKey] = useState(formKey);
+  const dirty = formKey !== savedKey;
+  const guardClose = useUnsavedGuard(!mandatory, form);
 
   const handleFile = (e) => {
     const f = e.target.files?.[0];
@@ -102,175 +137,114 @@ export default function MyPageModal({ onClose, mandatory = false }) {
   return (
     <ModalScrim
       style={mandatory ? { zIndex: 9700 } : undefined}
-      {...(mandatory ? {} : backdropDismissProps(onClose))}
+      {...(mandatory ? {} : backdropDismissProps(guardClose(onClose)))}
     >
       <div
-        className="glass-modal mypage-modal"
+        className={`glass-modal mypage-modal${mandatory ? ' is-first' : ''}`}
         onClick={(e) => e.stopPropagation()}
       >
-        <header className="mypage-modal-header">
-          <h2 className="mypage-modal-title">
-            {mandatory ? '닉네임 설정' : '마이페이지'}
-          </h2>
-          {!mandatory && (
-            <div className="mypage-recommend-chip" title="다른 유저가 내 공개 프로필에서 누른 추천 수">
-              <Icon name="thumbUp" size={13} color="var(--accent-cyan)" />
-              받은 추천 {(Number(profile.recommendCount) || 0).toLocaleString('ko-KR')}
-            </div>
-          )}
-          {!mandatory && (
-            <button type="button" className="mypage-close-btn" onClick={onClose} aria-label="닫기">
+        <header className="mypage-head">
+          <h2>{mandatory ? '닉네임 설정' : '마이페이지'}</h2>
+          {mandatory ? null : (
+            <button type="button" className="mypage-close-btn" onClick={guardClose(onClose)} aria-label="닫기">
               <Icon name="closeBtn" size={18} />
             </button>
           )}
         </header>
 
-        {mandatory && (
-          <p className="mypage-mandatory-note">
-            사이트에서 사용할 닉네임을 정해 주세요. 길드 허브에서도 이 닉네임으로 표시됩니다.
-            총력전 등급과 파괴신 점수는 나중에 입력해도 됩니다.
+        <div className="mypage-body">
+          {mandatory ? (
+            <p className="mypage-first-note">
+              사이트에서 사용할 닉네임을 정해 주세요. 길드 허브에서도 이 이름으로 보입니다.
+              사진과 게임 정보는 나중에 마이페이지에서 넣을 수 있어요.
+            </p>
+          ) : null}
+
+          <section className="mypage-me" aria-label="프로필">
+            <button
+              type="button"
+              className="mypage-avatar"
+              onClick={() => fileRef.current?.click()}
+              aria-label="프로필 사진 변경"
+            >
+              {photoPreview
+                ? <img src={photoPreview} alt="" />
+                : <Icon name="user" size={34} color="rgba(255,255,255,0.35)" />}
+              <span>사진 변경</span>
+            </button>
+            <input ref={fileRef} type="file" accept="image/jpeg,image/png" onChange={handleFile} hidden />
+            <div className="mypage-me-fields">
+              <label htmlFor="mypage-nickname">닉네임 <small>2~12자</small></label>
+              <input
+                id="mypage-nickname"
+                className="mypage-input"
+                value={nickname}
+                onChange={(e) => setNickname(e.target.value)}
+                placeholder="닉네임 입력"
+                maxLength={12}
+              />
+              {mandatory ? null : (
+                <p title="다른 유저가 내 공개 프로필에서 누른 추천 수">
+                  받은 추천 {(Number(profile.recommendCount) || 0).toLocaleString('ko-KR')}
+                </p>
+              )}
+            </div>
+          </section>
+
+          {mandatory ? null : (
+            <section className="mypage-game" aria-label="게임 정보">
+              <div className="mypage-game-head">
+                <h3>게임 정보</h3>
+                <p>내 공개 프로필에 보여요</p>
+              </div>
+              <ChoiceRow label="총력전 등급" options={ALL_TIERS} value={tier} onChange={setTier} />
+              <ChoiceRow label="결투장 리그" options={ARENA_LEAGUES} value={arenaLeague} onChange={setArenaLeague} />
+              <ChoiceRow
+                label="결투장 티어"
+                options={arenaLeague ? ARENA_TIERS : null}
+                value={arenaTier}
+                onChange={setArenaTier}
+                note="리그를 먼저 고르면 티어를 고를 수 있어요"
+              />
+              <div className="mypage-row">
+                <label className="mypage-row-label" htmlFor="mypage-destruction-score">파괴신 3합 평균</label>
+                <input
+                  id="mypage-destruction-score"
+                  className="mypage-input"
+                  value={scoreRaw}
+                  onChange={handleScoreChange}
+                  placeholder="예: 34,555,000"
+                  inputMode="numeric"
+                />
+              </div>
+              <div className="mypage-row">
+                <label className="mypage-row-label" htmlFor="mypage-combat-power">전투력 총합</label>
+                <input
+                  id="mypage-combat-power"
+                  className="mypage-input"
+                  value={combatPowerRaw}
+                  onChange={handleCombatPowerChange}
+                  placeholder="예: 416,757"
+                  inputMode="numeric"
+                />
+              </div>
+            </section>
+          )}
+        </div>
+
+        <footer className="mypage-foot">
+          <p className={error ? 'is-error' : ''} role={error ? 'alert' : undefined}>
+            {error || (dirty && !mandatory ? '저장하지 않은 변경이 있어요' : '')}
           </p>
-        )}
-
-        <section className="mypage-profile-block" aria-label="프로필">
-          <div className="mypage-avatar-wrap">
-            {photoPreview
-              ? <img src={photoPreview} alt="프로필" className="mypage-avatar-img" />
-              : <Icon name="user" size={36} color="rgba(255,255,255,0.3)" />}
-          </div>
-          <button type="button" className="btn-ops mypage-photo-btn" onClick={() => fileRef.current?.click()}>
-            사진 변경
+          <button
+            type="button"
+            className="btn-ops"
+            disabled={saving || (mandatory ? !nickname.trim() : !dirty)}
+            onClick={handleSave}
+          >
+            {saving ? '저장 중…' : (mandatory ? '저장하고 시작하기' : '저장')}
           </button>
-          <input ref={fileRef} type="file" accept="image/jpeg,image/png" onChange={handleFile} hidden />
-
-          <label className="mypage-field-label" htmlFor="mypage-nickname">닉네임 (2~12자)</label>
-          <input
-            id="mypage-nickname"
-            className="mypage-input"
-            value={nickname}
-            onChange={(e) => setNickname(e.target.value)}
-            placeholder="닉네임 입력"
-            maxLength={12}
-          />
-        </section>
-
-        <section className="mypage-stats-panel glass-inset" aria-label="게임 정보">
-          <div className="mypage-stats-panel-head">
-            <h3 className="mypage-stats-panel-title">게임 정보</h3>
-            <p className="mypage-stats-panel-hint">선택 · 공개 프로필에 표시</p>
-          </div>
-
-          <div className="mypage-stats-field">
-            <span className="mypage-field-label">총력전 등급</span>
-            <div className="mypage-tier-grid">
-              {ALL_TIERS.slice(0, 4).map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  className={`mypage-tier-btn${tier === t.id ? ' is-on' : ''}`}
-                  onClick={() => setTier(t.id)}
-                  style={{
-                    '--tier-color': t.color,
-                    borderColor: tier === t.id ? t.color : undefined,
-                    color: t.color,
-                  }}
-                >
-                  <img src={t.iconUrl} alt="" />
-                  {t.label}
-                </button>
-              ))}
-            </div>
-            <div className="mypage-tier-grid mypage-tier-grid--center">
-              {ALL_TIERS.slice(4).map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  className={`mypage-tier-btn${tier === t.id ? ' is-on' : ''}`}
-                  onClick={() => setTier(t.id)}
-                  style={{
-                    '--tier-color': t.color,
-                    borderColor: tier === t.id ? t.color : undefined,
-                    color: t.color,
-                  }}
-                >
-                  <img src={t.iconUrl} alt="" />
-                  {t.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="mypage-stats-field">
-            <span className="mypage-field-label">결투장 리그</span>
-            <div className="mypage-tier-grid">
-              {ARENA_LEAGUES.map((l) => (
-                <button
-                  key={l.id}
-                  type="button"
-                  className={`mypage-tier-btn mypage-tier-btn--league${arenaLeague === l.id ? ' is-on' : ''}`}
-                  aria-pressed={arenaLeague === l.id}
-                  onClick={() => setArenaLeague(l.id)}
-                  style={{ '--tier-color': l.color, color: l.color }}
-                >
-                  <img src={l.iconUrl} alt="" />
-                  {l.label}
-                </button>
-              ))}
-            </div>
-            <span className="mypage-field-label mypage-field-label--sub">
-              결투장 티어{arenaLeague ? '' : ' · 리그를 먼저 골라 주세요'}
-            </span>
-            <div className={`mypage-tier-grid${arenaLeague ? '' : ' is-locked'}`}>
-              {ARENA_TIERS.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  className={`mypage-tier-btn mypage-tier-btn--arena${arenaTier === t.id ? ' is-on' : ''}`}
-                  disabled={!arenaLeague}
-                  onClick={() => setArenaTier(t.id)}
-                >
-                  <img src={t.iconUrl} alt="" />
-                  {t.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="mypage-stats-field">
-            <label className="mypage-field-label" htmlFor="mypage-destruction-score">파괴신 3합 평균 점수</label>
-            <input
-              id="mypage-destruction-score"
-              className="mypage-input"
-              value={scoreRaw}
-              onChange={handleScoreChange}
-              placeholder="예: 34,555,000"
-              inputMode="numeric"
-            />
-          </div>
-
-          <div className="mypage-stats-field mypage-stats-field--last">
-            <label className="mypage-field-label" htmlFor="mypage-combat-power">내 전투력 총합</label>
-            <input
-              id="mypage-combat-power"
-              className="mypage-input"
-              value={combatPowerRaw}
-              onChange={handleCombatPowerChange}
-              placeholder="예: 416,757"
-              inputMode="numeric"
-            />
-          </div>
-        </section>
-
-        {error && <div className="mypage-error">{error}</div>}
-
-        <button
-          type="button"
-          className="btn-ops mypage-save-btn"
-          disabled={saving}
-          onClick={handleSave}
-        >
-          {saving ? '저장 중...' : (mandatory ? '닉네임 저장하고 시작하기' : '저장')}
-        </button>
+        </footer>
       </div>
     </ModalScrim>
   );

@@ -266,13 +266,17 @@ export default function SkillRichText({ text, skillTooltips = {}, className = ''
   );
 }
 
-/** 스킬 강화 / 2·6초월 블록 */
+/** 초월 단계 — 보통 2 · 6초월, 혼돈형은 2 · 4초월 */
+const TRANSCEND_TIERS = [2, 4, 6];
+
+/** 스킬 강화 / 초월 블록 */
 export function SkillUpgradeBlocks({ skill }) {
   const enhance = Array.isArray(skill?.skillEnhance) ? skill.skillEnhance.filter(Boolean) : [];
   const tr = skill?.transcendenceEffects || {};
-  const t2 = tr['2초월'] || tr['2'] || '';
-  const t6 = tr['6초월'] || tr['6'] || '';
-  if (!enhance.length && !t2 && !t6) return null;
+  const tiers = TRANSCEND_TIERS
+    .map((n) => ({ n, text: tr[`${n}초월`] || tr[n] || '' }))
+    .filter((x) => x.text);
+  if (!enhance.length && !tiers.length) return null;
 
   return (
     <div className="skill-upgrade-blocks">
@@ -288,26 +292,16 @@ export function SkillUpgradeBlocks({ skill }) {
           </ul>
         </div>
       )}
-      {t2 ? (
-        <div className="skill-upgrade-block skill-upgrade-block--t2">
+      {tiers.map(({ n, text }) => (
+        <div key={n} className={`skill-upgrade-block skill-upgrade-block--t${n}`}>
           <div className="skill-upgrade-label">
-            <Icon name="transcend2" size={15} /> 2초월
+            <Icon name={`transcend${n}`} size={15} /> {n}초월
           </div>
           <div className="skill-upgrade-body">
-            <SkillRichText text={t2} skillTooltips={skill.tooltips || {}} />
+            <SkillRichText text={text} skillTooltips={skill.tooltips || {}} />
           </div>
         </div>
-      ) : null}
-      {t6 ? (
-        <div className="skill-upgrade-block skill-upgrade-block--t6">
-          <div className="skill-upgrade-label">
-            <Icon name="transcend6" size={15} /> 6초월
-          </div>
-          <div className="skill-upgrade-body">
-            <SkillRichText text={t6} skillTooltips={skill.tooltips || {}} />
-          </div>
-        </div>
-      ) : null}
+      ))}
     </div>
   );
 }

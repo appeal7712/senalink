@@ -18,10 +18,10 @@ const EFFECT_LISTS = {
   utility: (r) => r.special_utility,
 };
 const EFFECT_TONE = {
-  cc: { line: '#f87171', tag: 'rgba(248,113,113,0.2)' },
-  dot: { line: '#fb7185', tag: 'rgba(251,113,133,0.2)' },
-  survival: { line: '#38bdf8', tag: 'rgba(56,189,248,0.2)' },
-  utility: { line: 'var(--gold-primary)', tag: null },
+  cc: { line: '#f87171' },
+  dot: { line: '#fb7185' },
+  survival: { line: '#38bdf8' },
+  utility: { line: 'var(--gold-primary)' },
 };
 
 /** 상태이상 · 특수 효과 카드 — 왼쪽에 게임 효과 아이콘(lib/effectIcons) */
@@ -30,16 +30,16 @@ function EffectEntry({ item, cat }) {
   const icon = effectIconUrl(item.name);
   const isUtility = cat === 'utility';
   return (
-    <div className="luxury-panel dex-effect-card" style={{ padding: '16px 18px', borderLeft: `4px solid ${tone.line}`, display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
+    <div className="luxury-panel dex-effect-card" style={{ padding: '16px 18px', display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
       {icon ? <img className="dex-effect-icon" src={icon} alt="" width={46} height={46} loading="lazy" decoding="async" /> : null}
       <div style={{ minWidth: 0, flex: 1 }}>
-        <div style={{ fontSize: '16px', fontWeight: 900, color: isUtility ? 'var(--gold-primary)' : '#fff', marginBottom: '6px', display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
+        <div style={{ fontSize: '16px', fontWeight: 700, color: isUtility ? 'var(--gold-primary)' : '#fff', marginBottom: '6px', display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
           <span>{item.name}</span>
           {!isUtility && item.category ? (
-            <span style={{ fontSize: '11px', background: tone.tag, color: tone.line, padding: '2px 8px', borderRadius: '4px', whiteSpace: 'nowrap', alignSelf: 'flex-start' }}>{item.category}</span>
+            <span style={{ fontSize: '11px', color: tone.line, whiteSpace: 'nowrap', alignSelf: 'flex-start' }}>{item.category}</span>
           ) : null}
         </div>
-        <div style={{ fontSize: '14px', color: '#f8fafc', lineHeight: '1.65', fontWeight: 700 }}>{item.description}</div>
+        <div style={{ fontSize: '14px', color: '#f8fafc', lineHeight: '1.65' }}>{item.description}</div>
       </div>
     </div>
   );
@@ -78,11 +78,11 @@ export default function SystemDB() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           
           {/* 속공 판정 룰 */}
-          <div className="luxury-panel" style={{ padding: '24px', borderLeft: '4px solid var(--gold-primary)' }}>
-            <h3 style={{ fontSize: '18px', fontWeight: 900, color: 'var(--gold-primary)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Icon name="bolt" size={16} /> {system_rules.speed_attack.name} 시스템 판정 공식
+          <div className="luxury-panel" style={{ padding: '24px' }}>
+            <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--gold-primary)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              {system_rules.speed_attack.name} 시스템 판정 공식
             </h3>
-            <p style={{ fontSize: '15px', color: '#f8fafc', lineHeight: '1.7', margin: 0, fontWeight: 700 }}>
+            <p style={{ fontSize: '15px', color: '#f8fafc', lineHeight: '1.7', margin: 0 }}>
               {system_rules.speed_attack.description}
             </p>
           </div>
@@ -91,36 +91,36 @@ export default function SystemDB() {
           <div className="dex-rule-trio">
             {/* 치명타 */}
             <div className="luxury-panel" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <div style={{ fontSize: '16px', fontWeight: 900, color: '#facc15', display: 'flex', justifyContent: 'space-between' }}>
+              <div style={{ fontSize: '16px', fontWeight: 700, color: '#facc15', display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Icon name="target" size={15} /> {system_rules.damage_types.critical.name}</span>
-                <span style={{ fontSize: '12px', color: '#e2e8f0' }}>Cap: 0~100%</span>
+                <span style={{ fontSize: '12px', color: '#e2e8f0' }}>범위 0~100%</span>
               </div>
-              <div style={{ fontSize: '14px', color: '#f8fafc', lineHeight: '1.6', fontWeight: 700 }}>
+              <div style={{ fontSize: '14px', color: '#f8fafc', lineHeight: '1.6' }}>
                 • <strong>치명타 피해 한도:</strong> {system_rules.damage_types.critical.critical_damage_cap.min} ~ {system_rules.damage_types.critical.critical_damage_cap.max}
               </div>
-              <div style={{ fontSize: '14px', color: '#f8fafc', background: 'rgba(255,255,255,0.07)', padding: '10px', borderRadius: '8px' }}>
+              <div style={{ fontSize: '14px', color: '#e6eaf4' }}>
                 {system_rules.damage_types.critical.description}
               </div>
             </div>
 
             {/* 막기 */}
             <div className="luxury-panel" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <div style={{ fontSize: '16px', fontWeight: 900, color: '#38bdf8', display: 'flex', justifyContent: 'space-between' }}>
+              <div style={{ fontSize: '16px', fontWeight: 700, color: '#38bdf8', display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Icon name="shield" size={15} /> {system_rules.damage_types.block.name}</span>
-                <span style={{ fontSize: '12px', color: '#e2e8f0' }}>Cap: 0~100%</span>
+                <span style={{ fontSize: '12px', color: '#e2e8f0' }}>범위 0~100%</span>
               </div>
-              <div style={{ fontSize: '14px', color: '#f8fafc', background: 'rgba(255,255,255,0.07)', padding: '10px', borderRadius: '8px', lineHeight: '1.6', fontWeight: 700 }}>
+              <div style={{ fontSize: '14px', color: '#e6eaf4', lineHeight: '1.6' }}>
                 {system_rules.damage_types.block.effect}
               </div>
             </div>
 
             {/* 약점 공격 */}
             <div className="luxury-panel" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <div style={{ fontSize: '16px', fontWeight: 900, color: '#f43f5e', display: 'flex', justifyContent: 'space-between' }}>
+              <div style={{ fontSize: '16px', fontWeight: 700, color: '#f43f5e', display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Icon name="target" size={15} /> {system_rules.damage_types.weak_point.name}</span>
-                <span style={{ fontSize: '12px', color: '#e2e8f0' }}>Cap: 0~100%</span>
+                <span style={{ fontSize: '12px', color: '#e2e8f0' }}>범위 0~100%</span>
               </div>
-              <div style={{ fontSize: '14px', color: '#f8fafc', background: 'rgba(255,255,255,0.07)', padding: '10px', borderRadius: '8px', lineHeight: '1.6', fontWeight: 700 }}>
+              <div style={{ fontSize: '14px', color: '#e6eaf4', lineHeight: '1.6' }}>
                 {system_rules.damage_types.weak_point.effect}
               </div>
             </div>
@@ -128,8 +128,8 @@ export default function SystemDB() {
 
           {/* 효과 적중 & 저항 & 적용 확률 */}
           <div className="luxury-panel" style={{ padding: '24px' }}>
-            <h3 style={{ fontSize: '18px', fontWeight: 900, color: 'var(--gold-primary)', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Icon name="flask" size={16} /> 효과 적중 & 저항 공식
+            <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--gold-primary)', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              효과 적중 & 저항 공식
             </h3>
             <div className="system-effect-prob-grid">
               <div className="system-effect-prob-card">
@@ -156,8 +156,8 @@ export default function SystemDB() {
           
           {/* 잠재능력 시스템 요약 */}
           <div className="luxury-panel" style={{ padding: '24px' }}>
-            <h3 style={{ fontSize: '18px', fontWeight: 900, color: 'var(--gold-primary)', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Icon name="orb" size={16} /> 잠재능력 개방 및 강화 수치표
+            <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--gold-primary)', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              잠재능력 개방 및 강화 수치표
             </h3>
             <div style={{ display: 'flex', gap: '24px', marginBottom: '20px', fontSize: '14px', color: '#f8fafc', fontWeight: 700 }}>
               <div>• <strong>해금 조건:</strong> <span style={{ color: 'var(--accent-cyan)' }}>{potential_system.unlock_condition}</span></div>
@@ -179,14 +179,14 @@ export default function SystemDB() {
               <tbody>
                 {potential_system.levels.map(lvl => (
                   <tr key={lvl.level} style={{ borderBottom: '1px solid rgba(255,255,255,0.06)', background: 'rgba(255,255,255,0.02)' }}>
-                    <td style={{ padding: '12px', fontWeight: 900, color: 'var(--gold-primary)' }}>Lv.{lvl.level}</td>
-                    <td style={{ padding: '12px', color: '#fff', fontWeight: 800 }}>{lvl.condition}</td>
+                    <td style={{ padding: '12px', fontWeight: 700, color: 'var(--gold-primary)' }}>Lv.{lvl.level}</td>
+                    <td style={{ padding: '12px', color: '#fff', fontWeight: 700 }}>{lvl.condition}</td>
                     <td style={{ padding: '12px', color: 'var(--accent-cyan)' }}>
                       {lvl.cost.element > 0 ? `상급 원소 ${lvl.cost.element}개 + ` : ''}불씨 {lvl.cost.embers}개
                     </td>
-                    <td style={{ padding: '12px', fontWeight: 900, color: '#f87171' }}>+{lvl.stat_bonus.atk}</td>
-                    <td style={{ padding: '12px', fontWeight: 900, color: '#60a5fa' }}>+{lvl.stat_bonus.def}</td>
-                    <td style={{ padding: '12px', fontWeight: 900, color: '#4ade80' }}>+{lvl.stat_bonus.hp}</td>
+                    <td style={{ padding: '12px', fontWeight: 700, color: '#f87171' }}>+{lvl.stat_bonus.atk}</td>
+                    <td style={{ padding: '12px', fontWeight: 700, color: '#60a5fa' }}>+{lvl.stat_bonus.def}</td>
+                    <td style={{ padding: '12px', fontWeight: 700, color: '#4ade80' }}>+{lvl.stat_bonus.hp}</td>
                   </tr>
                 ))}
               </tbody>
@@ -195,8 +195,8 @@ export default function SystemDB() {
 
           {/* 전용 장비 스탯 옵션 4종 */}
           <div className="luxury-panel" style={{ padding: '24px' }}>
-            <h3 style={{ fontSize: '18px', fontWeight: 900, color: 'var(--gold-primary)', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Icon name="medal" size={16} /> 전용 장비 특수 옵션 (4종)
+            <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--gold-primary)', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              전용 장비 특수 옵션 (4종)
             </h3>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }}>
               {Object.entries(exclusive_equipment_stats).map(([k, v]) => (
@@ -207,7 +207,7 @@ export default function SystemDB() {
                       : <Icon name="medal" size={18} />}
                   </div>
                   <div>
-                    <div style={{ fontSize: '15px', fontWeight: 900, color: '#fff' }}>{k}</div>
+                    <div style={{ fontSize: '15px', fontWeight: 700, color: '#fff' }}>{k}</div>
                     <div style={{ fontSize: '14px', color: '#f1f5f9', marginTop: '2px', fontWeight: 700, lineHeight: 1.5 }}>{v}</div>
                   </div>
                 </div>

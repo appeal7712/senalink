@@ -1,0 +1,38 @@
+/* 티어 표 (공용 허브 티어리스트 · 티어리스트 메이커) — 칸 상자 없이 줄 하나 = 티어 하나, 등급 색은 왼쪽에서 스며드는 빛으로만 */
+.hub-tier { gap: 16px; }
+.hub-tier-board-wrap.luxury-panel { padding: 0; }
+.hub-tier-colhead, .hub-tier-row { gap: 0; grid-template-columns: 104px repeat(var(--hub-tier-cols, 5), minmax(92px, 1fr)); }
+.hub-tier-colhead { margin: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.hub-tier-colhead-role { flex-direction: row; gap: 7px; padding: 14px 4px; border: 0; border-radius: 0; background: none; font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, 0.72); }
+.hub-tier-colhead-role img { width: 20px; height: 20px; }
+.hub-tier-board { gap: 0; }
+.hub-tier-row[data-tier] { background: linear-gradient(90deg, rgba(var(--tier-rgb), 0.2), rgba(var(--tier-rgb), 0.04) 32%, transparent 60%); transition: background 0.18s; }
+.hub-tier-row + .hub-tier-row { border-top: 1px solid rgba(255, 255, 255, 0.07); }
+.hub-tier-row[data-tier].is-over { background: rgba(var(--tier-rgb), 0.22); }
+.hub-tier-row[data-tier] .hub-tier-rank { border: 0; border-radius: 0; background: none; min-height: 104px; }
+.hub-tier-row[data-tier] .hub-tier-rank img { width: 64px; height: 64px; filter: drop-shadow(0 4px 14px rgba(var(--tier-rgb), 0.45)); }
+.hub-tier-row[data-tier] .hub-tier-cell,
+.hub-tier-row[data-tier].is-over .hub-tier-cell { align-content: center; justify-content: center; gap: 8px; min-height: 104px; padding: 12px 8px; border: 0; border-left: 1px solid rgba(255, 255, 255, 0.05); border-radius: 0; background: none; }
+
+.tierlist-board { gap: 7px; }
+.tierlist-row[data-tier] .tierlist-drop { align-content: center; }
+.tierlist-row[data-tier] { grid-template-columns: 84px minmax(0, 1fr); gap: 0; overflow: hidden; border-radius: 14px; background: linear-gradient(90deg, rgba(var(--tier-rgb), 0.24), rgba(var(--tier-rgb), 0.05) 36%, transparent 70%), rgba(255, 255, 255, 0.03); }
+.tierlist-row[data-tier] .tierlist-rank { border: 0; background: none; }
+.tierlist-row[data-tier] .tierlist-rank img { width: 56px; height: 56px; filter: drop-shadow(0 3px 10px rgba(var(--tier-rgb), 0.45)); }
+.tierlist-row[data-tier] .tierlist-drop { border: 0; background: none; }
+.tierlist-row[data-tier] .tierlist-drop.is-over { background: rgba(var(--tier-rgb), 0.2); }
+
+@media (max-width: 760px) {
+  /* 휴대폰: 옆으로 밀지 않게 역할군 칸을 풀어 한 줄에 이어서 */
+  .hub-tier-colhead { display: none; }
+  .hub-tier-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 6px; min-width: 0; min-height: 76px; padding: 12px 10px 12px 72px; position: relative; }
+  .hub-tier-row[data-tier] .hub-tier-rank { position: absolute; left: 10px; top: 50%; min-height: 0; transform: translateY(-50%); }
+  .hub-tier-row[data-tier] .hub-tier-rank img { width: 50px; height: 50px; }
+  .hub-tier-row[data-tier] .hub-tier-cell { display: contents; }
+  .hub-tier-row[data-tier] .hub-tier-cell.is-empty { display: none; }
+  .hub-tier-layout.is-editing { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .tierlist-row[data-tier] { grid-template-columns: 58px minmax(0, 1fr); }
+  .tierlist-row[data-tier] .tierlist-rank img { width: 38px; height: 38px; }
+}

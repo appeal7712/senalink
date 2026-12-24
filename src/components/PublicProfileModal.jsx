@@ -107,7 +107,7 @@ export default function PublicProfileModal({ uid, onClose }) {
         style={{ width: '100%', maxWidth: 380, borderRadius: 20, padding: 28 }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
-          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 900, color: '#fff' }}>프로필</h2>
+          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: '#fff' }}>프로필</h2>
           <button type="button" onClick={onClose} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', padding: 4 }}>
             <Icon name="closeBtn" size={18} />
           </button>
@@ -130,7 +130,7 @@ export default function PublicProfileModal({ uid, onClose }) {
                 ? <SafeImg src={profile.photoURL} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 : <Icon name="user" size={36} color="rgba(255,255,255,0.3)" />}
             </div>
-            <div style={{ fontSize: 18, fontWeight: 900, color: '#fff' }}>{profile.nickname || '이름 없음'}</div>
+            <div style={{ fontSize: 18, fontWeight: 700, color: '#fff' }}>{profile.nickname || '이름 없음'}</div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               {!isSelf && (
@@ -145,7 +145,7 @@ export default function PublicProfileModal({ uid, onClose }) {
                   {alreadyToday ? '오늘 추천함' : '추천'}
                 </button>
               )}
-              <span style={{ fontSize: 13, fontWeight: 800, color: '#94a3b8' }}>
+              <span style={{ fontSize: 13, fontWeight: 700, color: '#94a3b8' }}>
                 추천 {recommendCount.toLocaleString('ko-KR')}
               </span>
             </div>
@@ -154,8 +154,8 @@ export default function PublicProfileModal({ uid, onClose }) {
               <div className="glass-inset" style={{ padding: '12px 14px', borderRadius: 12, display: 'flex', alignItems: 'center', gap: 10 }}>
                 <img src={tw.iconUrl} alt="" style={{ width: 28, height: 28 }} />
                 <div>
-                  <div style={{ fontSize: 11, fontWeight: 800, color: '#94a3b8' }}>총력전 등급</div>
-                  <div style={{ fontSize: 14, fontWeight: 900, color: tw.color || '#fff' }}>{tw.label}</div>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: '#94a3b8' }}>총력전 등급</div>
+                  <div style={{ fontSize: 14, fontWeight: 700, color: tw.color || '#fff' }}>{tw.label}</div>
                 </div>
               </div>
               <div className="glass-inset" style={{ padding: '12px 14px', borderRadius: 12, display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -164,20 +164,20 @@ export default function PublicProfileModal({ uid, onClose }) {
                   ? <img src={arena.iconUrl} alt="" style={{ width: 28, height: 28 }} />
                   : <Icon name="swords" size={22} color="#94a3b8" />}
                 <div>
-                  <div style={{ fontSize: 11, fontWeight: 800, color: '#94a3b8' }}>결투장 티어</div>
-                  <div style={{ fontSize: 14, fontWeight: 900, color: '#fff' }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: '#94a3b8' }}>결투장 티어</div>
+                  <div style={{ fontSize: 14, fontWeight: 700, color: '#fff' }}>
                     {league ? <span style={{ color: league.color }}>{league.label} · </span> : null}
                     {arena?.label || '미설정'}
                   </div>
                 </div>
               </div>
               <div className="glass-inset" style={{ padding: '12px 14px', borderRadius: 12 }}>
-                <div style={{ fontSize: 11, fontWeight: 800, color: '#94a3b8', marginBottom: 4 }}>파괴신 3합 평균 점수</div>
-                <div style={{ fontSize: 16, fontWeight: 900, color: 'var(--gold-light)' }}>{formatScore(profile.destructionScore)}</div>
+                <div style={{ fontSize: 11, fontWeight: 700, color: '#94a3b8', marginBottom: 4 }}>파괴신 3합 평균 점수</div>
+                <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--gold-light)' }}>{formatScore(profile.destructionScore)}</div>
               </div>
               <div className="glass-inset" style={{ padding: '12px 14px', borderRadius: 12 }}>
-                <div style={{ fontSize: 11, fontWeight: 800, color: '#94a3b8', marginBottom: 4 }}>내 전투력 총합</div>
-                <div style={{ fontSize: 16, fontWeight: 900, color: 'var(--gold-light)' }}>{formatScore(profile.combatPower)}</div>
+                <div style={{ fontSize: 11, fontWeight: 700, color: '#94a3b8', marginBottom: 4 }}>내 전투력 총합</div>
+                <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--gold-light)' }}>{formatScore(profile.combatPower)}</div>
               </div>
             </div>
 
@@ -214,7 +214,7 @@ export function formatUpdateAtDisplay(raw) {
     hourCycle: 'h23',
   }).formatToParts(d);
   const get = (type) => parts.find((p) => p.type === type)?.value || '';
-  return `${get('year')}-${get('month')}-${get('day')}|${get('hour')}:${get('minute')}`;
+  return `${get('year')}.${get('month')}.${get('day')} ${get('hour')}:${get('minute')}`;
 }
 
 /** 작성자 아바타+닉 — authorId 있을 때만 클릭 가능 */
@@ -242,7 +242,7 @@ export function AuthorMeta({
           <strong>{author || '알 수 없음'}</strong>
         </button>
       </div>
-      {stamp ? <div className="author-meta-stamp">({stamp})</div> : null}
+      {stamp ? <div className="author-meta-stamp">{stamp}</div> : null}
     </div>
   );
 }
@@ -272,7 +272,7 @@ function AuthorAvatar({ uid, nickname, size = 22 }) {
     }}>
       {url
         ? <img src={url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-        : <span style={{ fontSize: Math.max(9, size * 0.4), fontWeight: 900, color: '#94a3b8' }}>
+        : <span style={{ fontSize: Math.max(9, size * 0.4), fontWeight: 700, color: '#94a3b8' }}>
             {(nickname || '?').slice(0, 1)}
           </span>}
     </span>

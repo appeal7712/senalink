@@ -65,7 +65,6 @@
 /* ───────── 헤더 ───────── */
 
 .tb-hero {
-  padding: 20px 26px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -75,10 +74,6 @@
 }
 
 .tb-hero-copy { min-width: 0; flex: 1 1 360px; }
-.tb-hero-kicker { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; letter-spacing: 0.16em; color: rgba(255, 255, 255, 0.7); }
-.tb-hero h1 { margin: 6px 0 4px; font-size: 26px; font-weight: 900; letter-spacing: -0.03em; }
-.tb-hero p { margin: 0; font-size: 13.5px; line-height: 1.6; color: rgba(255, 255, 255, 0.85); font-weight: 600; }
-.tb-hero p b { color: #fff; }
 
 .tb-mode-switch {
   display: flex;
@@ -100,13 +95,13 @@
   color: rgba(255, 255, 255, 0.82);
   font: inherit;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
   transition: background 0.2s ease, color 0.2s ease;
 }
 
-.tb-mode-pill b { font-weight: 900; opacity: 0.7; font-size: 12px; }
+.tb-mode-pill b { font-weight: 700; opacity: 0.7; font-size: 12px; }
 .tb-mode-pill:hover:not(.is-on) { background: rgba(255, 255, 255, 0.08); color: #fff; }
 .tb-mode-pill.is-on { background: rgba(255, 255, 255, 0.92); color: #161616; }
 .tb-mode-pill.is-on img.icon-inline { filter: brightness(0); }
@@ -167,7 +162,7 @@
   bottom: 26px;
   z-index: 1;
   font-size: 18px;
-  font-weight: 900;
+  font-weight: 700;
   letter-spacing: -0.02em;
   transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
 }
@@ -190,8 +185,8 @@
 .tb-mode-card:hover .tb-mode-text,
 .tb-mode-card:focus-visible .tb-mode-text { opacity: 1; transform: none; }
 
-.tb-mode-title { font-size: 24px; font-weight: 900; letter-spacing: -0.03em; }
-.tb-mode-vs { font-size: 34px; font-weight: 900; line-height: 1; background: linear-gradient(120deg, #93c5fd 0%, #fff 50%, #fca5a5 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.55)); }
+.tb-mode-title { font-size: 24px; font-weight: 700; letter-spacing: -0.03em; }
+.tb-mode-vs { font-size: 34px; font-weight: 700; line-height: 1; background: linear-gradient(120deg, #93c5fd 0%, #fff 50%, #fca5a5 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.55)); }
 .tb-mode-desc { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 700; color: rgba(255, 255, 255, 0.88); line-height: 1.55; }
 
 @media (hover: none), (pointer: coarse), (max-width: 760px) {
@@ -253,7 +248,7 @@
 .tb-deck-meta .tb-deck-clear { position: static; transform: none; }
 /* 카드 아래 진형 버프 — B · 빨강 별 × 후방 인원 · 모공 / F · 파랑 별 × 전방 인원 · 방어 */
 .tb-deck-buffs { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; width: 276px; max-width: 100%; }
-.tb-deck-buff { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px 2px 3px; border-radius: 999px; background: rgba(0, 0, 0, 0.26); border: 1px solid rgba(255, 255, 255, 0.1); font-size: 11.5px; font-weight: 900; white-space: nowrap; }
+.tb-deck-buff { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px 2px 3px; border-radius: 999px; background: rgba(0, 0, 0, 0.26); border: 1px solid rgba(255, 255, 255, 0.1); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
 .tb-deck-buff-row { width: 17px; height: 17px; }
 .tb-deck-buff-stars { display: inline-flex; gap: 1px; }
 .tb-deck-buff-stars img { width: 11px; height: 11px; }
@@ -274,10 +269,10 @@
     radial-gradient(ellipse 28% 80% at 68% 50%, rgba(239, 68, 68, 0.18), transparent 72%);
 }
 
-.tb-side-title { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 900; letter-spacing: -0.02em; }
+.tb-side-title { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; letter-spacing: -0.02em; }
 .tb-deck-side.is-mine .tb-side-title, .tb-side-title.is-mine { color: var(--tb-ally-ink); }
 .tb-deck-side.is-enemy .tb-side-title, .tb-side-title.is-enemy { color: var(--tb-enemy-ink); }
-.tb-deck-count { padding: 1px 8px; border-radius: 999px; background: rgba(0, 0, 0, 0.28); font-size: 11.5px; font-weight: 900; }
+.tb-deck-count { padding: 1px 8px; border-radius: 999px; background: rgba(0, 0, 0, 0.28); font-size: 11.5px; font-weight: 700; }
 
 .tb-deck-clear {
   position: absolute;
@@ -294,7 +289,7 @@
   color: rgba(255, 255, 255, 0.78);
   font: inherit;
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
@@ -308,7 +303,7 @@
   color: rgba(255, 255, 255, 0.75);
   font: inherit;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   padding: 2px 4px;
   text-decoration: underline;
@@ -449,7 +444,7 @@
   transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
-.tb-enemy-add strong { font-size: 14px; font-weight: 900; color: #fff; }
+.tb-enemy-add strong { font-size: 14px; font-weight: 700; color: #fff; }
 .tb-enemy-add span { font-size: 11.5px; font-weight: 700; line-height: 1.45; }
 .tb-enemy-add:hover { background: linear-gradient(180deg, rgba(220, 38, 38, 0.3), rgba(220, 38, 38, 0.16)), rgba(12, 18, 34, 0.4); border-color: var(--tb-enemy); transform: translateY(-2px); }
 
@@ -458,7 +453,7 @@
 .tb-deck-side.is-ghost .tb-enemy-add { box-sizing: border-box; width: var(--tb-ghost-w, 276px); height: var(--tb-ghost-h, auto); min-height: 160px; max-width: 100%; padding: 18px 16px; border-radius: 16px; gap: 8px; }
 .tb-deck-side.is-ghost .tb-enemy-add span { max-width: 200px; }
 
-.tb-enemy-off { align-self: flex-end; margin-top: -4px; border: none; background: transparent; color: rgba(255, 255, 255, 0.6); font: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.tb-enemy-off { align-self: flex-end; margin-top: -4px; border: none; background: transparent; color: rgba(255, 255, 255, 0.6); font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .tb-enemy-off:hover { color: #fff; }
 
 /* ───────── 영웅 선택 드롭다운 ───────── */
@@ -493,7 +488,7 @@
   color: rgba(255, 255, 255, 0.82);
   font: inherit;
   font-size: 14px;
-  font-weight: 900;
+  font-weight: 700;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
 }
@@ -506,9 +501,9 @@
 /* 덱 영웅 효과 요약 칸 — 덱 칸과 분석 사이 */
 .tb-herofx-panel { padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 12px; animation: tbFadeUp 0.45s ease both; animation-delay: 40ms; }
 .tb-herofx-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
-.tb-herofx-head h3 { margin: 0; display: inline-flex; align-items: center; gap: 7px; font-size: 16px; font-weight: 900; color: #fff; }
+.tb-herofx-head h3 { margin: 0; display: inline-flex; align-items: center; gap: 7px; font-size: 16px; font-weight: 700; color: #fff; }
 .tb-herofx-head h3 b { color: #fde68a; }
-.tb-herofx-count { min-width: 22px; padding: 0 6px; border-radius: 999px; background: rgba(250, 204, 21, 0.2); color: #fde68a; font-style: normal; font-size: 11.5px; font-weight: 900; line-height: 20px; text-align: center; }
+.tb-herofx-count { min-width: 22px; padding: 0 6px; border-radius: 999px; background: rgba(250, 204, 21, 0.2); color: #fde68a; font-style: normal; font-size: 11.5px; font-weight: 700; line-height: 20px; text-align: center; }
 .tb-herofx-sub { font-size: 12px; font-weight: 700; color: rgba(255, 255, 255, 0.6); }
 .tb-herofx-sides { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .tb-herofx-sides.is-split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -516,7 +511,7 @@
 .tb-herofx-sides.is-split .tb-herofx-side { padding: 9px 10px; border-radius: 14px; background: rgba(0, 0, 0, 0.22); border: 1px solid transparent; }
 .tb-herofx-sides.is-split .tb-herofx-side.is-mine { border-color: color-mix(in srgb, var(--tb-ally) 60%, transparent); }
 .tb-herofx-sides.is-split .tb-herofx-side.is-enemy { border-color: color-mix(in srgb, var(--tb-enemy) 60%, transparent); }
-.tb-herofx-side-label { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 900; }
+.tb-herofx-side-label { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; }
 .tb-herofx-side-label.is-mine { color: #bfdbfe; }
 .tb-herofx-side-label.is-enemy { color: #fecaca; }
 
@@ -536,7 +531,7 @@
   color: rgba(255, 255, 255, 0.8);
   font: inherit;
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
@@ -558,7 +553,7 @@
   color: #fecaca;
   font: inherit;
   font-size: 12.5px;
-  font-weight: 900;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -604,7 +599,7 @@
   color: #fff;
   font: inherit;
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 700;
   cursor: pointer;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
@@ -624,7 +619,7 @@
   color: rgba(255, 255, 255, 0.75);
   font: inherit;
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -635,7 +630,7 @@
 .tb-finder-groups button.is-role { --g: #facc15; --g-ink: #fef08a; --g-on: #1c1100; }
 .tb-finder-groups button { color: var(--g-ink, rgba(255, 255, 255, 0.75)); }
 .tb-finder-groups button:hover:not(.is-on) { background: color-mix(in srgb, var(--g, #fff) 18%, transparent); }
-.tb-finder-groups button.is-on { background: var(--g, #fff); color: var(--g-on, #111); box-shadow: 0 0 10px color-mix(in srgb, var(--g, #fff) 45%, transparent); }
+.tb-finder-groups button.is-on { background: var(--g, #fff); color: var(--g-on, #111); }
 .tb-finder-groups button.is-on small { opacity: 0.8; }
 .tb-skill-toggle {
   display: inline-flex;
@@ -648,7 +643,7 @@
   color: rgba(255, 255, 255, 0.75);
   font: inherit;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   transition: border-color 0.15s ease, color 0.15s ease;
 }
@@ -661,7 +656,7 @@
 .tb-cmp-label small.is-skill { border-color: rgba(34, 211, 238, 0.55); color: #a5f3fc; }
 
 .tb-finder-legend { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, 0.6); }
-.tb-finder-legend i { font-style: normal; width: 16px; height: 16px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; background: var(--tb-good); color: #052e16; font-size: 10px; font-weight: 900; }
+.tb-finder-legend i { font-style: normal; width: 16px; height: 16px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; background: var(--tb-good); color: #052e16; font-size: 10px; font-weight: 700; }
 
 .tb-finder-clear {
   margin-left: auto;
@@ -672,7 +667,7 @@
   color: var(--tb-warn-ink);
   font: inherit;
   font-size: 11.5px;
-  font-weight: 900;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -686,8 +681,8 @@
   height: 36px;
   padding: 0 10px 0 8px;
   border-radius: 12px;
-  border: 1.5px solid rgba(255, 255, 255, 0.14);
-  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.055);
   color: #fff;
   font: inherit;
   text-align: left;
@@ -696,9 +691,6 @@
   transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
 
-.tb-ftile.is-ally { border-left: 3px solid var(--tb-ally); }
-.tb-ftile.is-enemy { border-left: 3px solid var(--tb-enemy); }
-.tb-ftile.is-role { border-left: 3px solid rgba(255, 255, 255, 0.55); }
 .tb-ftile:hover { background: rgba(255, 255, 255, 0.09); transform: translateY(-1px); }
 .tb-ftile.is-on.is-ally { background: rgba(37, 99, 235, 0.6); border-color: #93c5fd; }
 .tb-ftile.is-on.is-enemy { background: rgba(220, 38, 38, 0.55); border-color: #fca5a5; }
@@ -716,12 +708,12 @@
   background: rgba(255, 255, 255, 0.1);
   color: rgba(255, 255, 255, 0.7);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .tb-ftile.is-have .tb-ftile-mark { background: var(--tb-good); color: #052e16; }
-.tb-ftile-label { min-width: 0; flex: 0 1 auto; font-size: 12.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tb-ftile-count { margin-left: auto; flex-shrink: 0; min-width: 22px; padding: 1px 6px; border-radius: 999px; text-align: center; background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.7); font-size: 10.5px; font-weight: 800; }
+.tb-ftile-label { min-width: 0; flex: 0 1 auto; font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tb-ftile-count { margin-left: auto; flex-shrink: 0; min-width: 22px; padding: 1px 6px; border-radius: 999px; text-align: center; background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.7); font-size: 10.5px; font-weight: 700; }
 
 .tb-dir { flex-shrink: 0; font-style: normal; font-size: 9px; margin-left: -3px; }
 .tb-dir.is-up { color: #7dd3fc; }
@@ -735,7 +727,7 @@
   background: var(--tb-warn);
   color: #1c1100;
   font-size: 10px;
-  font-weight: 900;
+  font-weight: 700;
   white-space: nowrap;
   max-width: 64px;
   overflow: hidden;
@@ -762,9 +754,9 @@
 .tb-hero-fx-col h6 { margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
 .tb-hero-fx-icon { width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px; object-fit: cover; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25), 0 3px 8px rgba(0, 0, 0, 0.4); }
 .tb-hero-fx-head { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.tb-hero-fx-head b { font-size: 12.5px; font-weight: 900; color: #fff; }
+.tb-hero-fx-head b { font-size: 12.5px; font-weight: 700; color: #fff; }
 .tb-hero-fx-head small { font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, 0.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tb-hero-fx-count { margin-left: auto; min-width: 20px; padding: 0 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.7); font-style: normal; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; }
+.tb-hero-fx-count { margin-left: auto; min-width: 20px; padding: 0 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.7); font-style: normal; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
 .tb-hero-fx-col ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
 /* 유리 배경 그대로 + 왼쪽 끝에서만 은은하게 번지는 오라 (아군 파랑 · 적 빨강) */
 .tb-hero-fx-col li {
@@ -786,15 +778,15 @@
 .tb-hero-fx-col li.is-enemy { --aura: 248, 113, 113; }
 .tb-hero-fx-mark { color: rgb(var(--aura)); font-size: 10px; text-align: center; text-shadow: 0 0 8px rgba(var(--aura), 0.85); }
 .tb-hero-fx-main { min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 3px 6px; }
-.tb-hero-fx-name { font-size: 13.5px; font-weight: 900; }
-.tb-hero-fx-to { max-width: 150px; font-style: normal; font-size: 11px; font-weight: 800; color: rgba(255, 255, 255, 0.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+.tb-hero-fx-name { font-size: 13.5px; font-weight: 700; }
+.tb-hero-fx-to { max-width: 150px; font-style: normal; font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, 0.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
 .tb-hero-fx-col li small { grid-column: 2 / -1; font-size: 10.5px; color: var(--tb-warn-ink); font-weight: 700; opacity: 0.85; }
 
 /* ───────── 분석 ───────── */
 
-.tb-analysis { padding: 18px 20px 22px; display: flex; flex-direction: column; gap: 16px; min-width: 0; animation: tbFadeUp 0.45s ease both; animation-delay: 80ms; }
+.tb-analysis { padding: 6px 0 0; display: flex; flex-direction: column; gap: 16px; min-width: 0; animation: tbFadeUp 0.45s ease both; animation-delay: 80ms; }
 .tb-analysis-head { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
-.tb-analysis-head h2 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 900; }
+.tb-analysis-head h2 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; }
 
 /*
  * 분석 기준 탭 — VS 대결 바(밍봉 2026-11-09).
@@ -828,7 +820,7 @@
   color: rgba(255, 255, 255, 0.66);
   font: inherit;
   font-size: 16px;
-  font-weight: 900;
+  font-weight: 700;
   letter-spacing: 0.04em;
   cursor: pointer;
   transition: color 0.3s ease;
@@ -992,12 +984,12 @@
 .tb-orb-icon { position: absolute; left: 50%; top: 50%; z-index: 2; width: 21px; height: auto; transform: translate(-50%, -52%); opacity: 0.8; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55)); pointer-events: none; -webkit-user-drag: none; transition: opacity 0.35s ease, filter 0.35s ease; }
 /* 이름표 = 「전력 비교」 / 「4:3 ›」 — 결과 미리보기 숫자 + 화살표로 눌러서 보는 버튼이라는 신호 */
 .tb-clash-label { display: flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1.15; white-space: nowrap; }
-.tb-clash-title { font-size: 14px; font-weight: 900; letter-spacing: 0.03em; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
-.tb-clash-score { display: inline-flex; align-items: center; gap: 2px; font-size: 12.5px; font-weight: 900; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.tb-clash-title { font-size: 14px; font-weight: 700; letter-spacing: 0.03em; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
+.tb-clash-score { display: inline-flex; align-items: center; gap: 2px; font-size: 12.5px; font-weight: 700; letter-spacing: 0; font-variant-numeric: tabular-nums; }
 .tb-clash-score i { font-style: normal; }
 .tb-clash-score .is-ours { color: #93c5fd; }
 .tb-clash-score .is-theirs { color: #fca5a5; }
-.tb-clash-score.is-none { color: rgba(255, 255, 255, 0.6); font-size: 11px; font-weight: 800; }
+.tb-clash-score.is-none { color: rgba(255, 255, 255, 0.6); font-size: 11px; font-weight: 700; }
 @keyframes tbClashSweep {
   0%, 62% { transform: translateX(-120%) skewX(-20deg); }
   100% { transform: translateX(260%) skewX(-20deg); }
@@ -1035,8 +1027,8 @@
   --b: rgba(255, 255, 255, 0.5);
   --b-ink: #fff;
   border-radius: 22px;
-  border: 1.5px solid var(--b);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--b) 18%, transparent), color-mix(in srgb, var(--b) 4%, transparent));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: var(--glass-bg);
   overflow: hidden;
   animation: tbFadeUp 0.4s ease both;
   animation-delay: calc(var(--i, 0) * 70ms);
@@ -1054,12 +1046,12 @@
 .tb-block-icon { width: 38px; height: 38px; border-radius: 13px; display: flex; align-items: center; justify-content: center; background: var(--b); color: #fff; flex-shrink: 0; }
 .tb-block-icon.is-plain { background: none; overflow: visible; }
 .tb-block-title { min-width: 0; flex: 1; }
-.tb-block-title h3 { margin: 0; font-size: 17px; font-weight: 900; color: var(--b-ink); letter-spacing: -0.02em; }
+.tb-block-title h3 { margin: 0; font-size: 17px; font-weight: 700; color: var(--b-ink); letter-spacing: -0.02em; }
 /* 제목 옆 뱃지 글자 — 칸 색을 옅게 깐 작은 알약 */
-.tb-block-tag { display: inline-flex; align-items: center; margin-left: 8px; padding: 1px 8px; border-radius: 999px; vertical-align: 2px; background: color-mix(in srgb, var(--b) 22%, transparent); border: 1px solid color-mix(in srgb, var(--b) 60%, transparent); color: var(--b-ink); font-size: 11px; font-weight: 900; letter-spacing: 0; white-space: nowrap; }
-.tb-block-title-note { margin-left: 4px; font-size: 12.5px; font-weight: 800; color: rgba(255, 255, 255, 0.6); letter-spacing: 0; }
+.tb-block-tag { display: inline-flex; align-items: center; margin-left: 8px; padding: 1px 8px; border-radius: 999px; vertical-align: 2px; background: color-mix(in srgb, var(--b) 22%, transparent); border: 1px solid color-mix(in srgb, var(--b) 60%, transparent); color: var(--b-ink); font-size: 11px; font-weight: 700; letter-spacing: 0; white-space: nowrap; }
+.tb-block-title-note { margin-left: 4px; font-size: 12.5px; font-weight: 700; color: rgba(255, 255, 255, 0.6); letter-spacing: 0; }
 .tb-block-title p { margin: 3px 0 0; font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.75); line-height: 1.5; }
-.tb-block-count { padding: 4px 12px; border-radius: 999px; background: var(--tb-good); color: #052e16; font-size: 13px; font-weight: 900; }
+.tb-block-count { padding: 4px 12px; border-radius: 999px; background: var(--tb-good); color: #052e16; font-size: 13px; font-weight: 700; }
 .tb-block-count.is-warn { background: var(--tb-warn); color: #1c1100; }
 .tb-block-body { padding: 0 18px 18px; }
 
@@ -1074,8 +1066,8 @@
   gap: 10px;
   padding: 10px 12px;
   border-radius: 14px;
-  background: color-mix(in srgb, var(--c) 12%, rgba(6, 9, 18, 0.6));
-  border: 1px solid color-mix(in srgb, var(--c) 50%, transparent);
+  background: color-mix(in srgb, var(--c) 9%, rgba(255, 255, 255, 0.03));
+  border: none;
   animation: tbFadeUp 0.35s ease both;
   animation-delay: calc(var(--i, 0) * 35ms);
   position: relative;
@@ -1097,12 +1089,12 @@
   background: var(--c);
   color: #0b0f19;
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .tb-check.is-info .tb-check-mark, .tb-check.is-purple .tb-check-mark { color: #fff; }
 .tb-check-body { min-width: 0; flex: 1; }
-.tb-check-body strong { display: block; font-size: 13.5px; font-weight: 900; line-height: 1.4; word-break: keep-all; padding-right: calc(var(--faces, 0) * 29px); }
+.tb-check-body strong { display: block; font-size: 13.5px; font-weight: 700; line-height: 1.4; word-break: keep-all; padding-right: calc(var(--faces, 0) * 29px); }
 .tb-check-body p { margin: 2px 0 0; font-size: 12px; font-weight: 600; line-height: 1.5; color: rgba(255, 255, 255, 0.8); word-break: keep-all; overflow-wrap: anywhere; }
 .tb-check-line { display: block; }
 .tb-check-line + .tb-check-line { margin-top: 1px; }
@@ -1120,15 +1112,15 @@
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.06);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.2;
   white-space: nowrap;
   color: rgba(255, 255, 255, 0.9);
 }
-.tb-ck-chip i { font-style: normal; font-weight: 900; }
-.tb-ck-chip b { font-weight: 900; }
+.tb-ck-chip i { font-style: normal; font-weight: 700; }
+.tb-ck-chip b { font-weight: 700; }
 .tb-ck-chip small { font-size: 11px; font-weight: 700; opacity: 0.75; }
-.tb-ck-chip em { font-style: normal; font-size: 11px; font-weight: 800; margin-left: 2px; }
+.tb-ck-chip em { font-style: normal; font-size: 11px; font-weight: 700; margin-left: 2px; }
 .tb-ck-chip.is-on { border-color: color-mix(in srgb, var(--tb-good) 55%, transparent); background: color-mix(in srgb, var(--tb-good) 16%, transparent); color: #bbf7d0; }
 .tb-ck-chip.is-on i { color: var(--tb-good); }
 .tb-ck-chip.is-lost { color: rgba(255, 255, 255, 0.42); text-decoration: line-through; text-decoration-thickness: 1.5px; }
@@ -1141,21 +1133,21 @@
   padding: 1px 8px;
   border-radius: 6px;
   font-size: 11.5px;
-  font-weight: 900;
+  font-weight: 700;
   white-space: nowrap;
 }
 .tb-ck-state.is-on { background: var(--tb-good); color: #052e16; }
 .tb-ck-state.is-off { background: rgba(255, 255, 255, 0.14); color: rgba(255, 255, 255, 0.7); }
 .tb-ck-group { display: contents; }
 .tb-ck-lead { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-.tb-ck-skill { font-size: 11px; font-weight: 800; color: rgba(255, 255, 255, 0.55); white-space: nowrap; }
+.tb-ck-skill { font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, 0.55); white-space: nowrap; }
 .tb-ck-group + .tb-ck-group .tb-ck-skill { margin-left: 4px; }
 .tb-ck-fx {
   padding: 1px 7px;
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.08);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   white-space: nowrap;
   color: #fff;
 }
@@ -1168,20 +1160,18 @@
   gap: 6px;
   padding: 4px 11px 4px 4px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.08);
   color: #fff;
   font: inherit;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
 
 .tb-check-finder:hover { border-color: #fff; background: rgba(255, 255, 255, 0.1); transform: translateY(-1px); }
-.tb-check-finder.is-ally { border-color: rgba(96, 165, 250, 0.6); }
-.tb-check-finder.is-enemy { border-color: rgba(248, 113, 113, 0.6); }
-.tb-check-finder b { font-weight: 900; color: var(--tb-warn-ink); }
+.tb-check-finder b { font-weight: 700; color: var(--tb-warn-ink); }
 .tb-check-finder small { font-size: 10.5px; font-weight: 700; color: rgba(255, 255, 255, 0.55); }
 .tb-check-finder.is-full b { color: var(--tb-good-ink); }
 
@@ -1195,7 +1185,7 @@
   background: #fff;
   color: #111;
   font-size: 15px;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1;
 }
 
@@ -1209,7 +1199,7 @@
 
 .tb-fx-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
 
-.tb-block-num { min-width: 28px; padding: 3px 10px; border-radius: 999px; text-align: center; font-size: 13px; font-weight: 900; color: #fff; }
+.tb-block-num { min-width: 28px; padding: 3px 10px; border-radius: 999px; text-align: center; font-size: 13px; font-weight: 700; color: #fff; }
 .tb-block-num.is-ally { background: var(--tb-ally); }
 .tb-block-num.is-enemy { background: var(--tb-hurt); }
 
@@ -1243,7 +1233,7 @@
   align-items: center;
   justify-content: center;
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
   color: #fff;
   background: color-mix(in srgb, var(--f) 75%, transparent);
 }
@@ -1259,7 +1249,7 @@
   color: #fff;
   font: inherit;
   font-size: 14.5px;
-  font-weight: 900;
+  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.3;
   text-align: left;
@@ -1295,7 +1285,7 @@
   background: #4ade80;
   color: #052e16;
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
   letter-spacing: -0.01em;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -1304,15 +1294,15 @@
 .tb-fxl.is-enemy .tb-fxl-val { background: #c084fc; color: #2e1065; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3), 0 0 10px rgba(192, 132, 252, 0.28); }
 /* 분석 칸(우리 팀이 받는 버프 · 디버프 칸 · 상대가 받는 버프) 「자세히 보기」 안 수치 뱃지 = 그 칸 색(`--f` = tone). 효과 사전 등 다른 화면은 위 초록 · 보라 그대로 */
 .tb-fx-block .tb-fxl .tb-fxl-val { background: var(--f); color: #fff; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3), 0 0 10px color-mix(in srgb, var(--f) 35%, transparent); }
-.tb-fxl-when { padding: 1px 7px; border-radius: 6px; background: rgba(34, 211, 238, 0.14); border: 1px solid rgba(34, 211, 238, 0.55); color: #a5f3fc; font-size: 11px; font-weight: 800; white-space: nowrap; }
-.tb-fxl-flag { padding: 2px 8px; border-radius: 999px; background: var(--tb-warn); color: #1c1100; font-size: 10.5px; font-weight: 900; white-space: nowrap; }
+.tb-fxl-when { padding: 1px 7px; border-radius: 6px; background: rgba(34, 211, 238, 0.14); border: 1px solid rgba(34, 211, 238, 0.55); color: #a5f3fc; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.tb-fxl-flag { padding: 2px 8px; border-radius: 999px; background: var(--tb-warn); color: #1c1100; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
 
 .tb-fxl-flows { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-width: 0; padding-bottom: 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.09); }
 .tb-fxl-flow { display: inline-flex; align-items: center; flex-wrap: wrap; row-gap: 3px; gap: 6px; min-width: 0; }
 .tb-fxl-giver { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
-.tb-fxl-giver b { font-size: 12.5px; font-weight: 900; white-space: nowrap; }
-.tb-fxl-tag { font-style: normal; padding: 1px 6px; border-radius: 999px; background: rgba(168, 85, 247, 0.28); border: 1px solid rgba(192, 132, 252, 0.6); color: var(--tb-purple-ink); font-size: 10px; font-weight: 900; white-space: nowrap; }
-.tb-fxl-arrow { flex-shrink: 0; font-size: 13px; font-weight: 900; color: color-mix(in srgb, var(--f) 70%, #fff); }
+.tb-fxl-giver b { font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.tb-fxl-tag { font-style: normal; padding: 1px 6px; border-radius: 999px; background: rgba(168, 85, 247, 0.28); border: 1px solid rgba(192, 132, 252, 0.6); color: var(--tb-purple-ink); font-size: 10px; font-weight: 700; white-space: nowrap; }
+.tb-fxl-arrow { flex-shrink: 0; font-size: 13px; font-weight: 700; color: color-mix(in srgb, var(--f) 70%, #fff); }
 
 .tb-fxl-to {
   display: inline-flex;
@@ -1325,7 +1315,7 @@
   border: 1px solid color-mix(in srgb, var(--f) 60%, transparent);
   color: #fff;
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -1333,7 +1323,7 @@
 .tb-fxl-to.is-none { background: rgba(245, 158, 11, 0.18); border-color: var(--tb-warn); }
 .tb-fxl-to em { font-style: normal; color: var(--tb-warn-ink); font-size: 10.5px; }
 
-.tb-fxl-note { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 3px; font-size: 11.5px; font-weight: 800; color: var(--tb-warn-ink); }
+.tb-fxl-note { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 3px; font-size: 11.5px; font-weight: 700; color: var(--tb-warn-ink); }
 
 /* 전설 장신구 체크 */
 
@@ -1341,8 +1331,8 @@
   margin-bottom: 10px;
   padding: 9px 12px;
   border-radius: 16px;
-  background: rgba(6, 9, 18, 0.55);
-  border: 1px solid rgba(250, 204, 21, 0.35);
+  background: rgba(250, 204, 21, 0.07);
+  border: none;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -1350,7 +1340,7 @@
 }
 
 .tb-rings-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
-.tb-rings-head strong { font-size: 14px; font-weight: 900; color: #fde68a; }
+.tb-rings-head strong { font-size: 14px; font-weight: 700; color: #fde68a; }
 .tb-rings-note { font-size: 11.5px; font-weight: 700; color: rgba(253, 230, 138, 0.7); }
 .tb-rings-head span { font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.72); }
 
@@ -1363,18 +1353,18 @@
   padding: 3px 10px 3px 3px;
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.28);
-  border: 2px solid rgba(248, 113, 113, 0.6);
+  border: 1px solid rgba(248, 113, 113, 0.5);
   animation: tbFadeUp 0.3s ease both;
   animation-delay: calc(var(--i, 0) * 40ms);
 }
 
 .tb-ring-chip .tb-mini-hero { border-radius: 50%; overflow: hidden; }
-.tb-ring-chip > b { font-size: 12.5px; font-weight: 900; white-space: nowrap; }
+.tb-ring-chip > b { font-size: 12.5px; font-weight: 700; white-space: nowrap; }
 
 .tb-ring-no { position: relative; display: inline-flex; align-items: center; gap: 3px; }
 .tb-ring-no img { width: 22px; height: 22px; object-fit: contain; display: block; filter: grayscale(1); opacity: 0.45; }
-.tb-ring-no em { font-style: normal; font-size: 11.5px; font-weight: 900; color: #fca5a5; text-decoration: line-through; white-space: nowrap; }
-.tb-ring-no em small { margin-left: 3px; font-size: 9.5px; font-weight: 800; color: rgba(255, 255, 255, 0.55); text-decoration: none; display: inline-block; }
+.tb-ring-no em { font-style: normal; font-size: 11.5px; font-weight: 700; color: #fca5a5; text-decoration: line-through; white-space: nowrap; }
+.tb-ring-no em small { margin-left: 3px; font-size: 9.5px; font-weight: 700; color: rgba(255, 255, 255, 0.55); text-decoration: none; display: inline-block; }
 
 .tb-ring-no i {
   position: absolute;
@@ -1390,13 +1380,13 @@
   color: #fff;
   font-style: normal;
   font-size: 8px;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 /* ───────── 상대 덱 — 노리는 대상 · 조심할 것 ───────── */
 
 .tb-targets { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-.tb-targets-title { display: inline-flex; align-items: center; gap: 5px; margin-right: 2px; font-size: 12px; font-weight: 800; color: rgba(255, 255, 255, 0.62); }
+.tb-targets-title { display: inline-flex; align-items: center; gap: 5px; margin-right: 2px; font-size: 12px; font-weight: 700; color: rgba(255, 255, 255, 0.62); }
 .tb-targets-title svg { stroke: #fca5a5; }
 
 .tb-target {
@@ -1411,7 +1401,7 @@
   animation-delay: calc(var(--i, 0) * 40ms);
 }
 
-.tb-target b { font-size: 12px; font-weight: 900; color: #fee2e2; white-space: nowrap; }
+.tb-target b { font-size: 12px; font-weight: 700; color: #fee2e2; white-space: nowrap; }
 .tb-target-heroes { display: flex; gap: 2px; }
 
 .tb-threats { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap: 10px; }
@@ -1436,16 +1426,16 @@
 
 .tb-threat-head { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
 .tb-threat-id { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.tb-threat-id > strong { font-size: 15.5px; font-weight: 900; letter-spacing: -0.02em; }
+.tb-threat-id > strong { font-size: 15.5px; font-weight: 700; letter-spacing: -0.02em; }
 .tb-threat-aim { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 12.5px; font-weight: 700; color: color-mix(in srgb, var(--t) 45%, #fff); }
 .tb-threat-aim svg { stroke: currentColor; }
-.tb-threat-aim b { font-weight: 900; color: #fff; }
+.tb-threat-aim b { font-weight: 700; color: #fff; }
 .tb-threat-aim.is-gimmick { color: rgba(255, 255, 255, 0.55); }
 .tb-threat-body { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .tb-threat-line { display: flex; flex-direction: column; gap: 5px; }
 .tb-threat-line + .tb-threat-line { padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
-.tb-threat-what { margin: 0; font-size: 13.5px; font-weight: 800; line-height: 1.5; }
-.tb-threat-cond { margin: 0; font-size: 11.5px; font-weight: 800; color: var(--tb-warn-ink); }
+.tb-threat-what { margin: 0; font-size: 13.5px; font-weight: 700; line-height: 1.5; }
+.tb-threat-cond { margin: 0; font-size: 11.5px; font-weight: 700; color: var(--tb-warn-ink); }
 .tb-threat-cond.is-met { color: #fca5a5; }
 
 .tb-threat-todo {
@@ -1459,7 +1449,7 @@
   border: 1px solid rgba(74, 222, 128, 0.45);
   color: #dcfce7;
   font-size: 12.5px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.5;
 }
 
@@ -1468,7 +1458,7 @@
 
 /* ───────── 공통 배지 · 빈 상태 ───────── */
 
-.tb-badge { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 900; white-space: nowrap; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.08); color: #e2e8f0; }
+.tb-badge { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; white-space: nowrap; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.08); color: #e2e8f0; }
 .tb-badge.is-perm { color: #fef08a; border-color: rgba(250, 204, 21, 0.65); background: rgba(250, 204, 21, 0.16); }
 .tb-badge.is-turn { color: #a5f3fc; border-color: rgba(34, 211, 238, 0.6); background: rgba(34, 211, 238, 0.12); }
 .tb-badge.is-val { color: #fff; background: rgba(255, 255, 255, 0.16); }
@@ -1488,7 +1478,7 @@
 .tb-mode-card.is-pve .tb-mode-vs { font-size: 28px; background-image: linear-gradient(120deg, #86efac 0%, #fff 50%, #93c5fd 100%); }
 .tb-badge.is-tower,
 .tb-fxl-tower { color: #a7f3d0; border: 1px solid rgba(52, 211, 153, 0.6); background: rgba(52, 211, 153, 0.14); }
-.tb-fxl-tower { padding: 1px 7px; border-radius: 6px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.tb-fxl-tower { padding: 1px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; white-space: nowrap; }
 
 /* 버프 · 디버프 칸 안 [패시브 | 스킬 · 발동] 전환 — 칸 길이는 그대로, 목록만 바뀜 */
 .tb-fx-tabs { --t: var(--tb-ally); display: flex; gap: 4px; margin-bottom: 10px; padding: 3px; border-radius: 999px; background: rgba(0, 0, 0, 0.3); }
@@ -1502,17 +1492,17 @@
   color: rgba(255, 255, 255, 0.72);
   font: inherit;
   font-size: 12.5px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
 }
-.tb-fx-tabs button b { margin-left: 3px; font-weight: 900; opacity: 0.75; }
+.tb-fx-tabs button b { margin-left: 3px; font-weight: 700; opacity: 0.75; }
 .tb-fx-tabs button:hover:not(.is-on) { background: color-mix(in srgb, var(--t) 18%, transparent); color: #fff; }
-.tb-fx-tabs button.is-on { background: var(--t); color: #fff; box-shadow: 0 0 10px color-mix(in srgb, var(--t) 45%, transparent); }
+.tb-fx-tabs button.is-on { background: var(--t); color: #fff; }
 /* 버프 칸 안 아래 — 자기 자신만 받는 버프 (영웅 알약 눌러 펼침) */
 .tb-selfbuff { margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(147, 197, 253, 0.35); }
 .tb-selfbuff-head { display: flex; flex-direction: column; gap: 8px; }
-.tb-selfbuff-title { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 900; color: #e0f2fe; }
+.tb-selfbuff-title { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #e0f2fe; }
 .tb-selfbuff-title em { font-style: normal; font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, 0.5); }
 /* 알약은 한 줄 고정 — 칸이 좁으면 이름이 …으로 줄어듦 */
 .tb-selfbuff-chips { display: flex; flex-wrap: nowrap; gap: 5px; min-width: 0; }
@@ -1529,7 +1519,7 @@
   color: #e2e8f0;
   font: inherit;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
@@ -1541,15 +1531,15 @@
 @container (max-width: 290px) { .tb-selfbuff-chips[data-n="3"] .tb-selfbuff-name { display: none; } }
 @container (max-width: 200px) { .tb-selfbuff-chips[data-n="2"] .tb-selfbuff-name { display: none; } }
 .tb-selfbuff-chip .tb-mini-hero { flex: 0 0 auto; }
-.tb-selfbuff-chip b { flex: 0 0 auto; min-width: 18px; padding: 0 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); font-size: 11px; font-weight: 900; text-align: center; }
+.tb-selfbuff-chip b { flex: 0 0 auto; min-width: 18px; padding: 0 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); font-size: 11px; font-weight: 700; text-align: center; }
 .tb-selfbuff-chip:hover { border-color: var(--tb-ally); transform: translateY(-1px); }
 .tb-selfbuff-chip.is-on { background: var(--tb-ally); border-color: var(--tb-ally); color: #fff; box-shadow: 0 0 10px color-mix(in srgb, var(--tb-ally) 45%, transparent); }
 .tb-selfbuff-chip.is-on b { background: rgba(0, 0, 0, 0.25); }
 .tb-selfbuff > .tb-fxl { margin-top: 10px; }
 .tb-fxl-tag.is-skill { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.28); color: #e2e8f0; }
-.tb-fxl-stack { padding: 1px 7px; border-radius: 6px; background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(250, 204, 21, 0.55); color: #fde68a; font-size: 11px; font-weight: 800; white-space: nowrap; }
-.tb-fxl-amt { padding: 1px 8px; border-radius: 6px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.3); color: #f8fafc; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
-.tb-fxl-scope { padding: 1px 7px; border-radius: 999px; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.2); color: #e2e8f0; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.tb-fxl-stack { padding: 1px 7px; border-radius: 6px; background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(250, 204, 21, 0.55); color: #fde68a; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.tb-fxl-amt { padding: 1px 8px; border-radius: 6px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.3); color: #f8fafc; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.tb-fxl-scope { padding: 1px 7px; border-radius: 999px; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.2); color: #e2e8f0; font-size: 11px; font-weight: 700; white-space: nowrap; }
 .tb-fxl.is-skill .tb-fxl-name { cursor: default; }
 .tb-fxl.is-skill .tb-fxl-name:hover { text-decoration: none; }
 /* 스킬 · 발동 줄 — 왼쪽 ▲◆ 대신 그 스킬 아이콘 (도감 효과 요약 스킬 블록과 같은 자리) */
@@ -1562,7 +1552,7 @@
 .tb-dict { display: flex; flex-direction: column; gap: 16px; }
 .tb-dict-filter { padding: 16px; display: flex; flex-direction: column; gap: 10px; animation: tbFadeUp 0.4s ease both; }
 .tb-dict-filter-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
-.tb-dict-filter-head strong { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 900; }
+.tb-dict-filter-head strong { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; }
 .tb-dict-filter-head span { font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.65); }
 .tb-dict-filter-head b { color: #fff; }
 .tb-dict-filter-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
@@ -1590,7 +1580,7 @@
   color: #111;
   font: inherit;
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -1599,7 +1589,7 @@
 .tb-dict-selected .tb-link-btn { margin-left: 4px; }
 
 .tb-dict-sec-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 10px; }
-.tb-dict-sec-head strong { font-size: 15px; font-weight: 900; }
+.tb-dict-sec-head strong { font-size: 15px; font-weight: 700; }
 .tb-dict-sec-head span { font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.62); }
 .tb-dict-sec-head .tb-link-btn { margin-left: auto; }
 
@@ -1626,10 +1616,10 @@
 
 .tb-dict-hero-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0; border: none; background: none; color: #fff; font: inherit; text-align: left; cursor: pointer; }
 .tb-dict-hero-text { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.tb-dict-hero-text > b { font-size: 13.5px; font-weight: 900; }
+.tb-dict-hero-text > b { font-size: 13.5px; font-weight: 700; }
 .tb-dict-hero-text > small { font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, 0.5); }
 .tb-dict-hero-badges { display: flex; flex-wrap: wrap; gap: 3px; }
-.tb-dict-hero-badges i { font-style: normal; padding: 1px 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.08); font-size: 10.5px; font-weight: 800; color: rgba(255, 255, 255, 0.78); }
+.tb-dict-hero-badges i { font-style: normal; padding: 1px 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.08); font-size: 10.5px; font-weight: 700; color: rgba(255, 255, 255, 0.78); }
 .tb-dict-hero-badges em { font-style: normal; color: var(--tb-warn-ink); }
 
 .tb-dict-cmp-btn {
@@ -1641,7 +1631,7 @@
   color: rgba(255, 255, 255, 0.8);
   font: inherit;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -1663,8 +1653,8 @@
 
 .tb-dict-detail-head { display: flex; align-items: center; gap: 12px; }
 .tb-dict-detail-head > div { min-width: 0; flex: 1; }
-.tb-dict-detail-group { font-size: 11.5px; font-weight: 800; color: var(--gold-primary, #f5c96b); }
-.tb-dict-detail-head h3 { margin: 2px 0 0; font-size: 20px; font-weight: 900; letter-spacing: -0.02em; }
+.tb-dict-detail-group { font-size: 11.5px; font-weight: 700; color: var(--gold-primary, #f5c96b); }
+.tb-dict-detail-head h3 { margin: 2px 0 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
 .tb-dict-detail-head h3.is-awakened { color: #b066ff; }
 .tb-dict-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 
@@ -1676,7 +1666,7 @@
   color: #fff;
   font: inherit;
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
   cursor: pointer;
   transition: background 0.15s ease;
 }
@@ -1699,7 +1689,7 @@
   border: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   white-space: nowrap;
   animation: tbFadeUp 0.25s ease both;
 }
@@ -1709,18 +1699,18 @@
 .tb-cmp-head, .tb-cmp-row { display: grid; grid-template-columns: minmax(140px, 220px) repeat(var(--cols, 2), minmax(0, 1fr)); }
 .tb-cmp-head > *, .tb-cmp-row > * { padding: 7px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); min-width: 0; }
 .tb-cmp-head { background: rgba(255, 255, 255, 0.05); }
-.tb-cmp-corner { display: flex; align-items: center; font-size: 11.5px; font-weight: 900; color: rgba(255, 255, 255, 0.6); }
+.tb-cmp-corner { display: flex; align-items: center; font-size: 11.5px; font-weight: 700; color: rgba(255, 255, 255, 0.6); }
 .tb-cmp-hero { display: flex; align-items: center; justify-content: center; gap: 6px; }
-.tb-cmp-hero b { font-size: 12.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tb-cmp-hero b { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tb-cmp-hero button { width: 18px; height: 18px; flex-shrink: 0; padding: 0; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.4); background: transparent; color: #fff; font-size: 9px; cursor: pointer; }
-.tb-cmp-label { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; }
+.tb-cmp-label { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; }
 .tb-cmp-label i { font-style: normal; font-size: 10px; }
-.tb-cmp-label small { padding: 0 5px; border-radius: 5px; border: 1px solid rgba(34, 211, 238, 0.55); color: #a5f3fc; font-size: 10px; font-weight: 800; }
+.tb-cmp-label small { padding: 0 5px; border-radius: 5px; border: 1px solid rgba(34, 211, 238, 0.55); color: #a5f3fc; font-size: 10px; font-weight: 700; }
 .tb-cmp-row.is-ally .tb-cmp-label i { color: #93c5fd; }
 .tb-cmp-row.is-enemy .tb-cmp-label i { color: #fca5a5; }
 .tb-cmp-row.is-role .tb-cmp-label i { color: var(--tb-good); }
-.tb-cmp-cell { display: flex; align-items: center; justify-content: center; gap: 4px; text-align: center; font-size: 12.5px; font-weight: 900; color: rgba(255, 255, 255, 0.25); }
-.tb-cmp-cell small { font-size: 10px; font-weight: 800; color: #a5f3fc; }
+.tb-cmp-cell { display: flex; align-items: center; justify-content: center; gap: 4px; text-align: center; font-size: 12.5px; font-weight: 700; color: rgba(255, 255, 255, 0.25); }
+.tb-cmp-cell small { font-size: 10px; font-weight: 700; color: #a5f3fc; }
 .tb-cmp-row.is-ally .tb-cmp-cell.is-on { color: #fff; background: rgba(59, 130, 246, 0.16); }
 .tb-cmp-row.is-enemy .tb-cmp-cell.is-on { color: #fff; background: rgba(239, 68, 68, 0.16); }
 .tb-cmp-row.is-role .tb-cmp-cell.is-on { color: #dcfce7; background: rgba(34, 197, 94, 0.12); font-size: 11px; }
@@ -1746,8 +1736,8 @@
 .tb-duel { --tb-rival: #ef4444; --tb-rival-ink: #fca5a5; display: flex; flex-direction: column; gap: 12px; }
 /* 위 = 「6 우리 우위 [■■■■■■□□□] 상대 우위 3」 한 줄 */
 .tb-duel-score { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 4px 6px; }
-.tb-duel-score-num { display: inline-flex; align-items: baseline; gap: 6px; color: rgba(255, 255, 255, 0.7); font-size: 12.5px; font-weight: 800; white-space: nowrap; }
-.tb-duel-score-num b { font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; }
+.tb-duel-score-num { display: inline-flex; align-items: baseline; gap: 6px; color: rgba(255, 255, 255, 0.7); font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.tb-duel-score-num b { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
 .tb-duel-score-num.is-ours b { color: var(--tb-ally-ink); }
 .tb-duel-score-num.is-theirs b { color: var(--tb-rival-ink); }
 .tb-duel-score-bar { display: flex; gap: 3px; height: 8px; }
@@ -1771,7 +1761,7 @@
     linear-gradient(180deg, rgba(14, 20, 40, 0.6), rgba(6, 9, 20, 0.62)) padding-box,
     linear-gradient(90deg, rgba(96, 165, 250, 0.6), rgba(255, 255, 255, 0.12) 50%, rgba(248, 113, 113, 0.6)) border-box;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 12px 32px -14px rgba(0, 0, 0, 0.6), 0 0 24px -10px rgba(96, 165, 250, 0.35), 0 0 24px -10px rgba(239, 68, 68, 0.3); }
-.tb-duel-final-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 7px; margin: 0 0 6px; color: rgba(255, 255, 255, 0.92); font-size: 12.5px; font-weight: 900; letter-spacing: 0.06em; }
+.tb-duel-final-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 7px; margin: 0 0 6px; color: rgba(255, 255, 255, 0.92); font-size: 12.5px; font-weight: 700; letter-spacing: 0.06em; }
 .tb-duel-final-title { display: inline-flex; align-items: center; gap: 7px; }
 .tb-duel-final-head img { width: 16px; height: 16px; opacity: 0.9; }
 .tb-duel-final-side { justify-self: start; padding: 2px 10px; border-radius: 999px; background: rgba(59, 130, 246, 0.18); border: 1px solid rgba(96, 165, 250, 0.4); color: #bfdbfe; font-size: 11.5px; letter-spacing: 0.04em; box-shadow: 0 0 12px -4px rgba(96, 165, 250, 0.6); }
@@ -1791,12 +1781,12 @@
 /* 맨 아래 「차이 없음」 한 줄 — 능력치마다 작은 칩(같은 값이라 하나만) */
 .tb-duel-even { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 6px; padding: 12px 0 6px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
 .tb-duel-even-head { display: flex; flex-direction: column; align-items: center; gap: 1px; margin: 0; text-align: center; }
-.tb-duel-even-head b { color: #fff; font-size: 13px; font-weight: 900; }
+.tb-duel-even-head b { color: #fff; font-size: 13px; font-weight: 700; }
 .tb-duel-even-head span { color: rgba(255, 255, 255, 0.55); font-size: 11px; font-weight: 700; }
 .tb-duel-even-list { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 210px)); justify-content: center; gap: 6px; }
-.tb-duel-even-chip { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 5px 10px 5px 6px; border-radius: 10px; background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.85); font-size: 12px; font-weight: 800; }
+.tb-duel-even-chip { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 5px 10px 5px 6px; border-radius: 10px; background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.85); font-size: 12px; font-weight: 700; }
 .tb-duel-even-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tb-duel-even-chip b { flex: none; color: rgba(255, 255, 255, 0.6); font-weight: 900; font-variant-numeric: tabular-nums; }
+.tb-duel-even-chip b { flex: none; color: rgba(255, 255, 255, 0.6); font-weight: 700; font-variant-numeric: tabular-nums; }
 .tb-duel-even-chip b.is-plus { color: #93c5fd; }
 .tb-duel-even-chip b.is-minus { color: #fca5a5; }
 /* 최종 줄 펼침 한 팀 칸 — 효과 기준(`DuelSide`, 밍봉 2026-11-11 회의 · 시안 dev/duel-mock.html 확정).
@@ -1811,8 +1801,8 @@
 .tb-duel-fx + .tb-duel-fx { border-top: 1px solid rgba(255, 255, 255, 0.09); }
 .tb-duel-fx-icon { grid-area: icon; display: inline-flex; }
 .tb-duel-fx-icon .tb-fx-icon { width: 22px; height: 22px; }
-.tb-duel-fx-name { grid-area: name; min-width: 0; color: rgba(255, 255, 255, 0.92); font-size: 12.5px; font-weight: 800; word-break: keep-all; line-height: 1.2; }
-.tb-duel-fx-val { grid-area: val; font-size: 14px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.tb-duel-fx-name { grid-area: name; min-width: 0; color: rgba(255, 255, 255, 0.92); font-size: 12.5px; font-weight: 700; word-break: keep-all; line-height: 1.2; }
+.tb-duel-fx-val { grid-area: val; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .tb-duel-fx.is-plus .tb-duel-fx-val { color: #93c5fd; }
 .tb-duel-fx.is-minus .tb-duel-fx-val { color: #fca5a5; }
 /* 준 영웅 · 펫 = 동그라미(받는 영웅 네모와 모양으로 구분) */
@@ -1825,11 +1815,11 @@
 .tb-duel-fx-face .tb-mini-hero { width: 22px !important; }
 .tb-duel-fx-face.is-off { filter: grayscale(1); opacity: 0.28; }
 /* 「받는 효과 없음」 · 「이 공격 타입 영웅 없음」 — 남은 높이를 다 채워 옆 칸과 안쪽 상자 크기가 같음 */
-.tb-duel-empty { flex: 1; display: flex; align-items: center; justify-content: center; margin: 6px 0 4px; padding: 7px; border-radius: 8px; border: 1px dashed rgba(255, 255, 255, 0.14); color: rgba(255, 255, 255, 0.45); font-size: 11.5px; font-weight: 800; text-align: center; }
+.tb-duel-empty { flex: 1; display: flex; align-items: center; justify-content: center; margin: 6px 0 4px; padding: 7px; border-radius: 8px; border: 1px dashed rgba(255, 255, 255, 0.14); color: rgba(255, 255, 255, 0.45); font-size: 11.5px; font-weight: 700; text-align: center; }
 /* 영웅별 합계 = 이 줄의 찐 최종 — 효과 줄과 같은 칸 [Σ 아이콘 | 얼굴 … | 수치(맨 오른쪽, 같은 세로 줄)], 얼굴 · 수치는 효과 줄보다 크게 · 밝은 바탕(밍봉 2026-11-11) */
 .tb-duel-totals { display: flex; flex-direction: column; gap: 6px; margin: 4px -5px 0; padding: 8px 6px 7px; border-radius: 9px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); }
 /* 제목 = 합계 수치와 같은 크기(토탈이라 작게 두지 않음, 밍봉 2026-11-11) + 앞에 합계 아이콘 하나 */
-.tb-duel-totals-head { display: flex; align-items: center; gap: 7px; color: #fff; font-size: 16px; font-weight: 900; line-height: 1.2; }
+.tb-duel-totals-head { display: flex; align-items: center; gap: 7px; color: #fff; font-size: 16px; font-weight: 700; line-height: 1.2; }
 .tb-duel-total-icon { flex: none; width: 24px; height: 22px; object-fit: contain; }
 /* 묶음 한 줄 = 효과 줄과 같은 칸 [  | 얼굴(위 효과 줄 얼굴과 같은 시작 위치 · 크기, 왼쪽부터 빈칸 없이 쌓음) | 턴 | 준 영웅 | 수치].
    효과를 하나도 못 받은 영웅 줄은 회색 얼굴 · 회색 0%(밍봉 2026-11-11) */
@@ -1840,10 +1830,10 @@
 .tb-duel-total-face { display: inline-flex; border-radius: 5px; overflow: hidden; }
 .tb-duel-total-face .tb-mini-hero { width: 22px !important; }
 .tb-duel-total.is-none .tb-duel-total-face { filter: grayscale(1); opacity: 0.45; }
-.tb-duel-total-val { grid-area: val; justify-self: end; min-width: 46px; text-align: right; font-size: 16px; font-weight: 900; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.6); }
+.tb-duel-total-val { grid-area: val; justify-self: end; min-width: 46px; text-align: right; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.6); }
 .tb-duel-total.is-plus .tb-duel-total-val { color: #93c5fd; text-shadow: 0 0 10px rgba(96, 165, 250, 0.45); }
 .tb-duel-total.is-minus .tb-duel-total-val { color: #fca5a5; text-shadow: 0 0 10px rgba(239, 68, 68, 0.45); }
-.tb-duel-side-note { margin-left: 6px; color: rgba(255, 255, 255, 0.5); font-size: 11px; font-weight: 800; font-style: normal; }
+.tb-duel-side-note { margin-left: 6px; color: rgba(255, 255, 255, 0.5); font-size: 11px; font-weight: 700; font-style: normal; }
 /* 대상이 유형으로 정해진 효과(「아군 방어형 · 만능형」) — 이름 옆 작은 역할 아이콘 */
 .tb-role-marks { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; padding: 1px 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); }
 .tb-role-marks img { display: block; width: 14px; height: 14px; object-fit: contain; }
@@ -1851,7 +1841,7 @@
 .tb-duel-row.is-open { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.16); }
 .tb-duel-line { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 104px minmax(0, 1fr) 168px minmax(0, 1fr) 104px; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; cursor: pointer; }
 .tb-duel-line:focus-visible { outline: 2px solid #fff; outline-offset: -2px; border-radius: 12px; }
-.tb-duel-val { font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.45); }
+.tb-duel-val { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.45); }
 .tb-duel-val { display: flex; flex-direction: column; gap: 1px; line-height: 1.15; }
 .tb-duel-val.is-ours { text-align: left; align-items: flex-start; }
 .tb-duel-val.is-theirs { text-align: right; align-items: flex-end; }
@@ -1872,7 +1862,7 @@
 .tb-duel-dot.is-part.is-minus { border-color: #f87171; }
 .tb-duel-even-val { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; }
 .tb-duel-even-val .tb-duel-dots { padding: 0; }
-.tb-duel-turn { flex-shrink: 0; padding: 0 4px; border-radius: 4px; background: rgba(34, 211, 238, 0.2); color: #a5f3fc; font-style: normal; font-size: 9.5px; font-weight: 900; line-height: 1.35; white-space: nowrap; }
+.tb-duel-turn { flex-shrink: 0; padding: 0 4px; border-radius: 4px; background: rgba(34, 211, 238, 0.2); color: #a5f3fc; font-style: normal; font-size: 9.5px; font-weight: 700; line-height: 1.35; white-space: nowrap; }
 
 .tb-duel-row.is-even .tb-duel-val { color: rgba(255, 255, 255, 0.7); }
 .tb-duel-track { position: relative; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
@@ -1886,15 +1876,15 @@
 /* 가운데 칸 = 이름 · 「N% 차이」 글자만. 아이콘은 양쪽 수치 옆(`.tb-duel-num-icon`, 밍봉 2026-11-11) */
 .tb-duel-stat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; text-align: center; }
 .tb-duel-stat-name { max-width: 100%; }
-.tb-duel-stat-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; font-size: 13.5px; font-weight: 900; }
-.tb-duel-stat small { color: rgba(255, 255, 255, 0.5); font-size: 11px; font-weight: 800; }
+.tb-duel-stat-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; font-size: 13.5px; font-weight: 700; }
+.tb-duel-stat small { color: rgba(255, 255, 255, 0.5); font-size: 11px; font-weight: 700; }
 /* 최종 합계 가운데 「N% 차이」 — 파랑 · 빨강 사이 보라 글씨(어느 편도 아닌 비교값), 숫자 · 「차이」 같은 굵기 · 크기 */
-.tb-duel-final .tb-duel-stat small { color: #c4b5fd; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.tb-duel-final .tb-duel-stat small { color: #c4b5fd; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 
 /* 펼침 — 왼쪽 우리 · 오른쪽 상대(줄 위 수치와 같은 쪽), 원인마다 [얼굴 | 이름 · 효과 · 수치 / → 대상] */
 .tb-duel-detail { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 12px; }
-.tb-duel-mirror { margin: 0; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; padding: 5px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.05); color: rgba(255, 255, 255, 0.85); font-size: 12px; font-weight: 800; }
+.tb-duel-mirror { margin: 0; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; padding: 5px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.05); color: rgba(255, 255, 255, 0.85); font-size: 12px; font-weight: 700; }
 .tb-duel-mirror .is-plus { color: #93c5fd; }
 .tb-duel-mirror .is-minus { color: #fca5a5; }
 .tb-duel-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -1906,22 +1896,22 @@
 .tb-duel-sides.is-aligned .tb-duel-fxs { display: contents; }
 .tb-duel-fx.is-blank { padding: 0; }
 .tb-duel-totals.is-blank { padding: 0; margin: 0; background: none; border-color: transparent; }
-.tb-duel-side-title { display: block; margin-bottom: 2px; color: var(--c-ink); font-size: 12.5px; font-weight: 900; }
+.tb-duel-side-title { display: block; margin-bottom: 2px; color: var(--c-ink); font-size: 12.5px; font-weight: 700; }
 .tb-giver-face { flex-shrink: 0; display: block; border-radius: 6px; object-fit: cover; background: rgba(0, 0, 0, 0.3); }
 .tb-giver-face.is-formation { object-fit: contain; padding: 1px; }
 .tb-duel-none { margin: 0; padding: 6px 2px; color: rgba(255, 255, 255, 0.45); font-size: 12px; }
 /* 전력 비교 아래 — 자기 자신만 받는 버프(팀 줄에서 뺀 것) */
 .tb-duel-self { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px dashed rgba(255, 255, 255, 0.14); }
-.tb-duel-self-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 0; color: #fff; font-size: 13.5px; font-weight: 900; }
+.tb-duel-self-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 0; color: #fff; font-size: 13.5px; font-weight: 700; }
 .tb-duel-self-title small { color: rgba(255, 255, 255, 0.5); font-size: 11.5px; font-weight: 700; }
 .tb-duel-self-side { --c-ink: var(--tb-ally-ink); display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.25); border-top: 2px solid var(--tb-ally); }
 .tb-duel-self-side.is-theirs { --c-ink: var(--tb-rival-ink); border-top-color: var(--tb-rival); }
-.tb-duel-self-side-title { color: var(--c-ink); font-size: 12.5px; font-weight: 900; }
+.tb-duel-self-side-title { color: var(--c-ink); font-size: 12.5px; font-weight: 700; }
 .tb-duel-self-hero { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-.tb-duel-self-name { font-size: 12.5px; font-weight: 900; color: #fff; }
+.tb-duel-self-name { font-size: 12.5px; font-weight: 700; color: #fff; }
 .tb-duel-self-chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .tb-duel-self-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.12); color: rgba(255, 255, 255, 0.82); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
-.tb-duel-self-chip b { color: var(--c-ink); font-weight: 900; }
+.tb-duel-self-chip b { color: var(--c-ink); font-weight: 700; }
 
 .tb-fxl.tone-ally { --f: var(--tb-ally); }
 .tb-fxl.tone-gain { --f: var(--tb-gain); }
@@ -1973,11 +1963,11 @@ span.tb-fxl-name:hover { text-decoration: none; }
   border: 1px solid rgba(255, 255, 255, 0.07);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
-.tb-tot-uniq { padding: 10px 10px 10px; background: rgba(4, 7, 15, 0.32); border-style: dashed; border-color: color-mix(in srgb, var(--c) 28%, rgba(255, 255, 255, 0.08)); }
+.tb-tot-uniq { padding: 10px 10px 10px; background: rgba(255, 255, 255, 0.04); border: none; }
 .tb-tot-uniq-head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; padding: 0 2px 8px; }
-.tb-tot-uniq-title { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 900; color: #fff; }
+.tb-tot-uniq-title { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #fff; }
 .tb-tot-uniq-title::before { content: ''; width: 7px; height: 7px; border-radius: 2px; transform: rotate(45deg); background: var(--c); box-shadow: 0 0 8px var(--c); }
-.tb-tot-uniq-num { min-width: 20px; padding: 0 7px; border-radius: 999px; background: color-mix(in srgb, var(--c) 60%, transparent); color: #fff; font-size: 11px; font-weight: 900; text-align: center; }
+.tb-tot-uniq-num { min-width: 20px; padding: 0 7px; border-radius: 999px; background: color-mix(in srgb, var(--c) 60%, transparent); color: #fff; font-size: 11px; font-weight: 700; text-align: center; }
 .tb-tot-uniq-head em { font-style: normal; font-size: 10.5px; font-weight: 700; color: rgba(255, 255, 255, 0.45); }
 .tb-tot-col.tone-gain { --c: var(--tb-gain); --c-ink: var(--tb-gain-ink); }
 .tb-tot-col.tone-enemy { --c: var(--tb-hurt); --c-ink: var(--tb-hurt-ink); }
@@ -1989,9 +1979,8 @@ span.tb-fxl-name:hover { text-decoration: none; }
   gap: 0;
   padding: 4px;
   border-radius: 16px;
-  background: rgba(4, 7, 15, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.04);
+  border: none;
 }
 .tb-fx-block .tb-fxl-row:not(.is-warn) { background: transparent; border-color: transparent; }
 .tb-fx-block .tb-fxl-row { border-radius: 12px; padding: 10px 10px 10px 8px; }
@@ -2044,12 +2033,12 @@ span.tb-fxl-name:hover { text-decoration: none; }
   gap: 8px;
   padding: 9px 14px;
   border-radius: 12px;
-  border: 1px solid color-mix(in srgb, var(--d) 45%, transparent);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--d) 16%, transparent), color-mix(in srgb, var(--d) 6%, transparent));
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--d) 14%, rgba(255, 255, 255, 0.03));
   color: #fff;
   font: inherit;
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 700;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
@@ -2068,12 +2057,12 @@ span.tb-fxl-name:hover { text-decoration: none; }
   gap: 4px;
   padding: 0 8px 7px;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   color: rgba(255, 255, 255, 0.55);
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
-.tb-tot-th { justify-self: center; display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 900; white-space: nowrap; }
-.tb-tot-th small { font-size: 10px; font-weight: 800; opacity: 0.75; }
+.tb-tot-th { justify-self: center; display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.tb-tot-th small { font-size: 10px; font-weight: 700; opacity: 0.75; }
 .tb-tot-th.is-passive { background: color-mix(in srgb, var(--c) 70%, transparent); color: #fff; }
 .tb-tot-th.is-skill { border: 1.5px dashed color-mix(in srgb, var(--c) 80%, #fff); color: var(--c-ink); }
 .tb-tot-th.is-sum { color: #fff; letter-spacing: 0.02em; }
@@ -2085,7 +2074,7 @@ span.tb-fxl-name:hover { text-decoration: none; }
   gap: 8px;
   padding: 9px 8px 4px;
   font-size: 10.5px;
-  font-weight: 900;
+  font-weight: 700;
   letter-spacing: 0.04em;
   color: color-mix(in srgb, var(--c-ink) 85%, transparent);
 }
@@ -2114,10 +2103,10 @@ span.tb-fxl-name:hover { text-decoration: none; }
 .tb-tot-line:hover,
 .tb-tot-row.is-open .tb-tot-line { background: color-mix(in srgb, var(--c) 14%, transparent); border-color: color-mix(in srgb, var(--c) 40%, transparent); }
 .tb-tot-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.tb-tot-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 800; color: #fff; }
+.tb-tot-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 700; color: #fff; }
 .tb-tot-faces { display: inline-flex; gap: 3px; margin-left: auto; flex-shrink: 0; min-width: var(--tot-faces-w, 0px); }
 .tb-tot-faces .tb-role-marks img { width: 16px; height: 16px; }
-.tb-tot-cell { position: relative; justify-self: center; font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tb-tot-cell { position: relative; justify-self: center; font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tb-tot-cell.is-passive,
 .tb-tot-cell.is-skill { display: inline-flex; align-items: center; justify-content: center; min-width: 50px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 6px; }
 .tb-tot-cell.is-passive { color: #fff; background: color-mix(in srgb, var(--c) 30%, rgba(255, 255, 255, 0.02)); }
@@ -2125,10 +2114,10 @@ span.tb-fxl-name:hover { text-decoration: none; }
 .tb-tot-cell.is-none { color: rgba(255, 255, 255, 0.22); font-weight: 600; background: none; border-color: transparent; }
 /* 패시브 칸 + 펫 몫(같은 효과 펫은 따로 중첩 → 패시브 아래 작은 칩, 합계에 더함) */
 .tb-tot-pcell { justify-self: center; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
-.tb-tot-pet { display: inline-flex; align-items: center; gap: 3px; height: 17px; padding: 0 6px 0 1px; border-radius: 999px; background: rgba(250, 204, 21, 0.12); border: 1px solid rgba(250, 204, 21, 0.38); color: #fde68a; font-size: 10.5px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tb-tot-pet { display: inline-flex; align-items: center; gap: 3px; height: 17px; padding: 0 6px 0 1px; border-radius: 999px; background: rgba(250, 204, 21, 0.12); border: 1px solid rgba(250, 204, 21, 0.38); color: #fde68a; font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tb-tot-pet img { width: 15px; height: 15px; border-radius: 50%; object-fit: cover; }
-.tb-tot-pet-turn { margin-left: 1px; padding: 0 3px; border-radius: 4px; background: rgba(34, 211, 238, 0.2); color: #a5f3fc; font-style: normal; font-size: 9.5px; font-weight: 900; }
-.tb-tot-cell i { position: absolute; top: -8px; right: -10px; font-style: normal; font-size: 9.5px; font-weight: 900; line-height: 1.35; padding: 0 4px; border-radius: 4px; background: rgba(34, 211, 238, 0.2); color: #a5f3fc; }
+.tb-tot-pet-turn { margin-left: 1px; padding: 0 3px; border-radius: 4px; background: rgba(34, 211, 238, 0.2); color: #a5f3fc; font-style: normal; font-size: 9.5px; font-weight: 700; }
+.tb-tot-cell i { position: absolute; top: -8px; right: -10px; font-style: normal; font-size: 9.5px; font-weight: 700; line-height: 1.35; padding: 0 4px; border-radius: 4px; background: rgba(34, 211, 238, 0.2); color: #a5f3fc; }
 /* 합계 — 칸 색(`--c`: 내 덱 탭 파랑 · 상대 덱 탭 빨강) 뱃지, 부호는 칸 종류(버프 + · 디버프 −, 밍봉 2026-11-11) */
 .tb-tot-cell.is-sum b {
   display: inline-flex;
@@ -2142,13 +2131,13 @@ span.tb-fxl-name:hover { text-decoration: none; }
   background: var(--c);
   color: #fff;
   font-size: 12.5px;
-  font-weight: 900;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3), 0 0 10px color-mix(in srgb, var(--c) 35%, transparent);
 }
 
 /* 중복(같은 효과 겹침) · 확인(받는 영웅 없음 · 참고) 줄 — 목록의 주황 행과 같은 뜻 */
-.tb-tot-flagtag { flex-shrink: 0; font-style: normal; padding: 0 6px; border-radius: 999px; background: var(--tb-warn); color: #1c1100; font-size: 9.5px; font-weight: 900; }
+.tb-tot-flagtag { flex-shrink: 0; font-style: normal; padding: 0 6px; border-radius: 999px; background: var(--tb-warn); color: #1c1100; font-size: 9.5px; font-weight: 700; }
 .tb-tot-row.is-warn .tb-tot-line { background: color-mix(in srgb, var(--tb-warn) 9%, transparent); border-color: color-mix(in srgb, var(--tb-warn) 35%, transparent); }
 .tb-tot-row.is-warn .tb-tot-line:hover,
 .tb-tot-row.is-warn.is-open .tb-tot-line { background: color-mix(in srgb, var(--tb-warn) 15%, transparent); border-color: color-mix(in srgb, var(--tb-warn) 60%, transparent); }
@@ -2163,17 +2152,17 @@ span.tb-fxl-name:hover { text-decoration: none; }
 .tb-tot-src-icon.is-formation > img { object-fit: contain; padding: 3px; box-sizing: border-box; }
 .tb-tot-src-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .tb-tot-src-top { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; font-size: 12px; font-weight: 700; color: rgba(255, 255, 255, 0.88); }
-.tb-tot-src-top b { margin-left: auto; font-weight: 900; color: color-mix(in srgb, var(--c) 55%, #fff); font-variant-numeric: tabular-nums; }
+.tb-tot-src-top b { margin-left: auto; font-weight: 700; color: color-mix(in srgb, var(--c) 55%, #fff); font-variant-numeric: tabular-nums; }
 .tb-tot-src-meta { display: flex; flex-wrap: wrap; gap: 3px 6px; font-size: 10.5px; font-weight: 700; color: rgba(255, 255, 255, 0.62); }
 .tb-tot-src-meta span { min-width: 0; }
 .tb-tot-src-meta .is-turn { padding: 0 6px; border-radius: 6px; background: rgba(34, 211, 238, 0.14); border: 1px solid rgba(34, 211, 238, 0.45); color: #a5f3fc; }
 .tb-tot-src-meta .is-stack { padding: 0 6px; border-radius: 6px; background: rgba(250, 204, 21, 0.12); border: 1px solid rgba(250, 204, 21, 0.45); color: #fde68a; }
 .tb-tot-src-meta .is-cond { color: var(--tb-warn-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
-.tb-tot-warn { margin: 0; padding: 6px 8px; border-radius: 8px; background: color-mix(in srgb, var(--tb-warn) 12%, transparent); border: 1px solid color-mix(in srgb, var(--tb-warn) 40%, transparent); font-size: 11px; font-weight: 800; line-height: 1.5; color: var(--tb-warn-ink); }
+.tb-tot-warn { margin: 0; padding: 6px 8px; border-radius: 8px; background: color-mix(in srgb, var(--tb-warn) 12%, transparent); border: 1px solid color-mix(in srgb, var(--tb-warn) 40%, transparent); font-size: 11px; font-weight: 700; line-height: 1.5; color: var(--tb-warn-ink); }
 .tb-tot-note { margin: 0; font-size: 10.5px; font-weight: 700; color: rgba(255, 255, 255, 0.55); }
-.tb-tot-part-who { font-weight: 900; color: #fff; }
-.tb-tot-part-when { padding: 0 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.1); font-size: 10.5px; font-weight: 800; }
-.tb-tot-kind { display: inline-flex; align-items: center; justify-content: center; padding: 0 6px; height: 17px; border-radius: 999px; font-style: normal; font-size: 10px; font-weight: 900; white-space: nowrap; }
+.tb-tot-part-who { font-weight: 700; color: #fff; }
+.tb-tot-part-when { padding: 0 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.1); font-size: 10.5px; font-weight: 700; }
+.tb-tot-kind { display: inline-flex; align-items: center; justify-content: center; padding: 0 6px; height: 17px; border-radius: 999px; font-style: normal; font-size: 10px; font-weight: 700; white-space: nowrap; }
 .tb-tot-kind.is-passive { background: color-mix(in srgb, var(--c) 70%, transparent); color: #fff; }
 .tb-tot-kind.is-skill { border: 1.5px dashed color-mix(in srgb, var(--c) 80%, #fff); color: var(--c-ink); }
 
@@ -2195,7 +2184,7 @@ span.tb-fxl-name:hover { text-decoration: none; }
   color: #f1f5f9;
   font: inherit;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
@@ -2205,9 +2194,9 @@ span.tb-fxl-name:hover { text-decoration: none; }
 .tb-tot-flag-icon { border-radius: 6px; }
 .tb-tot-flag-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .tb-tot-flag-faces { display: inline-flex; align-items: center; gap: 2px; }
-.tb-tot-flag-faces em { font-style: normal; font-size: 10px; font-weight: 800; color: rgba(255, 255, 255, 0.6); }
+.tb-tot-flag-faces em { font-style: normal; font-size: 10px; font-weight: 700; color: rgba(255, 255, 255, 0.6); }
 .tb-tot-detail.is-flag { margin: 8px 0 0; }
-.tb-tot-flag-title { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 900; color: var(--c-ink); }
+.tb-tot-flag-title { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; color: var(--c-ink); }
 .tb-tot-src-meta .is-amt { padding: 0 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.25); color: #f8fafc; }
 /* ───────── 반응형 ───────── */
 
@@ -2273,9 +2262,6 @@ span.tb-fxl-name:hover { text-decoration: none; }
 }
 
 @media (max-width: 760px) {
-  .tb-hero { padding: 16px; }
-  .tb-hero h1 { font-size: 22px; }
-  .tb-hero p { font-size: 12.5px; }
   .tb-mode-pill { gap: 5px; padding: 9px 4px; font-size: 12.5px; }
   .tb-mode-pill b { display: none; }
   /* 모드 고르기 — 폰은 2×2 작은 카드로 한 화면에 */
@@ -2299,6 +2285,8 @@ span.tb-fxl-name:hover { text-decoration: none; }
   /* 폰: 영웅 고르기 = 화면 아래 붙는 시트(덱을 누른 뒤 아래로 내려갈 필요 없이 바로 고름). 누른 덱은 시트 위로 스크롤(PickerDropdown) */
   .tb-picker-drop { position: fixed; left: 0; right: 0; bottom: 0; z-index: 950; max-height: 58vh; overflow-y: auto; overscroll-behavior: contain; padding: 10px 10px calc(8px + env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; border-width: 1.5px 0 0; background: rgba(10, 14, 26, 0.97); box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.55); animation: tbSheetUp 0.26s ease both; }
   .tb-page:has(.tb-picker-drop) { padding-bottom: 58vh; }
+  .tb-picker-drop-head { position: relative; min-height: 32px; padding-right: 42px; }
+  .tb-picker-drop-head .tb-picker-close { position: absolute; top: 0; right: 0; }
   .tb-picker-tabs > button:not(.tb-picker-out) { padding: 5px 12px; font-size: 13px; }
   .tb-herofx-panel { padding: 12px 10px 14px; }
   .tb-herofx-sides.is-split { grid-template-columns: minmax(0, 1fr); }
@@ -2318,7 +2306,6 @@ span.tb-fxl-name:hover { text-decoration: none; }
   .tb-ftile-label { font-size: 11.5px; line-height: 1.2; white-space: normal; word-break: keep-all; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
   .tb-ftile-count { min-width: 18px; padding: 1px 4px; font-size: 10px; }
 
-  .tb-analysis { padding: 14px 10px 16px; }
   .tb-clash { margin-bottom: 10px; }
   .tb-clash-bar { gap: 5px; }
   .tb-clash-half { font-size: 13.5px; letter-spacing: 0.02em; }

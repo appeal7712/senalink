@@ -63,13 +63,13 @@ export default function HubRenewPrompt() {
       <div className="glass-modal" onClick={(e) => e.stopPropagation()} role="alertdialog" aria-labelledby="hub-renew-title" style={{
         width: 'min(440px, 96vw)', padding: '22px', borderRadius: '28px', display: 'flex', flexDirection: 'column', gap: '14px',
       }}>
-        <h3 id="hub-renew-title" style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: '#fff', display: 'flex', alignItems: 'center', gap: 8 }}>
+        <h3 id="hub-renew-title" style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#fff', display: 'flex', alignItems: 'center', gap: 8 }}>
           <Icon name="clock" size={18} /> 길드 허브 갱신
         </h3>
         <p style={{ margin: 0, fontSize: '14px', color: '#fff', fontWeight: 600, lineHeight: 1.6 }}>
           {HUB_IDLE_DAYS}일간 길드 허브를 사용하지 않으면 길드 허브가 삭제됩니다. 갱신하시겠습니까?
         </p>
-        <p style={{ margin: 0, fontSize: '12.5px', color: '#fca5a5', fontWeight: 800 }}>
+        <p style={{ margin: 0, fontSize: '12.5px', color: '#fca5a5', fontWeight: 700 }}>
           마지막 활동 {idle}일 전 · 이대로면 {left}일 뒤 삭제돼요.
         </p>
         <div style={{ display: 'flex', gap: '8px' }}>

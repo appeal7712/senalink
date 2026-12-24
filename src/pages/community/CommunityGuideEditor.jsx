@@ -1,12 +1,13 @@
 import { useMemo, useState, useEffect, useRef } from 'react';
-import { heroes, sortHeroesForList } from '../../data/heroes';
+import { heroes } from '../../data/heroes';
 import { pets } from '../../data/pets';
 import InGameDeckCard from '../../components/InGameDeckCard';
-import HeroListFilterBar from '../../components/HeroListFilterBar';
-import { heroMatchesQuery } from '../../lib/heroSearch';
+import DeckEditPanel from '../../components/DeckEditPanel';
+import { useDeckEditView } from '../../lib/deckEditView';
+import { dropHeroReservations } from '../../lib/skillReservations';
+import SkillStepAdder from '../../components/SkillStepAdder';
 import { nextEmptySlotAfter } from '../../lib/deckSlots';
-import HeroPortraitCard from '../../components/HeroPortraitCard';
-import HeroGearPanel, { emptyGearConfig, buildOptionCode } from '../../components/HeroGearPanel';
+import { emptyGearConfig, buildOptionCode } from '../../components/HeroGearPanel';
 import SkillReservationBoard from '../../components/SkillReservationBoard';
 import { RoundMark, SkillDirBadge } from '../../components/SkillTimelineSteps';
 import { SKILL_RESERVE_ICON_SIZE } from '../../lib/skillReserveIcon';
@@ -22,16 +23,9 @@ import { communitySkillMode } from '../../data/communityCatalog';
 import { emptyCommunityGuide } from '../../lib/communityGuides';
 import { backdropDismissProps } from '../../utils/backdropDismiss';
 import { useUnsavedGuard } from '../../utils/unsavedGuard';
-import {
-  deckEditScrollBodyWrapperProps,
-  deckEditScrollGridBodyStyle,
-  deckEditScrollHeroGridClass,
-  deckEditScrollHeroGridStyle,
-  deckEditScrollModalClassSuffix,
-  getDeckEditScrollKindFromArenaFlag,
-  useDeckEditScrollWheelForward,
-} from '../../lib/deckEditScrollModal';
-import { setDeckDragData, startDeckPointerDrag, markDeckPointerDown, allowHtml5DeckDrag, markDeckHtml5DragStarted, shouldSuppressDeckClick, resetDeckDragState } from '../../utils/deckDrag';
+import { deckEditScrollBodyWrapperProps, deckEditScrollGridBodyStyle, deckEditScrollModalClassSuffix, getDeckEditScrollKindFromArenaFlag, useDeckEditScrollWheelForward } from '../../lib/deckEditScrollModal';
+import { resetDeckDragState } from '../../utils/deckDrag';
+import { heroLabel } from '../../lib/heroName';
 
 const padNames5 = (names = []) => {
   const next = (names || []).map((n) => n || '');
@@ -55,7 +49,7 @@ function resolveHeroByName(name) {
 
 const fieldStyle = {
   width: '100%', padding: '8px 10px', background: '#07090e', border: '1px solid var(--border-gold)',
-  color: '#fff', borderRadius: 8, fontSize: 13, fontWeight: 800, boxSizing: 'border-box', colorScheme: 'dark',
+  color: '#fff', borderRadius: 8, fontSize: 13, fontWeight: 700, boxSizing: 'border-box', colorScheme: 'dark',
 };
 
 /**
@@ -106,24 +100,14 @@ export default function CommunityGuideEditor({
   const [slot, setSlot] = useState(0);
   const [turnInput, setTurnInput] = useState('0턴');
   const [newHero, setNewHero] = useState('');
-  const [newDir, setNewDir] = useState('upper');
   const [fineTurnPick, setFineTurnPick] = useState(false);
   const [newNote, setNewNote] = useState('');
   const [saving, setSaving] = useState(false);
-  const [roleFilter, setRoleFilter] = useState('all');
-  const [heroQuery, setHeroQuery] = useState('');
 
   const petObj = useMemo(() => pets.find((p) => p.id === petId) || pets[0], [petId]);
   const filledNames = heroNames.filter(Boolean);
 
-  const filteredHeroesByRole = useMemo(() => sortHeroesForList(heroes.filter((h) => {
-    if (roleFilter !== 'all' && h.role !== roleFilter) return false;
-    const cleanName = h.name.replace('(각성)', '');
-    // 다른 슬롯에 이미 배치된 영웅은 숨김(현재 슬롯은 교체 가능)
-    if (filledNames.includes(cleanName) && cleanName !== (heroNames[slot] || '')) return false;
-    if (heroQuery.trim() && !heroMatchesQuery(h, heroQuery.trim())) return false;
-    return true;
-  })), [roleFilter, heroQuery, filledNames, heroNames, slot]);
+  const editView = useDeckEditView({ heroNames });
 
   const setHeroAt = (idx, name) => {
     const next = padNames5(heroNames);
@@ -139,6 +123,16 @@ export default function CommunityGuideEditor({
     setHeroNames(next);
     const nextEmpty = nextEmptySlotAfter(next, slot);
     if (nextEmpty !== -1) setSlot(nextEmpty);
+  };
+
+  /** 넣은 영웅 빼기 — 그 칸 장비 · 스킬 예약도 비움. 스킬 시전 순서는 실수로 날리지 않게 그대로 둠 */
+  const removeHeroAt = (idx) => {
+    const removed = heroNames[idx];
+    if (!removed) return;
+    setHeroAt(idx, '');
+    setGear(padGear5(gear).map((g, i) => (i === idx ? emptyGearConfig() : g)));
+    setReserved((prev) => dropHeroReservations(prev, removed));
+    setSlot(idx);
   };
 
   const onDrop = (payload, toIdx) => {
@@ -164,16 +158,17 @@ export default function CommunityGuideEditor({
     if (fineTurnPick) {
       const picked = Number(String(turnInput).match(/(\d+)/)?.[1]) || 0;
       setTurnInput(`${Math.min(68, Math.ceil(picked / 4) * 4)}턴`);
-      if (newDir === 'basic') setNewDir('upper');
     }
     setFineTurnPick(!fineTurnPick);
   };
 
-  const addTimelineStep = () => {
-    if (!newHero) return;
+  const stepHero = heroNames.includes(newHero) && newHero ? newHero : (filledNames[0] || '');
+
+  const addTimelineStep = (dir) => {
+    if (!stepHero) return;
     setTimeline((prev) => [...prev, {
-      heroName: newHero,
-      dir: newDir,
+      heroName: stepHero,
+      dir,
       round: turnInput,
       text: newNote.trim(),
     }]);
@@ -318,7 +313,7 @@ export default function CommunityGuideEditor({
                 const base = resolveHeroByName(name);
                 return base ? { hero: base, gearConfig: gear[idx] } : name;
               })}
-              onSlotClick={(idx) => setSlot(idx)}
+              onSlotClick={(idx) => { setSlot(idx); editView.openSlot(idx); }}
               selectedSlotIdx={slot}
               isSelected
               isEditMode
@@ -327,6 +322,7 @@ export default function CommunityGuideEditor({
               onReservationChange={contentMode === 'pvp' ? setReserved : undefined}
               maxReservations={maxRes}
               onHeroDrop={onDrop}
+              onHeroRemove={removeHeroAt}
               speedOrderNames={speedOrder}
               speedIgnoredNames={speedIgnored}
               onSpeedConfigChange={({ orderNames, ignoredNames }) => {
@@ -337,8 +333,8 @@ export default function CommunityGuideEditor({
           </div>
 
           <div className="glass-inset editing-build-detail-panel" style={{ padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <div style={{ fontSize: 11, color: 'var(--accent-cyan)', fontWeight: 800 }}>
-              세팅 디테일{heroNames[slot] ? ` · ${heroNames[slot]}` : ''}
+            <div style={{ fontSize: 11, color: 'var(--accent-cyan)', fontWeight: 700 }}>
+              세팅 디테일{heroNames[slot] ? ` · ${heroLabel(heroNames[slot])}` : ''}
             </div>
             <textarea
               className="editing-build-detail-textarea"
@@ -359,82 +355,16 @@ export default function CommunityGuideEditor({
           </div>
           </div>
 
-          <div
-            className="glass-inset editing-build-gear-panel editing-build-right-panel"
-            style={{
-              flex: 1, minWidth: 0, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10,
-              alignSelf: 'stretch', minHeight: 0, boxSizing: 'border-box',
-            }}
-          >
-            <HeroGearPanel
-              embedded
-              showDetail={false}
-              heroNames={heroNames}
-              configs={gear}
-              selectedIdx={slot}
-              onSelectIdx={setSlot}
-              onChange={setGear}
-            />
-          </div>
-
-          <div className="glass-inset editing-build-hero-picker" style={{ padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10, width: '100%', boxSizing: 'border-box', flexShrink: 0, minHeight: 0 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', flexShrink: 0 }}>
-              <div style={{ fontSize: 14, fontWeight: 900, color: '#fff', display: 'flex', alignItems: 'center', gap: 6 }}>
-                <Icon name="hero" size={14} /> 영웅 목록
-              </div>
-              <div style={{ flex: '1 1 380px', minWidth: 0 }}>
-                <HeroListFilterBar role={roleFilter} onRoleChange={setRoleFilter} query={heroQuery} onQueryChange={setHeroQuery} />
-              </div>
-            </div>
-            <div
-              className={deckEditScrollHeroGridClass(deckEditScrollKind)}
-              style={deckEditScrollHeroGridStyle(deckEditScrollKind)}
-            >
-              {filteredHeroesByRole.map((h) => {
-                const cleanName = h.name.replace('(각성)', '');
-                const isCurrent = (heroNames[slot] || '') === cleanName;
-                return (
-                  <div
-                    key={h.id}
-                    draggable
-                    onPointerDown={(e) => {
-                      markDeckPointerDown(e);
-                      startDeckPointerDrag(e, { source: 'picker', name: cleanName }, { label: cleanName });
-                    }}
-                    onDragStart={(e) => {
-                      if (!allowHtml5DeckDrag(e)) {
-                        e.preventDefault();
-                        return;
-                      }
-                      markDeckHtml5DragStarted();
-                      setDeckDragData(e, { source: 'picker', name: cleanName });
-                    }}
-                    onClick={() => {
-                      if (shouldSuppressDeckClick()) return;
-                      pickHero(cleanName);
-                    }}
-                    style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', cursor: 'pointer', touchAction: 'manipulation' }}
-                  >
-                    <div style={{
-                      width: 58,
-                      outline: isCurrent ? '2px solid var(--accent-cyan)' : 'none',
-                      outlineOffset: 1,
-                      borderRadius: 8,
-                    }}>
-                      <HeroPortraitCard hero={h} showStars showRole showName={false} />
-                    </div>
-                    <div style={{
-                      width: 58, marginTop: 2, background: '#000', borderRadius: 3, padding: '1px 0',
-                      textAlign: 'center', fontSize: 8, color: '#fff', fontWeight: 800,
-                      whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-                    }}>
-                      {cleanName}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          <DeckEditPanel
+            heroNames={heroNames}
+            slot={slot}
+            onSlotChange={setSlot}
+            onPick={pickHero}
+            gear={gear}
+            onGearChange={setGear}
+            view={editView.view}
+            onViewChange={editView.setView}
+          />
 
           {skillMeta.layout === 'pve' && (
             <div className="editing-build-timeline-col" style={{ display: 'flex', flexDirection: 'column', gap: 12, minHeight: 0 }}>
@@ -445,11 +375,11 @@ export default function CommunityGuideEditor({
                       display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10,
                       marginBottom: 4, flexShrink: 0, flexWrap: 'wrap',
                     }}>
-                      <div style={{ fontSize: 13, fontWeight: 800, color: '#fff', display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <div style={{ fontSize: 13, fontWeight: 700, color: '#fff', display: 'flex', alignItems: 'center', gap: 6 }}>
                         <Icon name="clock" size={13} /> 스킬 시전 순서
                       </div>
                       <div style={{ fontSize: 11, fontWeight: 700, color: '#94a3b8' }}>
-                        등록 {timeline.length}개 · 휠 스크롤
+                        {timeline.length}개
                       </div>
                     </div>
                     <div className="skill-timeline-scroller">
@@ -461,13 +391,12 @@ export default function CommunityGuideEditor({
                       {timeline.map((step, idx) => (
                         <div key={idx} style={{
                           display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                          background: 'rgba(255,255,255,0.03)', padding: '6px 10px', borderRadius: 5,
-                          borderLeft: '3px solid var(--gold-primary)', flexShrink: 0, marginBottom: 4,
+                          background: 'rgba(255,255,255,0.03)', padding: '6px 10px', borderRadius: 8, flexShrink: 0, marginBottom: 4,
                         }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11 }}>
                             <RoundMark round={step.round} />
                             <strong style={{ color: '#fff', display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
-                              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{step.heroName}</span>
+                              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{heroLabel(step.heroName)}</span>
                               <SkillDirBadge dir={step.dir} />
                             </strong>
                             {step.text ? <span style={{ color: '#fff', fontSize: 11, fontWeight: 700 }}>- {step.text}</span> : null}
@@ -475,72 +404,26 @@ export default function CommunityGuideEditor({
                           <button
                             type="button"
                             onClick={() => setTimeline((prev) => prev.filter((_, i) => i !== idx))}
-                            style={{ background: 'none', border: 'none', color: 'var(--accent-red)', cursor: 'pointer' }}
-                          >
+                            className="skill-step-remove" aria-label="이 단계 빼기">
                             <Icon name="close" size={12} />
                           </button>
                         </div>
                       ))}
                     </div>
                   </div>
-                  <div className="glass-inset editing-build-timeline-add" style={{ padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 8, flexShrink: 0 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                      <div style={{ fontSize: 12, fontWeight: 800, color: '#fff' }}>+ 스킬 시전 순서 추가</div>
-                      <button
-                        type="button"
-                        className={`skill-turn-fine-toggle${fineTurnPick ? ' is-on' : ''}`}
-                        aria-pressed={fineTurnPick}
-                        onClick={toggleFineTurnPick}
-                      >
-                        전체 턴 세부 설정
-                      </button>
-                    </div>
-                    <div style={{ fontSize: 10, color: '#fff', marginBottom: 3, fontWeight: 800 }}>
-                      {fineTurnPick ? '턴 선택 (0~69)' : '턴 선택 (0·4·8…68)'}
-                    </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: fineTurnPick ? 'repeat(10, 1fr)' : 'repeat(6, 1fr)', gap: fineTurnPick ? 3 : 4 }}>
-                      {(fineTurnPick
-                        ? Array.from({ length: 70 }, (_, i) => i)
-                        : [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 64, 68]
-                      ).map((n) => {
-                        const r = `${n}턴`;
-                        const picked = Number(String(turnInput).match(/(\d+)/)?.[1]);
-                        const selected = turnInput === r || picked === n;
-                        return (
-                          <button
-                            key={r}
-                            type="button"
-                            onClick={() => setTurnInput(r)}
-                            style={{
-                              padding: fineTurnPick ? '4px 0' : '8px 0', fontSize: fineTurnPick ? 11 : 13, fontWeight: 800, borderRadius: 6,
-                              border: selected ? '1px solid var(--gold-light)' : '1px solid rgba(255,255,255,0.08)',
-                              cursor: 'pointer',
-                              background: selected ? 'var(--gold-primary)' : 'rgba(255,255,255,0.04)',
-                              color: selected ? '#000' : '#fff',
-                            }}
-                          >
-                            {n}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <div style={{ display: 'flex', gap: 8 }}>
-                      <select value={newHero} onChange={(e) => setNewHero(e.target.value)} style={fieldStyle}>
-                        <option value="">영웅 선택</option>
-                        {filledNames.map((n) => <option key={n} value={n}>{n}</option>)}
-                      </select>
-                      <select value={newDir} onChange={(e) => setNewDir(e.target.value)} style={fieldStyle}>
-                        {fineTurnPick ? <option value="basic">평타</option> : null}
-                        <option value="upper">위 스킬</option>
-                        <option value="down">아래 스킬</option>
-                        <option value="awaken">각성</option>
-                      </select>
-                    </div>
-                    <input value={newNote} onChange={(e) => setNewNote(e.target.value)} placeholder="메모 (선택)" style={fieldStyle} />
-                    <button type="button" className="btn-ops" onClick={addTimelineStep} style={{ justifyContent: 'center' }}>
-                      + 타임라인 단계 추가
-                    </button>
-                  </div>
+                  <SkillStepAdder
+                    heroNames={heroNames}
+                    resolveHeroByName={resolveHeroByName}
+                    turn={turnInput}
+                    onTurnChange={setTurnInput}
+                    fine={fineTurnPick}
+                    onToggleFine={toggleFineTurnPick}
+                    hero={stepHero}
+                    onHeroChange={setNewHero}
+                    memo={newNote}
+                    onMemoChange={setNewNote}
+                    onAdd={addTimelineStep}
+                  />
                 </>
               ) : (
                 <div className="glass-inset editing-build-timeline-list editing-build-reservation-panel" style={{ display: 'flex', flexDirection: 'column', minHeight: 0, flex: 1 }}>

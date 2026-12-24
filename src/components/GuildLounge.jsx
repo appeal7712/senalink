@@ -1,27 +1,23 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { doc, onSnapshot, setDoc } from 'firebase/firestore';
-import { heroes, sortHeroesForList } from '../data/heroes';
+import { doc, setDoc } from 'firebase/firestore';
+import { heroes } from '../data/heroes';
 import InGameDeckCard from './InGameDeckCard';
 import GuildWarAttackPanel from './GuildWarAttackPanel';
 import GuildWarDefensePanel from './GuildWarDefensePanel';
 import TotalWarPanel from './TotalWarPanel';
 import { TOTALWAR_TIERS } from '../data/totalwarTiers';
-import { EQUIPMENT_SET_ICONS, weaponOptions, armorOptions } from '../data/equipments';
-import AccessorySlots from './AccessorySlots';
-import ExclusiveGearButton from './ExclusiveGearPicker';
 import { pets } from '../data/pets';
 import { SKILL_RESERVE_ICON_SIZE } from '../lib/skillReserveIcon';
 import { SkillReservePlateIcon } from './icons/GameIconPlate';
 import Icon from './icons/Icon';
 import HeroPortraitCard from './HeroPortraitCard';
-import HeroListFilterBar from './HeroListFilterBar';
-import { heroMatchesQuery } from '../lib/heroSearch';
 import { nextEmptySlotAfter } from '../lib/deckSlots';
 import SkillTimelineSteps from './SkillTimelineSteps';
-import { setDeckDragData, startDeckPointerDrag, markDeckPointerDown, allowHtml5DeckDrag, markDeckHtml5DragStarted, shouldSuppressDeckClick, resetDeckDragState } from '../utils/deckDrag';
+import { resetDeckDragState } from '../utils/deckDrag';
 import { useLounge } from '../context/LoungeContext';
 import { db } from '../lib/firebase';
+import { onConfirmedDoc } from '../lib/confirmedDoc';
 import { showToast } from './Toast';
 import PvpModeToggle, { PvpModeBadge } from './PvpModeToggle';
 import ArenaDeckKindToggle, { ArenaDeckKindBadge, arenaKindTheme, normalizeArenaKind } from './ArenaDeckKind';
@@ -29,31 +25,30 @@ import { LoungeLanding, InviteReadyModal, LoungeJoinModal } from './lounge/Loung
 import LoungeHome from './lounge/LoungeHome';
 import LoungeHubHeader from './lounge/LoungeHubHeader';
 import HubRenewPrompt from './lounge/HubRenewPrompt';
-import StrategyActionBar from './StrategyActionBar';
+import BossStage from './BossStage';
+import GwCounterModal from './GwCounterModal';
+import GuildWarOrders, { GuildWarGuide } from './lounge/GuildWarOrders';
+import { useGuildWarStatus, useGwOrders, useGwResults } from '../lib/guildWarOrders';
+import { SIEGE_DAYS, todaySiegeDay } from '../data/siegeDays';
+import DeckEditPanel from './DeckEditPanel';
+import SkillStepAdder from './SkillStepAdder';
+import { useDeckEditView } from '../lib/deckEditView';
+import { dropHeroReservations } from '../lib/skillReservations';
 import DeckLikeButton, { likedByList, toggleLikedBy } from './DeckLikeButton';
 import SkillReservationBoard from './SkillReservationBoard';
 import { backdropDismissProps } from '../utils/backdropDismiss';
 import { useUnsavedGuard } from '../utils/unsavedGuard';
 import { closeOverlayFromUI, collapseOverlayHistory, pushHubTab, pushOverlay } from '../utils/overlayHistory';
 import { parseInviteCode } from '../lib/invite';
-import HeroGearPanel from './HeroGearPanel';
 import ModalScrim from './ModalScrim';
-import {
-  deckEditScrollBodyWrapperProps,
-  deckEditScrollGridBodyStyle,
-  deckEditScrollHeroGridClass,
-  deckEditScrollHeroGridStyle,
-  deckEditScrollModalClassSuffix,
-  deckEditScrollUsesHeroGearPanel,
-  getDeckEditScrollKind,
-  useDeckEditScrollWheelForward,
-} from '../lib/deckEditScrollModal';
+import { deckEditScrollBodyWrapperProps, deckEditScrollGridBodyStyle, deckEditScrollModalClassSuffix, getDeckEditScrollKind, useDeckEditScrollWheelForward } from '../lib/deckEditScrollModal';
 import PublicProfileModal, { AuthorMeta } from './PublicProfileModal';
 import OverflowTitle from './OverflowTitle';
 import DeckTierStars, { DeckTierBlock, normalizeDeckTier } from './DeckTierStars';
 import { DeckEditDetailField, DeckEditField, DeckEditFields, DeckEditTitleField } from './DeckEditHeader';
 import { useUserProfile } from '../context/UserProfileContext';
 import { LOUNGE_STORAGE_KEYS } from '../data/loungeMeta';
+import { heroLabel } from '../lib/heroName';
 
 // 정확 일치 우선 탐색 — 짧은 이름(예: '린')이 다른 영웅 이름(예: '카린', '아일린')의
 // 부분 문자열로 오탐되는 것을 방지하기 위해 느슨한 부분일치는 최후 수단으로만 사용
@@ -241,6 +236,8 @@ const SIEGE_DAY_HISTORY_LABEL = {
   fri: '금·제이브', sat: '토·스파이크', sun: '일·크리스',
 };
 
+const buildCountHint = (list) => (list?.length ? `등록된 공략 ${list.length}개` : '아직 등록된 공략이 없습니다');
+
 const buildHistoryScopeLabel = (category, { siegeDay, expeditionBoss, totalwarTier } = {}) => {
   if (category === 'siege') {
     return `공성전 · ${SIEGE_DAY_HISTORY_LABEL[siegeDay] || siegeDay || ''}`.trim();
@@ -328,7 +325,7 @@ export default function GuildLounge() {
     authReady, authUser, hubLoadStalled, retryHubLoad,
     isAllianceGuestView, exitAllianceHostView,
   } = useLounge();
-  const { profile, profileReady } = useUserProfile();
+  const { profile, profileReady, profileConfirmed } = useUserProfile();
 
   /** 공략 수정·삭제: 마스터·관리자(슈퍼 포함) 또는 작성자만 */
   const canDeleteBuild = (build) => {
@@ -340,7 +337,21 @@ export default function GuildLounge() {
   };
 
   const [activeTab, setActiveTab]           = useState('home');
-  const [siegeDay, setSiegeDay]             = useState('mon');
+  const [siegeDay, setSiegeDay]             = useState(todaySiegeDay);
+  const guildWar = useGuildWarStatus();
+  const gwOrders = useGwOrders(activeLounge?.id);
+  const isRealMember = canEditBuilds && Boolean(activeLounge?.members?.some((m) => m.id === me?.id));
+  const gwResults = useGwResults(activeLounge?.id, me?.id, {
+    // 성공 · 실패는 길드전이 열려 있을 때만 누를 수 있음 (합계는 늘 보임)
+    canRecord: isRealMember && Boolean(guildWar?.burning),
+    canReadNotes: isRealMember,
+    round: guildWar?.round,
+    enabled: activeTab === 'home' || activeTab === 'gw_attack',
+  });
+  /** 홈 오더에서 연 파생 덱 — 공격 탭이 처음 뜰 때만 씀 */
+  const [gwOpenAltId, setGwOpenAltId] = useState(null);
+  /** 홈 오더에서 연 공격 덱의 상대 덱 — 홈에서 바로 창을 띄움 */
+  const [gwHomeTarget, setGwHomeTarget] = useState(null);
   const [expeditionBoss, setExpeditionBoss] = useState('taeho');
 
   const [siegeBuilds, setSiegeBuilds]           = useState({});
@@ -391,6 +402,8 @@ export default function GuildLounge() {
   }, [pendingInvite, authReady, authUser, profileReady, profile?.nickname, activeLounge, activeLounge?.inviteCode]);
 
   const buildsReady = useRef(false);
+  /** 공략을 실제로 읽어 온 허브 id. 그 전에는 탭 내용을 안 그림 — 빈 화면에서 덱을 만들어 저장하면 기존 공략을 덮음 */
+  const [buildsLoadedFor, setBuildsLoadedFor] = useState(null);
   /** 원격 스냅샷 반영 직후 1회 저장 스킵 (다른 사람 최신본을 옛 데이터로 덮는 레이스 방지) */
   const skipNextSave = useRef(true);
   const loadedLoungeId = useRef(null);
@@ -425,7 +438,7 @@ export default function GuildLounge() {
     setActiveTab('home');
 
     const ref = doc(db, 'hubs', activeLounge.id, 'builds', 'main');
-    const unsub = onSnapshot(ref, (snap) => {
+    const unsub = onConfirmedDoc(ref, (snap) => {
       // 내가 보낸 쓰기 echo는 무시 (로컬 state가 이미 최신)
       if (snap.metadata.hasPendingWrites) return;
 
@@ -435,6 +448,7 @@ export default function GuildLounge() {
         : buildsContentKey(emptyBuildBundle());
       if (key === lastAppliedKey.current || key === lastSavedKey.current) {
         buildsReady.current = true;
+        setBuildsLoadedFor(activeLounge.id);
         return;
       }
 
@@ -446,10 +460,13 @@ export default function GuildLounge() {
         setExpeditionAssignments,
       });
       buildsReady.current = true;
+      setBuildsLoadedFor(activeLounge.id);
     }, (err) => {
+      // 못 읽었거나 구독이 끊긴 상태 — 저장을 열어 두면 최신 공략을 옛 내용·빈 내용으로 덮음
       console.error('builds snapshot', err);
-      buildsReady.current = true;
+      buildsReady.current = false;
       skipNextSave.current = true;
+      setBuildsLoadedFor(null);
     });
 
     return () => unsub();
@@ -517,8 +534,6 @@ export default function GuildLounge() {
   const [editingOtherDetail, setEditingOtherDetail]   = useState('');
   const [editingHeroNames, setEditingHeroNames]       = useState(['미호', '나타', '리나', '에반', '비스킷']);
   const [targetSlotIdx, setTargetSlotIdx]             = useState(0);
-  const [roleFilter, setRoleFilter]                   = useState('all');
-  const [heroQuery, setHeroQuery]                     = useState('');
   const [editingSpeedOrder, setEditingSpeedOrder]     = useState([]);
   const [editingSpeedIgnored, setEditingSpeedIgnored] = useState([]);
   
@@ -528,7 +543,6 @@ export default function GuildLounge() {
   const [editingArenaKind, setEditingArenaKind]         = useState('attack');
   const [turnNumberInput, setTurnNumberInput]           = useState('0턴');
   const [newSkillHero, setNewSkillHero]               = useState('미호');
-  const [newSkillDir, setNewSkillDir]                 = useState('upper');
   const [fineTurnPick, setFineTurnPick]               = useState(false);
   const [newSkillText, setNewSkillText]               = useState('');
   const [editingExpeditionRound, setEditingExpeditionRound] = useState(1);
@@ -556,7 +570,6 @@ export default function GuildLounge() {
   const toggleFineTurnPick = () => {
     if (fineTurnPick) {
       setTurnNumberInput(snapSkillTurnPick(Math.max(lastReservedRound, parseRoundNumber(turnNumberInput))));
-      if (newSkillDir === 'basic') setNewSkillDir('upper');
     }
     setFineTurnPick(!fineTurnPick);
   };
@@ -605,7 +618,7 @@ export default function GuildLounge() {
     setSelectedHeroGearIdx(0);
     setNewSkillHero(next.heroNames.find(Boolean) || '');
     const lastRound = Math.max(0, ...next.skillSequence.map(s => parseRoundNumber(s.round)));
-    setTurnNumberInput(`${lastRound > 0 ? lastRound : 1}턴`);
+    setTurnNumberInput(`${lastRound}턴`);
   };
 
   const switchExpeditionRound = (nextRound) => {
@@ -634,7 +647,6 @@ export default function GuildLounge() {
 
   const applyTotalwarDeckToEditor = (deck = emptyTotalwarDeck()) => {
     const next = totalwarDeckFromFields(deck);
-    setHeroQuery('');
     setEditingBuild(prev => prev ? { ...prev, formationId: next.formationId } : { id: editingTotalwarId || ('new_' + Date.now()), formationId: next.formationId });
     setEditingHeroNames(next.heroNames);
     setEditingSkillTimeline(next.reservedSkills);
@@ -797,6 +809,7 @@ export default function GuildLounge() {
 
   const navigateHubTab = (tabId) => {
     if (tabId === activeTab) return;
+    setGwOpenAltId(null);
     pushHubTab(tabId);
     setActiveTab(tabId);
   };
@@ -898,13 +911,13 @@ export default function GuildLounge() {
 
   const handleOpenCreateModal = (cat) => {
     setIsNewCreateMode(true);
-    setHeroQuery('');
     setEditingCategory(cat);
-    setBuildTitle(NEW_BUILD_TITLE[cat] || '새 전술 빌드');
+    setBuildTitle('');
+    setTurnNumberInput('0턴');
+    setNewSkillText('');
     setEditingDeckTier(3);
     setEditingOtherDetail('');
     setFineTurnPick(false);
-    setNewSkillDir((d) => (d === 'basic' ? 'upper' : d));
     setEditingPvpMode('속공');
     setEditingArenaKind('attack');
     if (cat === 'expedition') {
@@ -942,14 +955,12 @@ export default function GuildLounge() {
 
   const handleStartEditBuild = (build, cat) => {
     setIsNewCreateMode(false);
-    setHeroQuery('');
     setEditingBuild(build);
     setEditingCategory(cat);
     setBuildTitle(build.title);
     setEditingDeckTier(normalizeDeckTier(build.tier));
     setEditingOtherDetail(typeof build.otherDetail === 'string' ? build.otherDetail : '');
     setFineTurnPick(false);
-    setNewSkillDir((d) => (d === 'basic' ? 'upper' : d));
     setEditingPvpMode(build.mode === '내실' ? '내실' : '속공');
     setEditingArenaKind(normalizeArenaKind(build.deckKind));
     if (cat === 'expedition') {
@@ -976,11 +987,32 @@ export default function GuildLounge() {
     setNewSkillHero((build.heroNames || [])[0] || '미호');
     setEditingPetId(build.petId || pets[0]?.id || 'pet_1');
     const lastRound = Math.max(0, ...(build.skillSequence || []).map(s => parseRoundNumber(s.round)));
-    setTurnNumberInput(`${lastRound > 0 ? lastRound : 1}턴`);
+    setTurnNumberInput(`${lastRound}턴`);
   };
 
-  const handleSelectHeroFromBottom = (heroObj) => {
-    const hName = heroObj.name.replace('(각성)', '');
+  const selectSlot = (idx) => {
+    setTargetSlotIdx(idx);
+    setSelectedHeroGearIdx(idx);
+  };
+
+  const editView = useDeckEditView({
+    heroNames: editingHeroNames,
+    resetKey: editingBuild ? `${editingCategory}:${editingBuild.id}:${editingExpeditionRound}:${editingTotalwarTeam}` : '',
+  });
+
+  /** 넣은 영웅 빼기 — 그 칸 장비 · 스킬 예약(PvP)도 비움. PvE 스킬 시전 순서는 실수로 날리지 않게 그대로 둠 */
+  const handleHeroRemove = (idx) => {
+    const removed = editingHeroNames[idx];
+    if (!removed) return;
+    setEditingHeroNames(editingHeroNames.map((n, i) => (i === idx ? '' : n)));
+    setHeroGearConfigs(prev => prev.map((g, i) => (i === idx ? { ...defaultGear5()[0] } : g)));
+    if ((CONTENT_META[editingCategory] || CONTENT_META.siege).mode === 'pvp') {
+      setEditingSkillTimeline(prev => dropHeroReservations(prev, removed));
+    }
+    selectSlot(idx);
+  };
+
+  const handleSelectHeroFromBottom = (hName) => {
     // 다른 슬롯에 이미 있으면된 영웅은 선택 불가
     if (editingHeroNames.some((n, i) => n === hName && i !== targetSlotIdx)) {
       alert('이미 다른 슬롯에 배치된 영웅입니다.');
@@ -1041,7 +1073,7 @@ export default function GuildLounge() {
     ? newSkillHero
     : (editingHeroNames.find(Boolean) || '');
 
-  const handleAddSkillStep = () => {
+  const handleAddSkillStep = (dir) => {
     if (!skillStepHero) return;
     const raw = String(turnNumberInput || '').trim();
     const turnMatch = raw.match(/(\d+)/);
@@ -1055,7 +1087,7 @@ export default function GuildLounge() {
     const newStep = {
       round: roundStr,
       heroName: skillStepHero,
-      dir: newSkillDir,
+      dir,
       text: newSkillText || ''
     };
     setEditingSkillTimeline([...editingSkillTimeline, newStep]);
@@ -1072,14 +1104,19 @@ export default function GuildLounge() {
   };
 
   const handleSaveEditedBuild = () => {
-    if (!buildTitle) {
-      alert('공략 제목을 입력해 주세요!');
-      return;
-    }
     if (!isNewCreateMode && !canDeleteBuild(editingBuild)) {
       alert('공략 수정은 길드마스터·관리자 또는 작성자만 할 수 있습니다.');
       return;
     }
+
+    // 제목을 비우면 덱 영웅 이름으로 — 「새 공성전 전술 빌드」만 줄줄이 쌓이지 않게
+    const titleHeroes = (editingCategory === 'expedition' && editingExpeditionRound === 2
+      ? editingExpeditionRounds[1]?.heroNames
+      : editingHeroNames) || [];
+    const saveTitle = buildTitle.trim()
+      || titleHeroes.filter(Boolean).slice(0, 3).map(heroLabel).join(' · ')
+      || NEW_BUILD_TITLE[editingCategory]
+      || '새 전술 빌드';
 
     const updated = editingCategory === 'expedition'
       ? (() => {
@@ -1089,7 +1126,7 @@ export default function GuildLounge() {
           };
           return {
             id: editingBuild.id,
-            title: buildTitle,
+            title: saveTitle,
             tier: normalizeDeckTier(editingDeckTier),
             otherDetail: editingOtherDetail.trim(),
             // 구형 폴백용(1라운드 펫). 실제 표시·편집은 rounds[n].petId
@@ -1104,7 +1141,7 @@ export default function GuildLounge() {
       ? null
       : {
           id: editingBuild.id,
-          title: buildTitle,
+          title: saveTitle,
           tier: (editingCategory === 'siege') ? normalizeDeckTier(editingDeckTier) : editingBuild.tier,
           otherDetail: editingCategory === 'siege' ? editingOtherDetail.trim() : editingBuild.otherDetail,
           formationId: editingBuild.formationId || 'protect',
@@ -1155,23 +1192,14 @@ export default function GuildLounge() {
 
     logBuildHistory(
       isNewCreateMode ? 'create_build' : 'update_build',
-      buildTitle,
+      saveTitle,
       buildHistoryScopeLabel(editingCategory, { siegeDay, expeditionBoss })
     );
 
     setEditingBuild(null);
     collapseOverlayHistory();
-    alert(`'${guildRoom.myNickname}' 닉네임으로 공략이 저장 고정되었습니다!`);
+    showToast('공략을 저장했어요.', 'success');
   };
-
-  const filteredHeroesByRole = sortHeroesForList(heroes.filter(h => {
-    if (roleFilter !== 'all' && h.role !== roleFilter) return false;
-    const cleanName = h.name.replace('(각성)', '');
-    // 다른 슬롯에 배치된 영웅은 목록에서 숨김
-    if (editingHeroNames.some((n, i) => n === cleanName && i !== targetSlotIdx)) return false;
-    if (heroQuery.trim() && !heroMatchesQuery(h, heroQuery.trim())) return false;
-    return true;
-  }));
 
   // 공성전/강림원정대(PvE)와 결투장/총력전(PvP) 공략 게시판 카드 — 공통 렌더러
   const renderCollapseHeroes = (heroNames = []) => (
@@ -1183,7 +1211,7 @@ export default function GuildLounge() {
             <div className="community-pvp-card-hero-face">
               {h ? <HeroPortraitCard hero={h} showStars showRole showName={false} /> : null}
             </div>
-            <span className="community-pvp-card-hero-name">{String(name).replace('(각성)', '').trim()}</span>
+            <span className="community-pvp-card-hero-name">{heroLabel(name)}</span>
           </div>
         );
       })}
@@ -1297,11 +1325,8 @@ export default function GuildLounge() {
 
         <div className="build-panel-body">
           {!useCollapse && (
-            <div className="build-title-strip" style={{
-              borderLeft: `3px solid ${arenaKind ? arenaKind.text : 'var(--gold-primary)'}`
-            }}>
+            <div className="build-title-strip">
               <div className="build-title-heading" style={{ minWidth: 0, flex: '1 1 180px' }}>
-                {arenaKind ? <ArenaDeckKindBadge kind={build.deckKind} /> : null}
                 <h3 className="build-title-name">{build.title}</h3>
                 <AuthorMeta
                   author={build.author}
@@ -1368,9 +1393,7 @@ export default function GuildLounge() {
 
     if (!useCollapse) {
       return (
-        <div key={build.id} className="luxury-panel build-panel" style={arenaKind ? {
-          boxShadow: `inset 3px 0 0 ${arenaKind.text}`,
-        } : undefined}>
+        <div key={build.id} className="luxury-panel build-panel">
           {expandedBody}
         </div>
       );
@@ -1383,7 +1406,6 @@ export default function GuildLounge() {
         key={build.id}
         data-siege-id={build.id}
         className={`luxury-panel community-pvp-card siege-collapse-card${canEditBuilds ? ' is-reorderable' : ''}${isExpanded ? ' is-expanded' : ''}${isDragging ? ' is-dragging-source' : ''}`}
-        style={{ boxShadow: 'inset 3px 0 0 var(--gold-primary)' }}
         onDragOver={(e) => {
           if (!canEditBuilds) return;
           e.preventDefault();
@@ -1468,7 +1490,49 @@ export default function GuildLounge() {
     );
   };
 
+  const todaySiege = SIEGE_DAYS.find((d) => d.id === todaySiegeDay()) || SIEGE_DAYS[0];
+
+  // 홈 맨 위: 길드전 날(매칭 08:00 ~ 다음 날 02:00)엔 오더만, 그 외엔 공성전만.
+  const showGwOrders = Boolean(guildWar?.burning) || guildWar?.frontStatus === '상대 길드 매칭';
+  const gwOrdersStage = (
+    <>
+    <GuildWarOrders
+      hubId={activeLounge?.id}
+      nickname={me?.nickname}
+      orders={gwOrders}
+      gwAttacks={gwAttacks}
+      results={gwResults}
+      canManage={isAdmin}
+      war={guildWar}
+      members={activeLounge?.members}
+      resolveHeroByName={resolveHeroByName}
+      onOpenAttack={() => navigateHubTab('gw_attack')}
+      onOpenGuide={(guide) => {
+        if (guide.counter) {
+          setGwHomeTarget(guide.target);
+          setInspectingCounter(guide.counter);
+          return;
+        }
+        navigateHubTab('gw_attack');
+        setSelectedGwAttackId(guide.targetId);
+        setGwOpenAltId(guide.altId || null);
+      }}
+    />
+    {inspectingCounter ? (
+      <GwCounterModal counter={inspectingCounter} target={gwHomeTarget} results={gwResults}
+        resolveHeroByName={resolveHeroByName} onClose={() => closeOverlayFromUI(() => setInspectingCounter(null))} />
+    ) : null}
+    </>
+  );
+  const siegeInfo = SIEGE_DAYS.find((d) => d.id === siegeDay) || SIEGE_DAYS[0];
   const expTheme = EXPEDITION_BOSS_THEMES[expeditionBoss] || EXPEDITION_BOSS_THEMES.taeho;
+  /** 강림 편성 창 라운드 색 — 1라운드 = 보스 고유 색, 2라운드 = 빨강 (밍봉 확정) */
+  const roundTones = {
+    1: { text: expTheme.text, soft: expTheme.soft, idle: expTheme.border },
+    2: { text: '#fca5a5', soft: 'rgba(239,68,68,0.22)', idle: 'rgba(248,113,113,0.45)' },
+  };
+  const roundText = (roundTones[editingExpeditionRound] || roundTones[1]).text;
+  const assignedMembers = expeditionAssignments[expeditionBoss] || [];
   const deckEditScrollKind = editingBuild ? getDeckEditScrollKind(editingCategory) : null;
   const deckEditScrollBodyRef = useRef(null);
   useDeckEditScrollWheelForward(deckEditScrollBodyRef, !!editingBuild && !!deckEditScrollKind);
@@ -1487,7 +1551,6 @@ export default function GuildLounge() {
         contentMode="pve"
         speedOrderNames={round.speedOrderNames}
         speedIgnoredNames={round.speedIgnoredNames}
-        accentColor={expTheme.text}
       />
     </div>
   );
@@ -1496,8 +1559,8 @@ export default function GuildLounge() {
     const seq = round.skillSequence || [];
     return (
       <div className="expedition-round-guide">
-        <div style={{ fontSize: '16px', fontWeight: 700, color: expTheme.text, display: 'flex', alignItems: 'center', gap: '7px' }}>
-          <Icon name="clock" size={15} color={expTheme.text} />
+        <div style={{ fontSize: '16px', fontWeight: 700, color: '#fff', display: 'flex', alignItems: 'center', gap: '7px' }}>
+          <Icon name="clock" size={15} />
           {roundNo}라운드 스킬 시전 순서
         </div>
         <SkillTimelineSteps
@@ -1580,7 +1643,7 @@ export default function GuildLounge() {
       : (normalizeExpeditionRounds(build)[1]?.heroNames || []);
     const names = heroNames
       .filter(Boolean)
-      .map((n) => String(n).replace('(각성)', '').trim())
+      .map(heroLabel)
       .slice(0, 3);
     if (names.length) return names.join(' · ');
     return kind === 'siege' ? '공성 공략' : '강림 공략';
@@ -1702,8 +1765,7 @@ export default function GuildLounge() {
       <div
         key={build.id}
         data-expedition-id={build.id}
-        className={`luxury-panel expedition-tint community-pvp-card expedition-collapse-card${isExpanded ? ' is-expanded' : ''}${isDragging ? ' is-dragging-source' : ''}`}
-        style={{ boxShadow: `inset 3px 0 0 ${expTheme.text}` }}
+        className={`luxury-panel community-pvp-card expedition-collapse-card${isExpanded ? ' is-expanded' : ''}${isDragging ? ' is-dragging-source' : ''}`}
         onDragOver={(e) => {
           if (!canEditBuilds) return;
           e.preventDefault();
@@ -1823,7 +1885,7 @@ export default function GuildLounge() {
     if (session && (!authReady || authUser)) {
       if (hubLoadStalled) {
         return (
-          <div className="container fade-in" style={{ padding: '48px 24px', color: '#fff', fontWeight: 800, textAlign: 'center' }}>
+          <div className="container fade-in" style={{ padding: '48px 24px', color: '#fff', fontWeight: 700, textAlign: 'center' }}>
             <p style={{ margin: '0 0 8px', fontSize: 16 }}>허브 연결이 지연되고 있습니다</p>
             <p style={{ margin: '0 0 20px', fontSize: 13, color: 'var(--text-muted)', fontWeight: 600, lineHeight: 1.5 }}>
               네트워크가 불안정하거나 일시적인 오류일 수 있습니다.
@@ -1840,13 +1902,23 @@ export default function GuildLounge() {
         );
       }
       return (
-        <div className="container fade-in" style={{ padding: '48px 24px', color: '#fff', fontWeight: 800, textAlign: 'center' }}>
+        <div className="container fade-in" style={{ padding: '48px 24px', color: '#fff', fontWeight: 700, textAlign: 'center' }}>
+          허브를 불러오는 중…
+        </div>
+      );
+    }
+    // 소속 허브를 아직 못 읽었을 뿐인데 「허브 생성」을 보여 주면 이미 가입한 길드원이 놀람
+    if (!session && authUser && !profileConfirmed) {
+      return (
+        <div className="container fade-in" style={{ padding: '48px 24px', color: '#fff', fontWeight: 700, textAlign: 'center' }}>
           허브를 불러오는 중…
         </div>
       );
     }
     return <LoungeLanding />;
   }
+
+  const buildsLoaded = buildsLoadedFor === activeLounge.id;
 
   return (
     <div className="container fade-in lounge-page">
@@ -1860,7 +1932,7 @@ export default function GuildLounge() {
         />
       )}
       
-      <LoungeHubHeader />
+      <LoungeHubHeader compact={activeTab !== 'home'} />
       <HubRenewPrompt />
 
       {isAllianceGuestView ? (
@@ -1878,7 +1950,7 @@ export default function GuildLounge() {
             background: 'rgba(14, 116, 144, 0.18)',
           }}
         >
-          <div style={{ fontSize: 13, fontWeight: 800, color: '#e0f2fe', lineHeight: 1.4 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: '#e0f2fe', lineHeight: 1.4 }}>
             연합 게스트 · 읽기 전용
             <span style={{ display: 'block', fontSize: 12, fontWeight: 700, color: 'rgba(224,242,254,0.8)', marginTop: 2 }}>
               「{activeLounge.name}」공략을 열람 중입니다. 수정·글쓰기·강퇴는 할 수 없습니다.
@@ -1896,7 +1968,7 @@ export default function GuildLounge() {
       ) : null}
 
       {/* ── 2. 서브 탭: 홈(허브) 분리 + 컨텐츠 모드 ── */}
-      <div className="luxury-panel tab-bar-wrap" style={{ padding: '12px 20px', marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+      <div className="luxury-panel tab-bar-wrap hub-tab-wrap">
         <div className="tab-bar hub-tab-bar" style={{ flex: 1 }}>
           <button
             className={`nav-tab-btn ${activeTab === 'home' ? 'active' : ''}`}
@@ -1929,48 +2001,44 @@ export default function GuildLounge() {
         </div>
       </div>
 
-      {activeTab === 'home' && <LoungeHome />}
+      {activeTab === 'home' && (
+        <>
+          <div className="hub-home-stage">
+            {showGwOrders ? gwOrdersStage : (
+              <BossStage
+                art={`siege-${todaySiege.id}`}
+                tone={todaySiege.color}
+                title={todaySiege.boss}
+                desc={`오늘의 공성전 · ${todaySiege.day}요일 ${todaySiege.type} · ${buildCountHint(siegeBuilds[todaySiege.id])}`}
+                actionLabel="오늘 공략 보기"
+                actionIcon="siege"
+                onAction={() => { setSiegeDay(todaySiege.id); navigateHubTab('siege'); }}
+              />
+            )}
+          </div>
+          <LoungeHome />
+        </>
+      )}
+
+      {activeTab !== 'home' && !buildsLoaded && (
+        <div className="luxury-panel" role="status" style={{ padding: '48px 24px', textAlign: 'center', color: 'var(--text-muted)', fontWeight: 600 }}>
+          공략을 불러오는 중…
+        </div>
+      )}
 
       {/* ── 3. [공성전] ── */}
-      {activeTab === 'siege' && (
+      {buildsLoaded && activeTab === 'siege' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           
-          {/* 요일 선택 — 컴팩트 글래스 필 스트립 */}
-          <div className="luxury-panel day-pill-row" style={{ padding: '8px' }}>
-            {[
-              { id: 'mon', day: '월', boss: '루디',    type: '마법', color: '#2563eb', glow: 'rgba(37,99,235,0.4)' },
-              { id: 'tue', day: '화', boss: '아일린',  type: '마법', color: '#2563eb', glow: 'rgba(37,99,235,0.4)' },
-              { id: 'wed', day: '수', boss: '레이첼',  type: '마법', color: '#2563eb', glow: 'rgba(37,99,235,0.4)' },
-              { id: 'thu', day: '목', boss: '델론즈',  type: '물리', color: '#dc2626', glow: 'rgba(220,38,38,0.4)'  },
-              { id: 'fri', day: '금', boss: '제이브',  type: '물리', color: '#dc2626', glow: 'rgba(220,38,38,0.4)'  },
-              { id: 'sat', day: '토', boss: '스파이크',type: '물리', color: '#dc2626', glow: 'rgba(220,38,38,0.4)'  },
-              { id: 'sun', day: '일', boss: '크리스',  type: '단일', color: '#7c3aed', glow: 'rgba(124,58,237,0.4)' },
-            ].map(d => {
-              const isActive = siegeDay === d.id;
-              return (
-                <button key={d.id} onClick={() => setSiegeDay(d.id)}
-                  className="day-pill"
-                  style={{
-                    background: isActive ? `${d.color}55` : 'rgba(255,255,255,0.04)',
-                    border: isActive ? `1px solid ${d.color}` : '1px solid rgba(255,255,255,0.10)',
-                    boxShadow: isActive ? `0 0 12px ${d.glow}` : 'none',
-                  }}>
-                  <span className="day-letter">{d.day}</span>
-                  <span className="day-boss">{d.boss}</span>
-                  <span className="day-type" style={{
-                    marginLeft: 'auto', fontSize: '9px', fontWeight: 900, padding: '2px 7px', borderRadius: '999px', flexShrink: 0,
-                    background: isActive ? d.color : 'rgba(255,255,255,0.18)',
-                    color: '#fff',
-                  }}>{d.type}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <StrategyActionBar
-            icon="siege"
-            title={`${({ mon: '월·루디', tue: '화·아일린', wed: '수·레이첼', thu: '목·델론즈', fri: '금·제이브', sat: '토·스파이크', sun: '일·크리스' })[siegeDay] || '공성전'} 공략`}
-            hint="선택한 요일 보스 기준으로 공략을 등록합니다"
+          <BossStage
+            label="요일"
+            art={`siege-${siegeDay}`}
+            tone={siegeInfo.color}
+            title={siegeInfo.boss}
+            desc={`${siegeInfo.day}요일 ${siegeInfo.type} · ${buildCountHint(siegeBuilds[siegeDay])}`}
+            tabs={SIEGE_DAYS.map((d) => ({ id: d.id, name: d.day, sub: d.boss }))}
+            value={siegeDay}
+            onChange={setSiegeDay}
             actionLabel="공략 추가"
             onAction={() => {
               if (!canEditBuilds) { alert('허브 멤버만 공략을 생성할 수 있습니다.'); return; }
@@ -1978,114 +2046,59 @@ export default function GuildLounge() {
             }}
           />
 
-          {(siegeBuilds[siegeDay] || []).map((build, idx) => renderBuildPanel(build, 'siege', idx))}
+          {(siegeBuilds[siegeDay] || []).length === 0 ? (
+            <div className="list-empty">이 요일에 등록된 공략이 없습니다. 위 「공략 추가」로 첫 공략을 올려 보세요.</div>
+          ) : siegeBuilds[siegeDay].map((build, idx) => renderBuildPanel(build, 'siege', idx))}
 
         </div>
       )}
 
       {/* ── 4. [강림 원정대] ── */}
-      {activeTab === 'expedition' && (
+      {buildsLoaded && activeTab === 'expedition' && (
         <div className="expedition-themed" style={{ display: 'flex', flexDirection: 'column', gap: '16px', ...expeditionThemeVars(expTheme) }}>
           
-          <div className="luxury-panel expedition-boss-grid" style={{ padding: '8px' }}>
-            {Object.values(EXPEDITION_BOSS_THEMES).map(b => {
-              const isActive = expeditionBoss === b.id;
-              if (b.kind === 'god') {
-                return (
-                  <button key={b.id} type="button" onClick={() => setExpeditionBoss(b.id)}
-                    className={`exp-boss-btn exp-boss-btn--god${isActive ? ' is-on' : ''}`}
-                    style={{
-                      '--exp-btn-soft': b.soft,
-                      '--exp-btn-text': b.text,
-                      borderColor: isActive ? b.text : undefined,
-                    }}>
-                    <Icon name="expedition" size={18} />
-                    <div style={{ textAlign: 'left', minWidth: 0 }}>
-                      <div className="exp-boss-caption">최종</div>
-                      <div style={{ fontSize: '14px', fontWeight: 800, color: '#fff', whiteSpace: 'nowrap' }}>파괴신</div>
-                    </div>
-                  </button>
-                );
-              }
-              return (
-                <button key={b.id} type="button" onClick={() => setExpeditionBoss(b.id)}
-                  className={`exp-boss-btn${isActive ? ' is-on' : ''}`}
-                  style={{
-                    '--exp-btn-soft': b.soft,
-                    '--exp-btn-text': b.text,
-                    color: isActive ? b.text : '#fff',
-                    borderColor: isActive ? b.text : undefined,
-                  }}>
-                  <span className="exp-boss-caption">파괴의 그림자</span>
-                  <strong style={{ fontSize: '15px', fontWeight: 800, color: isActive ? b.text : '#fff' }}>{b.label}</strong>
-                </button>
-              );
+          <BossStage
+            label="보스"
+            art={`exp-${expTheme.id}`}
+            tone={expTheme.text}
+            title={expTheme.label}
+            desc={`${expTheme.kind === 'shadow' ? '파괴의 그림자 · ' : ''}${buildCountHint(expeditionBuilds[expeditionBoss])}`}
+            tabs={Object.values(EXPEDITION_BOSS_THEMES).map((b) => {
+              const count = (expeditionBuilds[b.id] || []).length;
+              return { id: b.id, name: b.label, sub: count ? `공략 ${count}` : '없음' };
             })}
-          </div>
-
-          {expTheme.kind === 'shadow' ? (
-            <div className="luxury-panel" style={{
-              padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 0,
-              borderColor: expTheme.border,
-              boxShadow: `inset 3px 0 0 ${expTheme.text}`,
-              flexWrap: 'wrap',
-            }}>
-              <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, flexWrap: 'wrap', padding: '4px 0' }}>
-                {(expeditionAssignments[expeditionBoss] || []).length > 0
-                  ? (expeditionAssignments[expeditionBoss] || []).map((m, i) => (
-                      <span key={i} style={{
-                        padding: '4px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800,
-                        background: expTheme.accent, border: `1px solid ${expTheme.accent}`,
-                        color: expTheme.id === 'yeonhee' ? '#1a1a00' : '#fff',
-                        textShadow: expTheme.id === 'yeonhee' ? 'none' : '0 1px 2px rgba(0,0,0,0.5)',
-                      }}>{m.nickname}</span>
-                    ))
-                  : <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>배치된 길드원 없음</span>
-                }
-              </div>
-              <div style={{ width: 1, height: 28, background: 'rgba(255,255,255,0.16)', margin: '0 12px', flexShrink: 0 }} />
-              <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-                <button type="button" onClick={() => setAssignModalBoss(expeditionBoss)}
-                  style={{
-                    padding: '8px 12px', fontSize: 12, fontWeight: 900, borderRadius: 8, cursor: 'pointer',
-                    background: 'rgba(56,189,248,0.12)', border: '1.5px solid var(--accent-cyan)', color: 'var(--accent-cyan)',
-                    display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0,
-                  }}>
-                  <Icon name="users" size={13} color="var(--accent-cyan)" /> 길드원 배치
-                </button>
-                <button type="button" onClick={() => {
-                  if (!canEditBuilds) { alert('허브 멤버만 공략을 생성할 수 있습니다.'); return; }
-                  handleOpenCreateModal('expedition');
-                }} className="btn-ops" style={{ padding: '8px 12px', fontSize: 12, flexShrink: 0 }}>
-                  <Icon name="plus" size={13} /> 공략 추가
+            value={expeditionBoss}
+            onChange={setExpeditionBoss}
+            actionLabel="공략 추가"
+            onAction={() => {
+              if (!canEditBuilds) { alert('허브 멤버만 공략을 생성할 수 있습니다.'); return; }
+              handleOpenCreateModal('expedition');
+            }}
+            extra={expTheme.kind === 'shadow' ? (
+              <div className="boss-stage-members">
+                <span>{assignedMembers.length ? `배치 ${assignedMembers.length}명 · ${assignedMembers.map((m) => m.nickname).join(', ')}` : '배치된 길드원 없음'}</span>
+                <button type="button" onClick={() => setAssignModalBoss(expeditionBoss)} className="btn-quiet">
+                  <Icon name="users" size={13} /> 길드원 배치
                 </button>
               </div>
-            </div>
-          ) : (
-            <StrategyActionBar
-              icon="volcano"
-              title="파괴신 공략"
-              actionLabel="공략 추가"
-              accentColor={expTheme.text}
-              onAction={() => {
-                if (!canEditBuilds) { alert('허브 멤버만 공략을 생성할 수 있습니다.'); return; }
-                handleOpenCreateModal('expedition');
-              }}
-            />
-          )}
+            ) : null}
+          />
 
-          {(expeditionBuilds[expeditionBoss] || []).map((build, idx) => renderExpeditionBuildPanel(build, idx))}
+          {(expeditionBuilds[expeditionBoss] || []).length === 0 ? (
+            <div className="list-empty">등록된 {expTheme.label} 공략이 없습니다. 위 「공략 추가」로 첫 공략을 올려 보세요.</div>
+          ) : expeditionBuilds[expeditionBoss].map((build, idx) => renderExpeditionBuildPanel(build, idx))}
 
         </div>
       )}
 
       {/* ── 4-1. [결투장] (PvP, 스킬 예약 최대 3개) ── */}
-      {activeTab === 'arena' && (
+      {buildsLoaded && activeTab === 'arena' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          <StrategyActionBar
-            icon="arena"
-            title="결투장 공략"
-            hint="스킬 예약 최대 3개 · PvP"
+          <BossStage
+            artUrl="/images/community/arena/arena.png"
+            tone="#f0c14b"
+            title="결투장"
+            desc={arenaBuilds.length ? `등록된 공략 ${arenaBuilds.length}개` : '아직 등록된 공략이 없습니다'}
             actionLabel="공략 추가"
             onAction={() => {
               if (!canEditBuilds) { alert('허브 멤버만 공략을 생성할 수 있습니다.'); return; }
@@ -2093,14 +2106,14 @@ export default function GuildLounge() {
             }}
           />
           {arenaBuilds.length === 0 && (
-            <div className="luxury-panel" style={{ padding: '40px', textAlign: 'center', color: '#fff', fontWeight: 700 }}>등록된 결투장 공략이 없습니다. 위 「공략 추가」로 첫 공략을 등록해 보세요.</div>
+            <div className="list-empty">등록된 결투장 공략이 없습니다. 위 「공략 추가」로 첫 공략을 등록해 보세요.</div>
           )}
           {arenaBuilds.map(build => renderBuildPanel(build, 'arena'))}
         </div>
       )}
 
       {/* ── 4-2. [총력전] (PvP, 등급별 참전 덱 개수 상이) ── */}
-      {activeTab === 'totalwar' && (
+      {buildsLoaded && activeTab === 'totalwar' && (
         <TotalWarPanel
           totalwarBuilds={totalwarBuilds}
           resolveHeroByName={resolveHeroByName}
@@ -2118,7 +2131,7 @@ export default function GuildLounge() {
       )}
 
       {/* ── 5. [길드전 공격 3v3] — 상대 덱 탐색형 UI ── */}
-      {activeTab === 'gw_attack' && (
+      {buildsLoaded && activeTab === 'gw_attack' && (
         <GuildWarAttackPanel
           gwAttacks={gwAttacks}
           setGwAttacks={setGwAttacks}
@@ -2131,11 +2144,15 @@ export default function GuildLounge() {
           resolveHeroByName={resolveHeroByName}
           heroes={heroes}
           canDeleteBuild={canDeleteBuild}
+          guide={<GuildWarGuide orders={gwOrders} />}
+          results={gwResults}
+          members={activeLounge?.members}
+          initialAltId={gwOpenAltId}
         />
       )}
 
       {/* ── 6. [길드전 방어 3v3] — 구조화된 세팅 카드 UI ── */}
-      {activeTab === 'gw_defense' && (
+      {buildsLoaded && activeTab === 'gw_defense' && (
         <GuildWarDefensePanel
           gwDefenses={gwDefenses}
           setGwDefenses={setGwDefenses}
@@ -2149,14 +2166,14 @@ export default function GuildLounge() {
 
       {/* ── 총력전 팀 선택 (세팅 창 전 단계) ── */}
       {showTotalwarTeamPick && (
-        <ModalScrim style={{ zIndex: 3490, padding: '16px' }}
+        <ModalScrim ownBack style={{ zIndex: 3490, padding: '16px' }}
           {...backdropDismissProps(guardTotalwarPickClose(closeTotalwarTeamPick))}>
           <div onClick={e => e.stopPropagation()} onMouseDown={e => e.stopPropagation()} className="glass-modal totalwar-team-pick-modal" style={{
             width: 'min(920px, 96vw)', padding: '24px', borderRadius: '18px',
             display: 'flex', flexDirection: 'column', gap: '18px'
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
-              <h3 style={{ fontSize: '18px', fontWeight: 900, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Icon name="totalwar" size={18} color="var(--gold-primary)" />
                 총력전 팀 선택 · {(TOTALWAR_TIERS.find(t => t.id === editingTotalwarTier) || {}).label || ''} 등급
               </h3>
@@ -2166,11 +2183,11 @@ export default function GuildLounge() {
               </button>
             </div>
             <div>
-              <div style={{ fontSize: '12px', color: '#fff', marginBottom: '5px', fontWeight: 800 }}>제목</div>
+              <div style={{ fontSize: '12px', color: '#fff', marginBottom: '5px', fontWeight: 700 }}>제목</div>
               <input value={buildTitle} onChange={e => setBuildTitle(e.target.value)} placeholder="예: 전설 등급 5팀 편성"
                 style={{ width: '100%', padding: '9px 12px', background: '#07090e', border: '1px solid var(--border-gold)', color: '#fff', borderRadius: '7px', fontSize: '14px', boxSizing: 'border-box' }} />
             </div>
-            <div style={{ fontSize: '13px', fontWeight: 800, color: '#fff' }}>세팅할 팀을 고르세요. 장비 · 펫 · 스킬 예약은 결투장과 같은 창에서 설정합니다.</div>
+            <div style={{ fontSize: '13px', fontWeight: 700, color: '#fff' }}>세팅할 팀을 고르세요. 장비 · 펫 · 스킬 예약은 결투장과 같은 창에서 설정합니다.</div>
             <div className="totalwar-team-pick-grid" style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(editingTotalwarDeckCount, 5)}, minmax(0, 1fr))`, gap: '10px' }}>
               {editingTotalwarDecks.map((deck, i) => {
                 const filled = (deck.heroNames || []).filter(Boolean);
@@ -2211,25 +2228,20 @@ export default function GuildLounge() {
                         <Icon name={isCopySource ? 'check' : 'duplicate'} size={14} />
                       </button>
                     )}
-                    <div style={{ fontSize: '14px', fontWeight: 900, color: 'var(--gold-light)' }}>{i + 1}팀</div>
+                    <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--gold-light)' }}>{i + 1}팀</div>
                     <div className="totalwar-team-lead-face" style={{
                       width: '48px', flexShrink: 0,
                       display: 'flex', alignItems: 'center', justifyContent: 'center'
                     }}>
                       {leadHero
                         ? <HeroPortraitCard hero={leadHero} showStars showRole showName={false} />
-                        : <span style={{ fontSize: '10px', color: '#64748b', fontWeight: 800 }}>빈 덱</span>}
+                        : <span style={{ fontSize: '10px', color: '#64748b', fontWeight: 700 }}>빈 덱</span>}
                     </div>
                     <button
                       type="button"
                       onClick={() => openTotalwarTeamEditor(i)}
-                      style={{
-                        width: '100%', padding: '8px 10px', borderRadius: '8px', cursor: 'pointer',
-                        fontSize: '12px', fontWeight: 900,
-                        background: 'rgba(56,189,248,0.16)',
-                        border: '1.5px solid var(--accent-cyan)',
-                        color: 'var(--accent-cyan)'
-                      }}
+                      className="btn-quiet"
+                      style={{ width: '100%', justifyContent: 'center' }}
                     >
                       세팅하기
                     </button>
@@ -2254,11 +2266,11 @@ export default function GuildLounge() {
             style={{ width: '94vw', maxWidth: '1520px', maxHeight: '88vh', padding: '0', display: 'flex', flexDirection: 'column', borderRadius: '28px', minHeight: 0, overflow: 'hidden' }}
           >
             {/* 1. 모달 헤더 */}
-            <div className="editing-build-modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 20px', background: 'rgba(255,255,255,0.04)', borderBottom: '1px solid rgba(255,255,255,0.10)', flexShrink: 0 }}>
+            <div className="editing-build-modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 20px', borderBottom: '1px solid rgba(255,255,255,0.08)', flexShrink: 0 }}>
               <div className="editing-build-modal-header-main" style={{ display: 'flex', alignItems: 'center', gap: '16px', flex: 1, flexWrap: 'wrap' }}>
                 <div className="editing-build-modal-title-row">
                   <h3 className="editing-build-title" style={{ fontSize: '17px', fontWeight: 700, color: '#fff', whiteSpace: 'nowrap', margin: 0 }}>
-                    {isNewCreateMode ? '신규 공략 생성' : '공략 덱 & 영웅 장비 세팅 수정'}
+                    {isNewCreateMode ? '새 공략' : '공략 수정'}
                   </h3>
                   <button
                     type="button"
@@ -2269,7 +2281,7 @@ export default function GuildLounge() {
                     <Icon name="closeBtn" size={26} />
                   </button>
                 </div>
-                <DeckEditTitleField value={buildTitle} onChange={e => setBuildTitle(e.target.value)} placeholder="예: 월요일 마법 공성 (루디) - 600만 극딜 전술" />
+                <DeckEditTitleField value={buildTitle} onChange={e => setBuildTitle(e.target.value)} placeholder="비워 두면 영웅 이름으로 저장돼요" />
                 {(editingCategory === 'siege' || editingCategory === 'expedition') && (
                   <DeckEditFields>
                     <DeckEditField label="추천도">
@@ -2302,7 +2314,7 @@ export default function GuildLounge() {
                         type="button"
                         onClick={() => switchTotalwarTeam(i)}
                         style={{
-                          padding: '8px 14px', fontSize: '13px', fontWeight: 900, borderRadius: '8px', cursor: 'pointer',
+                          padding: '8px 14px', fontSize: '13px', fontWeight: 700, borderRadius: '8px', cursor: 'pointer',
                           border: editingTotalwarTeam === i ? '1.5px solid var(--gold-primary)' : '1px solid var(--border-subtle)',
                           background: editingTotalwarTeam === i ? 'rgba(236,232,224,0.28)' : 'rgba(0,0,0,0.35)',
                           color: editingTotalwarTeam === i ? 'var(--gold-light)' : '#94a3b8',
@@ -2316,7 +2328,7 @@ export default function GuildLounge() {
                       type="button"
                       onClick={returnToTotalwarTeamPick}
                       style={{
-                        padding: '8px 12px', fontSize: '12px', fontWeight: 800, borderRadius: '8px', cursor: 'pointer',
+                        padding: '8px 12px', fontSize: '12px', fontWeight: 700, borderRadius: '8px', cursor: 'pointer',
                         border: '1px solid var(--border-subtle)', background: 'rgba(0,0,0,0.35)', color: '#94a3b8',
                         whiteSpace: 'nowrap'
                       }}
@@ -2329,18 +2341,17 @@ export default function GuildLounge() {
                   <div className="editing-build-round-toggles" style={{ display: 'flex', gap: '6px', flexShrink: 0 }}>
                     {[1, 2].map(r => {
                       const on = editingExpeditionRound === r;
-                      /** 2라운드 세팅 버튼은 빨강 (1라운드는 보스 색) */
-                      const tone = r === 2 ? { text: '#fca5a5', soft: 'rgba(239,68,68,0.22)', idle: 'rgba(248,113,113,0.45)' } : { text: expTheme.text, soft: expTheme.soft, idle: 'var(--border-subtle)' };
+                      const tone = roundTones[r];
                       return (
                       <button
                         key={r}
                         type="button"
                         onClick={() => switchExpeditionRound(r)}
                         style={{
-                          padding: '8px 14px', fontSize: '13px', fontWeight: 900, borderRadius: '8px', cursor: 'pointer',
+                          padding: '8px 14px', fontSize: '13px', fontWeight: 700, borderRadius: '8px', cursor: 'pointer',
                           border: on ? `1.5px solid ${tone.text}` : `1px solid ${tone.idle}`,
                           background: on ? tone.soft : 'rgba(0,0,0,0.35)',
-                          color: on ? tone.text : (r === 2 ? '#fca5a5' : '#94a3b8'),
+                          color: tone.text,
                           whiteSpace: 'nowrap'
                         }}
                       >
@@ -2378,7 +2389,6 @@ export default function GuildLounge() {
                     <InGameDeckCard
                       teamName={
                         editingCategory === 'expedition' ? `${editingExpeditionRound}라운드`
-                        : editingCategory === 'totalwar' ? `${editingTotalwarTeam + 1}팀`
                         : ''
                       }
                       overviewTitle={buildTitle || ''}
@@ -2391,8 +2401,8 @@ export default function GuildLounge() {
                         return baseHero ? { hero: baseHero, gearConfig: heroGearConfigs[idx] } : name;
                       })}
                       onSlotClick={(slotIdx) => {
-                        setTargetSlotIdx(slotIdx);
-                        setSelectedHeroGearIdx(slotIdx);
+                        selectSlot(slotIdx);
+                        editView.openSlot(slotIdx);
                       }}
                       selectedSlotIdx={targetSlotIdx}
                       isSelected={true}
@@ -2401,19 +2411,20 @@ export default function GuildLounge() {
                       reservedSkills={editingSkillTimeline.filter(Boolean)}
                       onReservationChange={(CONTENT_META[editingCategory] || CONTENT_META.siege).mode === 'pvp' ? setEditingSkillTimeline : undefined}
                       onHeroDrop={handleHeroDrop}
+                      onHeroRemove={handleHeroRemove}
                       speedOrderNames={editingSpeedOrder}
                       speedIgnoredNames={editingSpeedIgnored}
                       onSpeedConfigChange={({ orderNames, ignoredNames }) => {
                         setEditingSpeedOrder(orderNames);
                         setEditingSpeedIgnored(ignoredNames);
                       }}
-                      accentColor={editingCategory === 'expedition' ? expTheme.text : null}
+                      accentColor={editingCategory === 'expedition' ? roundText : null}
                     />
               </div>
 
               <div className="glass-inset editing-build-detail-panel" style={{ padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                <div style={{ fontSize: '11px', color: 'var(--accent-cyan)', fontWeight: 800 }}>
-                  세팅 디테일{editingHeroNames[selectedHeroGearIdx] ? ` · ${editingHeroNames[selectedHeroGearIdx]}` : ''}
+                <div style={{ fontSize: '11px', color: 'var(--accent-cyan)', fontWeight: 700 }}>
+                  세팅 디테일{editingHeroNames[selectedHeroGearIdx] ? ` · ${heroLabel(editingHeroNames[selectedHeroGearIdx])}` : ''}
                 </div>
                 <textarea
                   className="editing-build-detail-textarea"
@@ -2430,178 +2441,16 @@ export default function GuildLounge() {
               </div>
               </div>
 
-              {/* 장비 세팅 — 결투장·공성·강림: HeroGearPanel / 총력전: 인라인 */}
-              {deckEditScrollUsesHeroGearPanel(deckEditScrollKind) ? (
-              <div className="glass-inset editing-build-gear-panel editing-build-right-panel" style={{
-                    flex: 1, minWidth: 0, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '10px',
-                    alignSelf: 'stretch', minHeight: 0, boxSizing: 'border-box'
-                  }}>
-                <HeroGearPanel
-                  embedded
-                  showDetail={false}
-                  heroNames={editingHeroNames}
-                  configs={heroGearConfigs}
-                  selectedIdx={selectedHeroGearIdx}
-                  onSelectIdx={(idx) => {
-                    setSelectedHeroGearIdx(idx);
-                    setTargetSlotIdx(idx);
-                  }}
-                  onChange={setHeroGearConfigs}
-                />
-              </div>
-              ) : (
-              <div className="glass-inset editing-build-gear-panel editing-build-right-panel" style={{
-                    flex: 1, minWidth: 0, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '10px',
-                    alignSelf: 'stretch', minHeight: 0, boxSizing: 'border-box'
-                  }}>
-                    <div style={{ flexShrink: 0, fontSize: '13px', fontWeight: 700, color: '#fff', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                      <Icon name="gearSetting" size={13} /> 장비 세팅
-                      <ExclusiveGearButton
-                        heroName={editingHeroNames[selectedHeroGearIdx]}
-                        gear={heroGearConfigs[selectedHeroGearIdx]}
-                        onChange={({ exclusiveOptions }) => handleUpdateSelectedHeroGear('exclusiveOptions', exclusiveOptions)}
-                      />
-                    </div>
-
-                    <div style={{ display: 'flex', gap: '5px', flexShrink: 0 }}>
-                      {editingHeroNames.map((hName, idx) => hName && (
-                        <button key={idx} onClick={() => {
-                          setSelectedHeroGearIdx(idx);
-                          setTargetSlotIdx(idx);
-                        }}
-                          style={{
-                            flex: 1, minWidth: 0, padding: '8px 4px', fontSize: '12px', fontWeight: 900, borderRadius: '6px', border: 'none', cursor: 'pointer',
-                            background: selectedHeroGearIdx === idx ? 'var(--gold-primary)' : 'rgba(255,255,255,0.08)',
-                            color: selectedHeroGearIdx === idx ? '#000' : '#cbd5e1',
-                            whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textAlign: 'center'
-                          }}>
-                          {hName}
-                        </button>
-                      ))}
-                    </div>
-
-                    {/* 세트 3줄 → flex 3 */}
-                    <div className="editing-build-gear-section editing-build-gear-section--sets" style={{ flex: 3, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-                      <div style={{ fontSize: '11px', color: 'var(--accent-cyan)', marginBottom: '6px', fontWeight: 800, flexShrink: 0 }}>1. 장비 세트 선택</div>
-                      <div style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gridTemplateRows: 'repeat(3, 1fr)', gap: '6px' }}>
-                        {['선봉장', '추적자', '성기사', '수문장', '수호자', '암살자', '복수자', '주술사', '조율자'].map(setName => {
-                          const isCur = (heroGearConfigs[selectedHeroGearIdx]?.setName || '복수자') === setName;
-                          return (
-                            <button key={setName} onClick={() => handleUpdateSelectedHeroGear('setName', setName)}
-                              style={{
-                                minHeight: 0, height: '100%', padding: '4px 8px', fontSize: '12px', fontWeight: 800, borderRadius: '8px',
-                                border: isCur ? '1.5px solid var(--gold-primary)' : '1px solid rgba(255,255,255,0.1)',
-                                cursor: 'pointer',
-                                background: isCur ? 'rgba(236,232,224,0.22)' : 'rgba(255,255,255,0.04)',
-                                color: isCur ? 'var(--gold-light)' : '#cbd5e1',
-                                display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: '8px',
-                                transition: 'all 0.12s ease'
-                              }}>
-                              <span>{setName}</span>
-                              <img src={EQUIPMENT_SET_ICONS[setName]} alt="" style={{ width: '22px', height: '22px', flexShrink: 0 }} />
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    {/* 무기/방어구 2줄 → flex 2 */}
-                    <div className="editing-build-gear-section editing-build-gear-section--weapons" style={{ flex: 2, minHeight: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                      <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: '8px' }}>
-                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-                          <div style={{ fontSize: '11px', color: '#fff', marginBottom: '4px', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '3px', flexShrink: 0 }}><Icon name="swords" size={11} /> 무기 1</div>
-                          <select value={heroGearConfigs[selectedHeroGearIdx]?.weapon1 || '치명타 확률'} onChange={e => handleUpdateSelectedHeroGear('weapon1', e.target.value)} style={{ width: '100%', flex: 1, minHeight: '36px', padding: '0 8px', background: '#07090e', border: '1px solid var(--border-gold)', color: '#fff', borderRadius: '5px', fontSize: '12.5px', fontWeight: 800, boxSizing: 'border-box', colorScheme: 'dark' }}>
-                            {weaponOptions.map(o => <option key={o} value={o}>{o}</option>)}
-                          </select>
-                        </div>
-                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-                          <div style={{ fontSize: '11px', color: '#fff', marginBottom: '4px', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '3px', flexShrink: 0 }}><Icon name="shield" size={11} /> 방어구 1</div>
-                          <select value={heroGearConfigs[selectedHeroGearIdx]?.armor1 || '모든 공격력(%)'} onChange={e => handleUpdateSelectedHeroGear('armor1', e.target.value)} style={{ width: '100%', flex: 1, minHeight: '36px', padding: '0 8px', background: '#07090e', border: '1px solid var(--border-gold)', color: '#fff', borderRadius: '5px', fontSize: '12.5px', fontWeight: 800, boxSizing: 'border-box', colorScheme: 'dark' }}>
-                            {armorOptions.map(o => <option key={o} value={o}>{o}</option>)}
-                          </select>
-                        </div>
-                      </div>
-
-                      <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: '8px' }}>
-                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-                          <div style={{ fontSize: '11px', color: '#fff', marginBottom: '4px', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '3px', flexShrink: 0 }}><Icon name="swords" size={11} /> 무기 2</div>
-                          <select value={heroGearConfigs[selectedHeroGearIdx]?.weapon2 || '치명타 확률'} onChange={e => handleUpdateSelectedHeroGear('weapon2', e.target.value)} style={{ width: '100%', flex: 1, minHeight: '36px', padding: '0 8px', background: '#07090e', border: '1px solid var(--border-gold)', color: '#fff', borderRadius: '5px', fontSize: '12.5px', fontWeight: 800, boxSizing: 'border-box', colorScheme: 'dark' }}>
-                            {weaponOptions.map(o => <option key={o} value={o}>{o}</option>)}
-                          </select>
-                        </div>
-                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-                          <div style={{ fontSize: '11px', color: '#fff', marginBottom: '4px', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '3px', flexShrink: 0 }}><Icon name="shield" size={11} /> 방어구 2</div>
-                          <select value={heroGearConfigs[selectedHeroGearIdx]?.armor2 || '모든 공격력(%)'} onChange={e => handleUpdateSelectedHeroGear('armor2', e.target.value)} style={{ width: '100%', flex: 1, minHeight: '36px', padding: '0 8px', background: '#07090e', border: '1px solid var(--border-gold)', color: '#fff', borderRadius: '5px', fontSize: '12.5px', fontWeight: 800, boxSizing: 'border-box', colorScheme: 'dark' }}>
-                            {armorOptions.map(o => <option key={o} value={o}>{o}</option>)}
-                          </select>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* 장신구 2줄 → flex 2 */}
-                    <div className="editing-build-gear-section editing-build-gear-section--accessories" style={{ flex: 2, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-                      <AccessorySlots
-                        gear={heroGearConfigs[selectedHeroGearIdx]}
-                        onChange={({ accessory, accessory2 }) => {
-                          handleUpdateSelectedHeroGear('accessory', accessory);
-                          handleUpdateSelectedHeroGear('accessory2', accessory2);
-                        }}
-                        style={{ flex: 1, minHeight: 0 }}
-                      />
-                    </div>
-              </div>
-              )}
-
-              <div className="glass-inset editing-build-hero-picker" style={{ padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: '10px', width: '100%', boxSizing: 'border-box', flexShrink: 0 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', flexShrink: 0 }}>
-                    <div style={{ fontSize: '14px', fontWeight: 900, color: '#fff', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <Icon name="hero" size={14} /> 영웅 목록
-                    </div>
-
-                    <div style={{ flex: '1 1 380px', minWidth: 0 }}>
-                      <HeroListFilterBar role={roleFilter} onRoleChange={setRoleFilter} query={heroQuery} onQueryChange={setHeroQuery} />
-                    </div>
-                  </div>
-
-                  <div
-                    className={deckEditScrollHeroGridClass(deckEditScrollKind)}
-                    style={deckEditScrollHeroGridStyle(deckEditScrollKind)}
-                  >
-                    {filteredHeroesByRole.map(h => {
-                      const cleanName = h.name.replace('(각성)', '');
-                      return (
-                        <div
-                          key={h.id}
-                          draggable
-                          onPointerDown={e => {
-                            markDeckPointerDown(e);
-                            startDeckPointerDrag(e, { source: 'picker', name: cleanName }, { label: cleanName });
-                          }}
-                          onDragStart={e => {
-                            if (!allowHtml5DeckDrag(e)) {
-                              e.preventDefault();
-                              return;
-                            }
-                            markDeckHtml5DragStarted();
-                            setDeckDragData(e, { source: 'picker', name: cleanName });
-                          }}
-                          onClick={() => {
-                            if (shouldSuppressDeckClick()) return;
-                            handleSelectHeroFromBottom(h);
-                          }}
-                          style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', cursor: 'pointer', touchAction: 'manipulation' }}
-                        >
-                          <div style={{ width: '58px', outline: (editingHeroNames[targetSlotIdx] || '') === cleanName ? '2px solid var(--accent-cyan)' : 'none', outlineOffset: 1, borderRadius: 8 }}>
-                            <HeroPortraitCard hero={h} showStars showRole showName={false} />
-                          </div>
-                          <div style={{ width: '58px', marginTop: '2px', background: '#000', borderRadius: '3px', padding: '1px 0', textAlign: 'center', fontSize: '8px', color: '#fff', fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            {cleanName}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-              </div>
+              <DeckEditPanel
+                heroNames={editingHeroNames}
+                slot={targetSlotIdx}
+                onSlotChange={selectSlot}
+                onPick={handleSelectHeroFromBottom}
+                gear={heroGearConfigs}
+                onGearChange={setHeroGearConfigs}
+                view={editView.view}
+                onViewChange={editView.setView}
+              />
 
               {/* ─── PvE 우측: 스킬 시전 순서 (PvP는 덱 카드 위 스킬 예약) ─── */}
               {(CONTENT_META[editingCategory] || CONTENT_META.siege).mode !== 'pvp' && (
@@ -2613,16 +2462,16 @@ export default function GuildLounge() {
                       marginBottom: '4px', flexShrink: 0, flexWrap: 'wrap'
                     }}>
                       <div style={{
-                        fontSize: '13px', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '6px',
-                        color: editingCategory === 'expedition' ? expTheme.text : '#fff', minWidth: 0
+                        fontSize: '13px', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '6px',
+                        color: editingCategory === 'expedition' ? roundText : '#fff', minWidth: 0
                       }}>
-                        <Icon name="clock" size={13} color={editingCategory === 'expedition' ? expTheme.text : undefined} />
+                        <Icon name="clock" size={13} color={editingCategory === 'expedition' ? roundText : undefined} />
                         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {editingCategory === 'expedition' ? `${editingExpeditionRound}라운드 스킬 시전 순서` : '스킬 시전 순서'}
                         </span>
                       </div>
                       <div style={{ fontSize: '11px', fontWeight: 700, color: '#94a3b8', whiteSpace: 'nowrap' }}>
-                        등록 {editingSkillTimeline.length}개 · 휠 스크롤
+                        {editingSkillTimeline.length}개
                       </div>
                     </div>
 
@@ -2634,114 +2483,37 @@ export default function GuildLounge() {
                       {editingSkillTimeline.map((step, idx) => (
                         <div key={idx} style={{
                           display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                          background: 'rgba(255,255,255,0.03)', padding: '6px 10px', borderRadius: '5px',
-                          borderLeft: `3px solid ${editingCategory === 'expedition' ? expTheme.text : 'var(--gold-primary)'}`, flexShrink: 0
+                          background: 'rgba(255,255,255,0.03)', padding: '6px 10px', borderRadius: 8, flexShrink: 0
                         }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px' }}>
                             <RoundMark round={step.round} />
                             <strong style={{ color: '#fff', display: 'inline-flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
-                              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{step.heroName}</span>
+                              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{heroLabel(step.heroName)}</span>
                               <SkillDirBadge dir={step.dir} />
                             </strong>
                             {step.text && <span style={{ color: '#fff', fontSize: '11px', fontWeight: 700 }}>- {step.text}</span>}
                           </div>
                           <button onClick={() => handleRemoveSkillStep(idx)}
-                            style={{ background: 'none', border: 'none', color: 'var(--accent-red)', fontWeight: 900, cursor: 'pointer', fontSize: '13px', display: 'flex' }}><Icon name="close" size={12} /></button>
+                            className="skill-step-remove" aria-label="이 단계 빼기"><Icon name="close" size={12} /></button>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  {/* 스킬 추가 입력 폼 */}
-                  <div className="glass-inset editing-build-timeline-add" style={{ padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: '8px', flexShrink: 0 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                      <div style={{ fontSize: '12px', fontWeight: 800, color: '#fff' }}>+ 스킬 시전 순서 추가</div>
-                      <button
-                        type="button"
-                        className={`skill-turn-fine-toggle${fineTurnPick ? ' is-on' : ''}`}
-                        aria-pressed={fineTurnPick}
-                        onClick={toggleFineTurnPick}
-                      >
-                        전체 턴 세부 설정
-                      </button>
-                    </div>
-
-                    {/* 턴 선택 버튼 — 기본 4턴 간격 · 6×3 / 세부 설정 시 0~69 · 10열 */}
-                    <div>
-                      <div style={{ fontSize: '10px', color: '#fff', marginBottom: '3px', fontWeight: 800 }}>
-                        {fineTurnPick ? '턴 선택 (0~69)' : '턴 선택 (0·4·8…68)'}
-                        {lastReservedRound > 0 ? ` · ${lastReservedRound}턴 이전 잠금` : ''}
-                      </div>
-                      <div style={{ display: 'grid', gridTemplateColumns: fineTurnPick ? 'repeat(10, 1fr)' : 'repeat(6, 1fr)', gap: fineTurnPick ? '3px' : '4px' }}>
-                        {(fineTurnPick ? SKILL_TURN_PICKS_FINE : SKILL_TURN_PICKS).map((n) => {
-                          const r = `${n}턴`;
-                          const picked = parseRoundNumber(turnNumberInput);
-                          const isLocked = lastReservedRound > 0 && n < lastReservedRound;
-                          const isSelected = turnNumberInput === r || picked === n;
-                          return (
-                            <button
-                              key={r}
-                              type="button"
-                              disabled={isLocked}
-                              onClick={() => setTurnNumberInput(r)}
-                              title={isLocked ? `${lastReservedRound}턴 이전은 선택할 수 없습니다` : undefined}
-                              style={{
-                                padding: fineTurnPick ? '4px 0' : '8px 0', fontSize: fineTurnPick ? '11px' : '13px', fontWeight: 800, borderRadius: '6px',
-                                border: isSelected ? '1px solid var(--gold-light)' : '1px solid rgba(255,255,255,0.08)',
-                                cursor: isLocked ? 'not-allowed' : 'pointer',
-                                background: isLocked
-                                  ? 'rgba(255,255,255,0.03)'
-                                  : isSelected ? 'var(--gold-primary)' : 'rgba(255,255,255,0.04)',
-                                color: isLocked ? '#64748b' : (isSelected ? '#000' : '#fff'),
-                                opacity: isLocked ? 0.4 : 1,
-                                textAlign: 'center', transition: 'all 0.15s ease'
-                              }}>{n}</button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    {/* 스킬 선택 */}
-                    <div>
-                      <div style={{ fontSize: '12px', color: '#fff', marginBottom: '4px', fontWeight: 800 }}>스킬</div>
-                      <div style={{ display: 'flex', gap: '8px' }}>
-                        <select value={skillStepHero} onChange={e => setNewSkillHero(e.target.value)} style={{ flex: 1, width: '100%', padding: '10px 10px', background: '#07090e', border: '1px solid var(--border-gold)', color: '#fff', borderRadius: '7px', fontSize: '14px', fontWeight: 800, colorScheme: 'dark' }}>
-                          {editingHeroNames.filter(Boolean).map((hN, i) => (
-                            <option key={i} value={hN}>{hN}</option>
-                          ))}
-                        </select>
-                        <select value={newSkillDir} onChange={e => setNewSkillDir(e.target.value)} style={{ flex: 1, width: '100%', padding: '10px 10px', background: '#07090e', border: '1px solid var(--border-gold)', color: '#fff', borderRadius: '7px', fontSize: '14px', fontWeight: 800, colorScheme: 'dark' }}>
-                          {fineTurnPick ? <option value="basic">평타</option> : null}
-                          <option value="upper">위 스킬</option>
-                          <option value="down">아래 스킬</option>
-                          <option value="awaken">각성</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    <div>
-                      <div style={{ fontSize: '13px', color: '#fff', marginBottom: '5px', fontWeight: 800 }}>메모 (선택)</div>
-                      <textarea
-                        className="editing-build-timeline-memo"
-                        placeholder="예: 여기서 도트가 걸려있어야함"
-                        value={newSkillText}
-                        onChange={e => setNewSkillText(e.target.value)}
-                        rows={2}
-                        style={{
-                          width: '100%', padding: '8px 12px', background: '#07090e', border: '1.5px solid var(--border-gold)',
-                          color: '#fff', borderRadius: '8px', fontSize: '14px', fontWeight: 700, lineHeight: 1.4,
-                          boxSizing: 'border-box', resize: 'vertical', fontFamily: 'inherit', minHeight: '52px'
-                        }}
-                      />
-                    </div>
-
-                    <button onClick={handleAddSkillStep} className="btn-ops" style={{
-                      padding: '8px', width: '100%', justifyContent: 'center', borderRadius: '10px', fontSize: '12px'
-                    }}>
-                      + 타임라인 단계 추가
-                    </button>
-                  </div>
-
+                  <SkillStepAdder
+                    heroNames={editingHeroNames}
+                    resolveHeroByName={resolveHeroByName}
+                    turn={turnNumberInput}
+                    onTurnChange={setTurnNumberInput}
+                    lockedBefore={lastReservedRound}
+                    fine={fineTurnPick}
+                    onToggleFine={toggleFineTurnPick}
+                    hero={skillStepHero}
+                    onHeroChange={setNewSkillHero}
+                    memo={newSkillText}
+                    onMemoChange={setNewSkillText}
+                    onAdd={handleAddSkillStep}
+                  />
                 </div>
               )}
 
@@ -2749,9 +2521,9 @@ export default function GuildLounge() {
             </div>
 
             {/* 3. 하단 푸터 저장 버튼 */}
-            <div style={{ padding: '12px 24px', background: 'rgba(255,255,255,0.04)', borderTop: '1px solid rgba(255,255,255,0.10)', flexShrink: 0 }}>
+            <div style={{ padding: '12px 24px', borderTop: '1px solid rgba(255,255,255,0.08)', flexShrink: 0 }}>
               <button onClick={handleSaveEditedBuild} className="btn-ops" style={{ width: '100%', padding: '11px', justifyContent: 'center', borderRadius: '12px', fontSize: '14px' }}>
-                <Icon name="save" size={15} /> 공략 저장 및 게시판 고정
+                <Icon name="save" size={15} /> 공략 저장
               </button>
             </div>
 
@@ -2835,14 +2607,14 @@ function ExpeditionAssignModal({ bossId, bossLabel, accentColor, members, assign
   });
 
   return (
-    <ModalScrim style={{ padding: '16px' }} {...backdropDismissProps(onClose)}>
+    <ModalScrim ownBack style={{ padding: '16px' }} {...backdropDismissProps(onClose)}>
       <div className="glass-modal" onClick={e => e.stopPropagation()} style={{
         width: 'min(480px, 96vw)', maxHeight: '85vh', overflowY: 'auto',
         padding: '22px', borderRadius: '24px',
         display: 'flex', flexDirection: 'column', gap: '14px',
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: '#fff' }}>
+          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#fff' }}>
             <span style={{ color: accentColor }}>파괴의 그림자 · {bossLabel}</span> 길드원 배치
           </h3>
           <button type="button" onClick={onClose} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer' }}>
@@ -2867,7 +2639,7 @@ function ExpeditionAssignModal({ bossId, bossLabel, accentColor, members, assign
                   borderRadius: 12, cursor: canEdit ? 'pointer' : 'default',
                   background: isSelected ? `rgba(255,255,255,0.12)` : 'rgba(255,255,255,0.03)',
                   border: isSelected ? `1.5px solid ${accentColor}` : '1px solid rgba(255,255,255,0.10)',
-                  color: '#fff', fontSize: 13, fontWeight: 800, textAlign: 'left',
+                  color: '#fff', fontSize: 13, fontWeight: 700, textAlign: 'left',
                 }}>
                 <span style={{
                   width: 20, height: 20, borderRadius: 6, flexShrink: 0,
@@ -2879,7 +2651,7 @@ function ExpeditionAssignModal({ bossId, bossLabel, accentColor, members, assign
                 </span>
                 <span style={{ flex: 1 }}>{m.nickname}</span>
                 <span style={{
-                  fontSize: 10, fontWeight: 900, padding: '2px 7px', borderRadius: 999,
+                  fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 999,
                   background: m.role === 'master' ? 'var(--gold-primary)' : m.role === 'admin' ? 'rgba(56,189,248,0.2)' : 'rgba(255,255,255,0.06)',
                   color: m.role === 'master' ? '#000' : m.role === 'admin' ? '#7dd3fc' : 'var(--text-muted)',
                 }}>{m.role === 'master' ? '마스터' : m.role === 'admin' ? '관리자' : '길드원'}</span>
@@ -2893,7 +2665,7 @@ function ExpeditionAssignModal({ bossId, bossLabel, accentColor, members, assign
 
         {canEdit && (
           <button type="button" className="btn-ops" onClick={handleSave}
-            style={{ width: '100%', padding: '12px 0', fontSize: 14, fontWeight: 900, justifyContent: 'center' }}>
+            style={{ width: '100%', padding: '12px 0', fontSize: 14, fontWeight: 700, justifyContent: 'center' }}>
             배치 저장
           </button>
         )}

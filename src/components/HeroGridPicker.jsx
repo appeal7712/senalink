@@ -11,6 +11,7 @@ import {
   markDeckHtml5DragStarted,
   shouldSuppressDeckClick,
 } from '../utils/deckDrag';
+import { heroLabel } from '../lib/heroName';
 
 // currentSlotName: 현재 편집 중인 슬롯의 영웅은 목록에 남겨 교체를 허용하고,
 // 다른 슬롯에 이미 배치된 영웅은 숨겨 중복 선택을 막는다.
@@ -89,7 +90,7 @@ export default function HeroGridPicker({
               draggable
               onPointerDown={e => {
                 markDeckPointerDown(e);
-                if (touchDrag) startDeckPointerDrag(e, { source: 'picker', name: cleanName }, { label: cleanName });
+                if (touchDrag) startDeckPointerDrag(e, { source: 'picker', name: cleanName }, { label: heroLabel(cleanName) });
               }}
               onDragStart={e => {
                 if (!allowHtml5DeckDrag(e)) {
@@ -117,9 +118,9 @@ export default function HeroGridPicker({
               </div>
               <div style={{
                 width: portraitW, marginTop: 4, textAlign: 'center', fontSize: loungeDensity ? 11 : 12,
-                color: '#fff', fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                color: '#fff', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
               }}>
-                {cleanName}
+                {heroLabel(cleanName)}
               </div>
               {renderBadge ? renderBadge(h) : null}
             </div>

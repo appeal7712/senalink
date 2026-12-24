@@ -52,11 +52,10 @@ export default function ToolsPage() {
 
   return (
     <div className="container fade-in tools-page">
-      <div className="luxury-panel tools-hero">
-        <div className="tools-hero-intro">
-          <span className="ops-tag" style={{ marginBottom: 12 }}>Tools</span>
-          <h1 className="tools-hero-title">도구</h1>
-          <p className="tools-hero-copy">
+      <div className="tools-hero">
+        <div className="page-head">
+          <h1>도구</h1>
+          <p>
             길드전 계산, 티어 표 제작 등 플레이에 도움이 되는 유틸을 모아 두었습니다.
           </p>
         </div>

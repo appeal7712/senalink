@@ -11,6 +11,7 @@ import {
   emptyPrioritySlots,
 } from '../data/exclusiveGearOptions';
 import { exclusiveOptionSlots, exclusiveOptionSummary } from '../lib/exclusiveGearSlots';
+import { heroLabel } from '../lib/heroName';
 
 function heroGearIcon(heroName) {
   const name = String(heroName || '');
@@ -31,7 +32,7 @@ function ExclusiveGearModal({ heroName, slots, onSlotChange, onClear, onClose })
     return () => window.removeEventListener('keydown', onKey, true);
   }, [onClose]);
 
-  const label = String(heroName || '').replace('(각성)', '').trim() || '전용장비';
+  const label = heroLabel(heroName) || '전용장비';
 
   return (
     <ModalScrim className="modal-scrim--lite" style={{ zIndex: 9000, padding: '16px' }} {...backdropDismissProps(onClose)}>
@@ -96,7 +97,7 @@ export default function ExclusiveGearButton({ heroName, gear, onChange }) {
           marginLeft: 'auto', marginTop: 0, marginBottom: '-3.2px',
           display: 'inline-flex', alignItems: 'center', gap: '5px',
           padding: '3px 11px', borderRadius: '8px', cursor: heroName ? 'pointer' : 'default',
-          fontSize: '12.5px', fontWeight: 900, lineHeight: 1.2, whiteSpace: 'nowrap', flexShrink: 0,
+          fontSize: '12.5px', fontWeight: 700, lineHeight: 1.2, whiteSpace: 'nowrap', flexShrink: 0,
           border: active ? '1px solid var(--gold-primary)' : '1px solid rgba(255,255,255,0.16)',
           background: active ? 'rgba(236,232,224,0.18)' : 'rgba(255,255,255,0.06)',
           color: active ? 'var(--gold-light)' : '#cbd5e1',

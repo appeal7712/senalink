@@ -36,8 +36,8 @@ export function ArenaDeckKindBadge({ kind, size = 'sm' }) {
   const k = metaDeckKindTheme(kind);
   return (
     <span
-      className={`kind-pill ${size === 'sm' ? 'kind-pill--sm' : 'kind-pill--md'}`}
-      style={{ background: k.pill, color: k.id === 'hybrid' ? '#161616' : undefined }}
+      className={`kind-pill kind-pill--soft ${size === 'sm' ? 'kind-pill--sm' : 'kind-pill--md'}`}
+      style={{ '--pill': k.pill }}
     >
       {k.label}
     </span>

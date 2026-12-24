@@ -81,6 +81,7 @@ export const UI_IMAGE_ICONS = {
   pickRate3: { src: '/images/ui/pick-rate-3.png', w: 80, h: 80 },
 
   transcend2: { src: '/images/ui/transcend-2.png', w: 128, h: 128 },
+  transcend4: { src: '/images/ui/transcend-4.png', w: 128, h: 128 },
   transcend6: { src: '/images/ui/transcend-6.png', w: 128, h: 128 },
 
   /* 팀 빌더 (/team) 전용 — 다른 화면의 deckAlly / deckEnemy 는 그대로 */

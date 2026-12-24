@@ -121,12 +121,12 @@ export default function EquipDB() {
                       <SafeImg src={eq.iconUrl} alt={eq.name} fallbackIcon="shield" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
                     </div>
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: 18, fontWeight: 900, color: '#fff' }}>{eq.name}</div>
-                      <div style={{ fontSize: 13, color: '#7dd3fc', fontWeight: 800 }}>2세트 {eq.set2}</div>
-                      <div style={{ fontSize: 13, color: '#fde68a', fontWeight: 800 }}>4세트 {eq.set4}</div>
+                      <div style={{ fontSize: 18, fontWeight: 700, color: '#fff' }}>{eq.name}</div>
+                      <div style={{ fontSize: 13, color: '#9fd4f5' }}>2세트 {eq.set2}</div>
+                      <div style={{ fontSize: 13, color: '#f3d27a' }}>4세트 {eq.set4}</div>
                     </div>
                   </div>
-                  <div style={{ fontSize: 14, color: '#f8fafc', lineHeight: 1.55, fontWeight: 700 }}>{eq.description}</div>
+                  <div style={{ fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.55 }}>{eq.description}</div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
                     {['physical', 'magic', 'armor'].map((slot) => {
                       const piece = setPieces.find((p) => p.slot === slot) || gearPieces.find((p) => p.sets.includes(setName) && p.slot === slot);
@@ -134,16 +134,15 @@ export default function EquipDB() {
                       if (!show) return null;
                       return (
                         <div key={slot} style={{
-                          background: 'rgba(0,0,0,0.4)', border: '1px solid var(--border-subtle)',
-                          borderRadius: 12, padding: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, minHeight: 128,
+                          padding: '4px 6px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, minHeight: 128,
                         }}>
-                          <div style={{ fontSize: 11, fontWeight: 900, color: '#e2e8f0' }}>{SLOT_META[slot].label}</div>
+                          <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{SLOT_META[slot].label}</div>
                           {piece ? (
                             <>
                               <div style={{ width: 64, height: 64 }}>
                                 <SafeImg src={piece.iconUrl} alt={piece.name} fallbackIcon="swords" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
                               </div>
-                              <div style={{ fontSize: 11, fontWeight: 800, color: '#e2e8f0', textAlign: 'center', lineHeight: 1.35 }}>
+                              <div style={{ fontSize: 11, fontWeight: 700, color: '#e2e8f0', textAlign: 'center', lineHeight: 1.35 }}>
                                 {piece.name.replace(/^빛나는\s*/, '')}
                               </div>
                             </>
@@ -164,7 +163,7 @@ export default function EquipDB() {
       {pane === 'accessory' && (
         <>
           <div className="luxury-panel dex-equip-filter-row" style={{ padding: '14px 16px', marginBottom: '14px', display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-            <span style={{ fontSize: 12, fontWeight: 900, color: '#e2e8f0', marginRight: 4 }}>등급</span>
+            <span style={{ fontSize: 12, fontWeight: 700, color: '#e2e8f0', marginRight: 4 }}>등급</span>
             <Chip active={rarityFilter === 'all'} onClick={() => setRarityFilter('all')}>전체 {accessoryCatalog.length}</Chip>
             {Object.values(RARITY_META).map((r) => {
               const count = accessoryCatalog.filter((a) => a.rarity === r.id).length;
@@ -184,22 +183,18 @@ export default function EquipDB() {
                   className="luxury-panel"
                   style={{
                     padding: 14, textAlign: 'left', cursor: 'pointer',
-                    border: `1.5px solid ${r.border}`,
-                    boxShadow: `0 0 18px ${r.glow}`,
                     display: 'flex', gap: 12, alignItems: 'center',
-                    background: 'linear-gradient(155deg, rgba(255,255,255,0.06), rgba(0,0,0,0.35))',
                   }}>
                   <div style={{
                     width: 72, height: 72, borderRadius: 14, flexShrink: 0,
                     background: r.bg, padding: 6,
-                    boxShadow: `inset 0 0 0 1px ${r.border}`,
                   }}>
                     <SafeImg src={acc.iconUrl} alt={acc.displayName || acc.name} fallbackIcon="ring" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
                   </div>
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: 11, fontWeight: 900, color: r.color, marginBottom: 2 }}>{r.label}</div>
-                    <div style={{ fontSize: 15, fontWeight: 900, color: '#fff', lineHeight: 1.3 }}>{acc.displayName || acc.name}</div>
-                    <div style={{ fontSize: 13, color: '#f1f5f9', marginTop: 4, lineHeight: 1.5, fontWeight: 700, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: r.color, marginBottom: 2 }}>{r.label}</div>
+                    <div style={{ fontSize: 15, fontWeight: 700, color: '#fff', lineHeight: 1.3 }}>{acc.displayName || acc.name}</div>
+                    <div style={{ fontSize: 13, color: '#f1f5f9', marginTop: 4, lineHeight: 1.5, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                       {acc.effect}
                     </div>
                   </div>
@@ -209,7 +204,7 @@ export default function EquipDB() {
           </div>
 
           {filteredAcc.length === 0 && (
-            <div style={{ color: '#64748b', fontWeight: 800, padding: '24px 8px' }}>해당 등급의 장신구가 없습니다.</div>
+            <div style={{ color: '#64748b', fontWeight: 700, padding: '24px 8px' }}>해당 등급의 장신구가 없습니다.</div>
           )}
         </>
       )}
@@ -228,12 +223,12 @@ export default function EquipDB() {
                 <>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
                     <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-                      <div style={{ width: 84, height: 84, borderRadius: 16, background: r.bg, padding: 8, boxShadow: `0 0 20px ${r.glow}` }}>
+                      <div style={{ width: 84, height: 84, borderRadius: 16, background: r.bg, padding: 8 }}>
                         <SafeImg src={selectedAcc.iconUrl} alt="" fallbackIcon="ring" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
                       </div>
                       <div>
-                        <div style={{ fontSize: 12, fontWeight: 900, color: r.color }}>{r.label} 장신구</div>
-                        <div style={{ fontSize: 20, fontWeight: 900, color: '#fff' }}>{selectedAcc.displayName || selectedAcc.name}</div>
+                        <div style={{ fontSize: 12, fontWeight: 700, color: r.color }}>{r.label} 장신구</div>
+                        <div style={{ fontSize: 20, fontWeight: 700, color: '#fff' }}>{selectedAcc.displayName || selectedAcc.name}</div>
                       </div>
                     </div>
                     <button type="button" onClick={() => setSelectedAcc(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer' }}>
@@ -241,16 +236,11 @@ export default function EquipDB() {
                     </button>
                   </div>
                   <div style={{
-                    background: 'var(--glass-inset)',
-                    backdropFilter: 'blur(14px)',
-                    WebkitBackdropFilter: 'blur(14px)',
-                    border: `1px solid ${r.border}`,
-                    borderRadius: 12,
-                    padding: 14,
+                    borderTop: '1px solid rgba(255,255,255,0.08)',
+                    paddingTop: 14,
                     fontSize: 14,
                     lineHeight: 1.65,
                     color: '#f8fafc',
-                    fontWeight: 700,
                   }}>
                     {selectedAcc.effect || selectedAcc.description}
                   </div>
@@ -278,8 +268,8 @@ export default function EquipDB() {
                   <SafeImg src={selectedSet.iconUrl} alt={selectedSet.name} fallbackIcon="shield" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
                 </div>
                 <div>
-                  <div style={{ fontSize: 12, fontWeight: 900, color: '#fde68a' }}>장비 세트</div>
-                  <div style={{ fontSize: 20, fontWeight: 900, color: '#fff' }}>{selectedSet.name}</div>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: '#fde68a' }}>장비 세트</div>
+                  <div style={{ fontSize: 20, fontWeight: 700, color: '#fff' }}>{selectedSet.name}</div>
                 </div>
               </div>
               <button type="button" onClick={() => setSelectedSet(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer' }}>
@@ -298,8 +288,8 @@ export default function EquipDB() {
               gap: 8,
             }}>
               <div style={{ fontSize: 14, color: '#f8fafc', lineHeight: 1.55, fontWeight: 700 }}>{selectedSet.description}</div>
-              <div style={{ fontSize: 13, color: '#7dd3fc', fontWeight: 800 }}>2세트 {selectedSet.set2}</div>
-              <div style={{ fontSize: 13, color: '#fde68a', fontWeight: 800 }}>4세트 {selectedSet.set4}</div>
+              <div style={{ fontSize: 13, color: '#9fd4f5' }}>2세트 {selectedSet.set2}</div>
+              <div style={{ fontSize: 13, color: '#f3d27a' }}>4세트 {selectedSet.set4}</div>
             </div>
           </div>
         </ModalScrim>
@@ -311,7 +301,7 @@ export default function EquipDB() {
 function FilterRow({ label, children }) {
   return (
     <div className="dex-equip-filter-row" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-      <span style={{ fontSize: 12, fontWeight: 900, color: '#e2e8f0', width: 36, flexShrink: 0 }}>{label}</span>
+      <span style={{ fontSize: 12, fontWeight: 700, color: '#e2e8f0', width: 36, flexShrink: 0 }}>{label}</span>
       {children}
     </div>
   );
@@ -321,9 +311,9 @@ function Chip({ active, onClick, children }) {
   return (
     <button type="button" onClick={onClick} style={{
       display: 'inline-flex', alignItems: 'center', gap: 6,
-      padding: '6px 11px', borderRadius: 999, cursor: 'pointer', fontWeight: 800, fontSize: 12,
+      padding: '6px 11px', borderRadius: 999, cursor: 'pointer', fontWeight: 700, fontSize: 12,
       background: active ? 'rgba(255,255,255,0.86)' : 'rgba(255,255,255,0.06)',
-      border: `1px solid ${active ? 'transparent' : 'rgba(255,255,255,0.12)'}`,
+      border: 'none',
       color: active ? '#161616' : 'rgba(255,255,255,0.82)',
     }}>
       {children}

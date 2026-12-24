@@ -29,6 +29,7 @@ import HeroPortraitCard from './HeroPortraitCard';
 import SettingOverviewModal from './SettingOverviewModal';
 import { renderFormationCircleIcon, renderDeckFormationLayout } from './deckFormation';
 import { effectIconUrl } from '../lib/effectIcons';
+import { heroLabel } from '../lib/heroName';
 
 /** 이미 body에 떠 있는 modal-scrim을 동기적으로 숨김 (다음 페인트 전에 처리) */
 function coverUnderlyingScrims() {
@@ -67,6 +68,8 @@ export default function InGameDeckCard({
   maxHeroes = null,
   hideReservationBtn = false,
   onHeroDrop = null,
+  /** 넣은 영웅 빼기 (idx) — 넘기면 초상화에 ✕ 버튼 */
+  onHeroRemove,
   /** 한 화면에 덱 카드가 여럿일 때 — 같은 범위 안에서만 끌어 옮기기(다른 카드로 넘어가 영웅이 복제되지 않게) */
   dragScope = null,
   speedOrderNames = null,
@@ -366,6 +369,20 @@ export default function InGameDeckCard({
     applyHeroDrop(payload, toIdx);
   };
 
+  /** 넣은 영웅 빼기 — onHeroRemove를 넘긴 편성 창에서만 초상화 모서리에 ✕ */
+  const renderRemoveButton = (label, idx) => (
+    <button
+      type="button"
+      className="deck-hero-remove"
+      title={`${label} 빼기`}
+      aria-label={`${label} 빼기`}
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={(e) => { e.stopPropagation(); onHeroRemove(idx); }}
+    >
+      <span aria-hidden="true">✕</span>
+    </button>
+  );
+
   const renderSingleHeroSlot = (h, idx) => {
     const selected = isSlotSelected(idx);
     const isDropTarget = dropHoverIdx === idx;
@@ -392,7 +409,7 @@ export default function InGameDeckCard({
               background: selected && !emptyLocked ? 'rgba(56,189,248,0.1)' : 'rgba(0,0,0,0.3)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               color: selected && !emptyLocked ? 'var(--accent-cyan)' : '#475569',
-              fontSize: '11px', fontWeight: 800,
+              fontSize: '11px', fontWeight: 700,
               cursor: emptyLocked ? 'not-allowed' : 'pointer',
               opacity: emptyLocked ? 0.4 : 1,
               boxShadow: selected && !emptyLocked ? '0 0 12px rgba(56,189,248,0.5)' : 'none',
@@ -406,7 +423,7 @@ export default function InGameDeckCard({
       );
     }
 
-    const cleanLabel = h.name ? h.name.replace('(각성)', '').trim() : '';
+    const cleanLabel = heroLabel(h.name);
 
     return (
       <div key={idx} className="deck-hero-slot" style={{ opacity: isDragging ? 0.45 : 1 }}>
@@ -455,6 +472,7 @@ export default function InGameDeckCard({
         >
           <HeroPortraitCard hero={h} showStars showRole showName={false} />
         </div>
+        {canDragSlots && onHeroRemove ? renderRemoveButton(cleanLabel, idx) : null}
       </div>
     );
   };
@@ -506,7 +524,7 @@ export default function InGameDeckCard({
       backdropFilter: 'none',
       WebkitBackdropFilter: 'none',
       border: embedded ? 'none' : (isSelected
-        ? `2px solid ${accentColor || 'rgba(255,255,255,0.55)'}`
+        ? `1px solid ${accentColor || 'rgba(255,255,255,0.12)'}`
         : `1px solid ${accentColor || 'rgba(255,255,255,0.12)'}`),
       borderRadius: embedded ? 0 : (compact ? '14px' : '18px'),
       padding: embedded ? 0 : (compact ? '8px 6px' : '16px 14px'),
@@ -529,7 +547,7 @@ export default function InGameDeckCard({
           }}>
             {teamName ? (
               <div style={{
-                fontSize: compact ? '12px' : '13px', fontWeight: 800, color: '#e2e8f0',
+                fontSize: compact ? '12px' : '13px', fontWeight: 700, color: '#e2e8f0',
                 whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                 minWidth: 0, textAlign: compact ? 'left' : 'center'
               }}>{teamName}</div>
@@ -542,9 +560,9 @@ export default function InGameDeckCard({
             {!isInspectView && !isPvp && (
               <button type="button" onClick={() => openSpeedModal()}
                 style={{
-                  width: '100%', padding: '12px 14px', fontSize: '14px', fontWeight: 900,
+                  width: '100%', padding: '12px 14px', fontSize: '14px', fontWeight: 700,
                   borderRadius: '10px', cursor: 'pointer',
-                  background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.16)',
+                  background: 'rgba(255,255,255,0.08)', border: 'none',
                   color: '#fff',
                   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
                 }} title="속공 순서 보기/설정">
@@ -554,16 +572,16 @@ export default function InGameDeckCard({
             {!isInspectView && isPvp && !hideReservationBtn && (
               <button type="button" onClick={() => openReservationModal()}
                 style={{
-                  width: '100%', padding: '12px 14px', fontSize: '14px', fontWeight: 900,
+                  width: '100%', padding: '12px 14px', fontSize: '14px', fontWeight: 700,
                   borderRadius: '10px', cursor: 'pointer',
-                  background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.16)',
+                  background: 'rgba(255,255,255,0.08)', border: 'none',
                   color: '#fff',
                   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
                 }} title={onReservationChange ? '스킬 예약 설정' : 'PvP 스킬 예약 순서 보기'}>
                 <SkillReservePlateIcon reservedSkills={reservedSkills} size={SKILL_RESERVE_ICON_SIZE} /> 스킬 예약
                 {(reservedSkills || []).filter(Boolean).length > 0 && (
                   <span style={{
-                    fontSize: '11px', fontWeight: 800, padding: '1px 7px', borderRadius: '999px',
+                    fontSize: '11px', fontWeight: 700, padding: '1px 7px', borderRadius: '999px',
                     background: 'rgba(255,255,255,0.86)', color: '#161616',
                   }}>
                     {(reservedSkills || []).filter(Boolean).length}/{maxReservations}
@@ -633,7 +651,7 @@ export default function InGameDeckCard({
         <button
           type="button"
           onClick={() => openGearOverview()}
-          className="btn-ops"
+          className="btn-quiet"
           style={{
             marginTop: compact ? 0 : '-4px', padding: compact ? '7px 6px' : '11px 10px',
             borderRadius: compact ? '8px' : '999px',
@@ -656,7 +674,7 @@ export default function InGameDeckCard({
             display: 'flex', flexDirection: 'column', gap: '14px', boxSizing: 'border-box', minHeight: 0
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-gold)', paddingBottom: '10px', flexShrink: 0 }}>
-              <h3 style={{ fontSize: '18px', fontWeight: 900, color: 'var(--gold-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--gold-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Icon name="pet" size={17} /> 펫 도감 장착 선택 ({pets.length}종)
               </h3>
               <button onClick={() => dismissSubModal(closePetModal)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer' }}><Icon name="closeBtn" size={18} /></button>
@@ -674,7 +692,7 @@ export default function InGameDeckCard({
                   <div style={{ width: '50px', height: '56px', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px dashed rgba(255,255,255,0.3)' }}>
                     <Icon name="close" size={16} />
                   </div>
-                  <div style={{ fontSize: '11px', fontWeight: 900, color: '#fff' }}>펫 없음</div>
+                  <div style={{ fontSize: '11px', fontWeight: 700, color: '#fff' }}>펫 없음</div>
                 </div>
               ) : null}
               {pets.map(p => (
@@ -692,8 +710,8 @@ export default function InGameDeckCard({
                   }}>
                     {p.portraitUrl ? <img src={p.portraitUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <Icon name="pet" size={22} />}
                   </div>
-                  <div style={{ fontSize: '11px', fontWeight: 900, color: '#fff', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden', maxWidth: '100%' }}>{p.name}</div>
-                  <span style={{ fontSize: '9px', color: 'var(--gold-primary)', fontWeight: 800 }}>스페셜 펫</span>
+                  <div style={{ fontSize: '11px', fontWeight: 700, color: '#fff', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden', maxWidth: '100%' }}>{p.name}</div>
+                  <span style={{ fontSize: '9px', color: 'var(--gold-primary)', fontWeight: 700 }}>스페셜 펫</span>
                 </div>
               ))}
             </div>
@@ -725,7 +743,7 @@ export default function InGameDeckCard({
             maxHeight: '90vh', minHeight: 0,
             boxSizing: 'border-box'
           }}>
-            <div style={{ fontSize: '16px', fontWeight: 900, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+            <div style={{ fontSize: '16px', fontWeight: 700, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
               <Icon name="speed" size={16} /> 속공 순서
             </div>
             {isEditMode && (
@@ -773,19 +791,19 @@ export default function InGameDeckCard({
                           position: 'absolute', top: '3px', left: '3px', zIndex: 6, lineHeight: 1.2,
                           background: ignored ? '#475569' : 'var(--gold-primary)',
                           color: ignored ? '#fff' : '#000',
-                          fontSize: ignored ? '9px' : '11px', fontWeight: 900,
+                          fontSize: ignored ? '9px' : '11px', fontWeight: 700,
                           padding: ignored ? '2px 4px' : '1px 5px', borderRadius: '5px',
                           maxWidth: '50px', textAlign: 'center'
                         }}>{ignored ? '무관' : `${rank}위`}</span>
                         <HeroPortraitCard hero={h} showStars showRole showName={false} />
                       </div>
                       <span style={{
-                        fontSize: '11px', fontWeight: 900, color: '#fff', textAlign: 'center',
+                        fontSize: '11px', fontWeight: 700, color: '#fff', textAlign: 'center',
                         width: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'
-                      }}>{name}</span>
+                      }}>{heroLabel(name)}</span>
                       {ignored && !isEditMode && (
                         <span style={{
-                          fontSize: '10px', fontWeight: 900, color: '#94a3b8',
+                          fontSize: '10px', fontWeight: 700, color: '#94a3b8',
                           background: 'rgba(71,85,105,0.45)', padding: '3px 5px', borderRadius: '6px',
                           border: '1px solid rgba(148,163,184,0.35)', whiteSpace: 'nowrap'
                         }}>상관없음</span>
@@ -797,7 +815,7 @@ export default function InGameDeckCard({
                           onMouseDown={e => e.stopPropagation()}
                           style={{
                             width: '100%', padding: '6px 3px', borderRadius: '7px', cursor: 'pointer',
-                            fontSize: '10px', fontWeight: 900, lineHeight: 1.2,
+                            fontSize: '10px', fontWeight: 700, lineHeight: 1.2,
                             border: ignored ? '1.5px solid var(--accent-red)' : '1.5px solid var(--border-subtle)',
                             background: ignored ? 'rgba(239,68,68,0.25)' : 'rgba(255,255,255,0.06)',
                             color: ignored ? '#fca5a5' : '#cbd5e1'
@@ -840,7 +858,7 @@ export default function InGameDeckCard({
             width: 'fit-content', minWidth: 'min(520px, 96vw)', maxWidth: '96vw', maxHeight: '90vh', minHeight: 0, padding: '14px 16px',
             borderRadius: '18px', position: 'relative', display: 'flex', flexDirection: 'column', boxSizing: 'border-box'
           }}>
-            <div style={{ fontSize: '20px', fontWeight: 900, color: '#fff', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+            <div style={{ fontSize: '20px', fontWeight: 700, color: '#fff', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
               <SkillReservePlateIcon reservedSkills={reservedSkills} size={SKILL_RESERVE_ICON_SIZE_LG} /> 스킬 예약
             </div>
             <div style={{ fontSize: '13px', color: '#94a3b8', marginBottom: '18px', flexShrink: 0 }}>

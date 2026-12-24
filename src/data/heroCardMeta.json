@@ -209,7 +209,10 @@
     "negiRarity": "legendary+",
     "negiStar": "6",
     "negiRole": "5",
-    "cardUrl": "/images/레이첼/card.webp"
+    "cardUrl": "/images/레이첼/card.webp",
+    "id": "레이첼",
+    "name": "레이첼",
+    "source": "asset_portrait"
   },
   "루디": {
     "negiId": "400567",
@@ -871,6 +874,12 @@
     "id": "기드온",
     "name": "기드온",
     "cardUrl": "/images/기드온/card.webp",
+    "source": "asset_portrait"
+  },
+  "태오_혼돈형": {
+    "id": "태오_혼돈형",
+    "name": "태오(혼돈형)",
+    "cardUrl": "/images/태오_혼돈형/card.webp",
     "source": "asset_portrait"
   }
 }

@@ -48,6 +48,14 @@
 
 **전체 흐름(도감 → 효과 사전 → 팀 빌더) = AGENTS.md §13.0 런북.** 아래 13.1은 그중 1단계(데이터 넣기) 상세. 데이터를 넣은 뒤 반드시 `npm run check:content`로 새로 생긴 문제(초상화 · 전용장비 · 못 읽은 스킬 문장 · 효과 아이콘 · 전력 비교)를 확인.
 
+### 13.0.1 이격 · 혼돈형 · 변신 스킬 (2026-12-24)
+
+- **도감 원화:** 에셋에 컷인(`BattleSkillCut/Tex_Cutin번호.png`)이 있으면 `scripts/hero-art-map.json`에 한 줄 추가 후 `python scripts/make-hero-art.py`(features.md §10.2).
+- **이격(이름만 같은 다른 영웅):** `add:hero`가 이름은 같고 소속 · 역할이 둘 다 다르면 따로 등록 — 이름 「태오(혼돈형)」 · id 「태오_혼돈형」. 폴더가 둘이라 이름으로 못 찾으면 경로로 지정(`npm run add:hero -- "스페셜 영웅/어긋난 시간선/태오(혼돈형)(각성)"`). 화면 글자는 `heroLabel()`, 저장 · 비교 · 찾기는 `hero.name` 그대로. `HERO_TIPS` 키도 구분 이름.
+- **혼돈형(role `chaos`):** 아이콘 `common/혼돈형 아이콘.png` · `hero-card/role/RoleIcon_13.webp`, 테두리 `hero-card/badge/SPBG04.webp`(등급과 상관없이 혼돈형이면 이 테두리 — `heroCardAssets.js`). 「혼돈의 힘」 = 아군 역할 지원 → `teamRoleCounts`가 역할로 바로 인정. 초월 효과는 **2 · 4초월**(다른 영웅은 2 · 6초월, 밍봉 확인) — 아이콘 `ui/transcend-4.png`. 역할을 또 추가할 땐 `'universal'`로 전체 검색해서 같은 자리마다 넣을 것.
+- **변신 스킬:** asset JSON `Active1_Enhanced` · `Active2_Enhanced` → 원래 스킬 바로 뒤, 방향 없는 active로 저장 → 도감 「스킬1 전환」 · 「스킬2 전환」 칸(features.md §10.5). 스킬 폴더는 `skills` · `스킬` 둘 다 읽음.
+- **스킬마다 수치가 다른 툴팁:** 「(액티브: 22% / 각성 패시브: 16%)」 · 「(스킬1: 31% / 패시브: 23%)」 → 엔진 `tooltipValue`가 그 스킬 수치를 고름(레이첼 · 토미오카 기유).
+
 ### 13.1 영웅 — 신규 캐릭터 추가 (체크리스트)
 
 밍봉이 `asset/영웅 목록/.../이름(역할)(각성?)` 폴더를 채워 둔 뒤:

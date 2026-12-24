@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Icon from '../../components/icons/Icon';
-import SafeImg from '../../components/icons/SafeImg';
 import SeasonRuleBadge from '../../components/SeasonRuleBadge';
+import BossStage from '../../components/BossStage';
 import PublicProfileModal from '../../components/PublicProfileModal';
 import { META_DECK_KINDS, metaDeckKindTheme } from '../../components/ArenaDeckKind';
 import CommunityGuideCard from './CommunityGuideCard';
@@ -178,75 +178,28 @@ function CommunityArenaSection({ arenaKind, bannerUrl }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div className="luxury-panel community-arena-action">
-        <div className="community-arena-action-main">
-          <div className="community-arena-action-copy">
-            <div className="community-arena-action-title">
-              <Icon name={arenaKind === 'advanced' ? 'arenaAdvanced' : 'arena'} size={15} />
-              {activeArena.label} 공략
-              {arenaKind === 'advanced' && seasonRule?.icon ? (
-                <>
-                  <span className="community-arena-season-rule-sep" aria-hidden>|</span>
-                  <SeasonRuleBadge
-                    icon={seasonRule.icon}
-                    title={seasonRule.title}
-                    desc={seasonRule.desc}
-                  />
-                </>
-              ) : null}
-            </div>
-            <div className="community-arena-action-hint">덱 유형 · 펫 · 장비 · 스킬 예약 · 1인 1공략</div>
+      <BossStage
+        label="덱 유형"
+        artUrl={bannerUrl || activeArena.iconUrl}
+        tone={filterDeckKind === 'all' ? '#f0c14b' : metaDeckKindTheme(filterDeckKind).pill}
+        title={activeArena.label}
+        desc={`${mineOnly ? '내가 올린 공략' : '등록된 공략'} ${filtered.length}개 · 1인 1공략`}
+        extra={arenaKind === 'advanced' && seasonRule?.icon ? (
+          <div className="boss-stage-rule">
+            <SeasonRuleBadge icon={seasonRule.icon} title={seasonRule.title} desc={seasonRule.desc} />
           </div>
-        </div>
-        <div className="community-arena-action-art" aria-hidden>
-          <SafeImg src={bannerUrl || activeArena.iconUrl} alt="" />
-        </div>
-      </div>
-
-      <div className="community-deck-kind-filters" role="tablist" aria-label="덱 유형">
-        <button
-          type="button"
-          className={`community-deck-kind-chip${filterDeckKind === 'all' ? ' is-on' : ''}`}
-          onClick={() => setFilterDeckKind('all')}
-        >
-          전체
-        </button>
-        {META_DECK_KINDS.map((k) => {
-          const theme = metaDeckKindTheme(k.id);
-          const on = filterDeckKind === k.id;
-          return (
-            <button
-              key={k.id}
-              type="button"
-              className={`community-deck-kind-chip${on ? ' is-on' : ''}`}
-              onClick={() => setFilterDeckKind(k.id)}
-              style={on ? {
-                background: theme.pill,
-                color: '#161616',
-                borderColor: 'transparent',
-              } : undefined}
-            >
-              {k.label}
-            </button>
-          );
-        })}
-        <span className="community-deck-kind-count">{filtered.length}개</span>
-        <div className="community-deck-kind-actions">
-          <button
-            type="button"
-            className={`community-mine-guides-btn${mineOnly ? ' is-on' : ''}`}
-            onClick={toggleMineOnly}
-          >
-            내가 올린 공략
+        ) : null}
+        tabs={[{ id: 'all', name: '전체' }, ...META_DECK_KINDS.map((k) => ({ id: k.id, name: k.label }))]}
+        value={filterDeckKind}
+        onChange={setFilterDeckKind}
+        actionLabel="공략 추가"
+        onAction={canCreate ? openCreate : undefined}
+        secondary={(
+          <button type="button" className="btn-quiet" aria-pressed={mineOnly} onClick={toggleMineOnly}>
+            {mineOnly ? '전체 공략 보기' : '내가 올린 공략'}
           </button>
-          {canCreate && (
-            <button type="button" onClick={openCreate} className="btn-ops community-add-guide-btn">
-              <Icon name="plus" size={13} />
-              공략 추가
-            </button>
-          )}
-        </div>
-      </div>
+        )}
+      />
 
       {loadError && <p style={{ color: '#f87171', fontWeight: 700, fontSize: 13 }}>{loadError}</p>}
       {filtered.length === 0 && !loadError && (

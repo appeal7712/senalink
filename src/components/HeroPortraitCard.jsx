@@ -5,6 +5,7 @@ import {
   getHeroRoleIcon,
   getHeroStarIcon,
 } from '../data/heroCardAssets';
+import { heroLabel } from '../lib/heroName';
 
 /**
  * negi-lab 캐릭터 카드와 동일 레이어 구조.
@@ -32,7 +33,7 @@ export default function HeroPortraitCard({
   const roleUrl = showRole ? getHeroRoleIcon(hero || {}, meta) : null;
   const starUrl = showStars ? getHeroStarIcon(hero || {}, meta?.negiStar) : null;
   const src = portraitSrc || meta?.cardUrl || hero?.portraitUrl;
-  const label = String(alt || hero?.name || '').replace('(각성)', '');
+  const label = heroLabel(alt || hero?.name);
   const awakened = !!hero?.isAwakened;
 
   const cls = [

@@ -29,7 +29,7 @@ export default function SafeImg({
         style={{
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           background: 'rgba(159, 179, 209, 0.12)', color: '#8fa3c2',
-          fontWeight: 900, ...style,
+          fontWeight: 700, ...style,
         }}
       >
         {initial ? <span>{initial}</span> : <Icon name={fallbackIcon} size={18} />}

@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import HeroPortraitCard from './HeroPortraitCard';
 import Icon from './icons/Icon';
+import { heroLabel } from '../lib/heroName';
 
 const COLS = 3;
 
@@ -84,7 +85,7 @@ export default function SkillTimelineSteps({
                         <div className="timeline-step-round">
                           {typeof formatRound === 'function' ? formatRound(step.round) : step.round}
                         </div>
-                        <div className="timeline-step-name">{step.heroName}</div>
+                        <div className="timeline-step-name">{heroLabel(step.heroName)}</div>
                         {dirNode ? <div className="timeline-step-dir">{dirNode}</div> : null}
                       </div>
                     </div>

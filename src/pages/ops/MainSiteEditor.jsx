@@ -15,9 +15,9 @@ import HeroPortraitCard from '../../components/HeroPortraitCard';
 
 const ghostBtn = {
   padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255, 255, 255, 0.22)',
-  background: 'rgba(8, 12, 22, 0.45)', color: '#fff', fontWeight: 800, cursor: 'pointer',
+  background: 'rgba(8, 12, 22, 0.45)', color: '#fff', fontWeight: 700, cursor: 'pointer',
 };
-const ROLE_LABEL = { offensive: '공격형', magic: '마법형', defensive: '방어형', support: '지원형', universal: '만능형' };
+const ROLE_LABEL = { offensive: '공격형', magic: '마법형', defensive: '방어형', support: '지원형', universal: '만능형', chaos: '혼돈형' };
 const NEWS_TAGS = ['라운지', '패치', '세나링크', '공지', '이벤트'];
 const resolvePetById = (petId) => pets.find((p) => p.id === petId) || pets[0];
 
@@ -80,7 +80,10 @@ function PickHeroCell({ name, taken, onPick }) {
 
 export default function MainSiteEditor() {
   const { authUser } = useSuperAdmin();
-  const { content, fromServer } = useSiteMain();
+  const { content, fromServer, confirmed } = useSiteMain();
+  const assertLoaded = () => {
+    if (!confirmed) throw new Error('메인 내용을 아직 불러오지 못했어요. 잠시 후 다시 눌러 주세요.');
+  };
   const [draft, setDraft] = useState(null);
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
@@ -108,6 +111,7 @@ export default function MainSiteEditor() {
     setBusy(true);
     setStatus('');
     try {
+      assertLoaded();
       await saveSiteMain(form, authUser.uid);
       setDraft(null);
       setStatus('저장했습니다. 메인페이지에 바로 반영됩니다.');
@@ -126,6 +130,7 @@ export default function MainSiteEditor() {
 
   /** 유저 제출 덱 승인 — 지금 폼과 같은 저장 경로(saveSiteMain)로 그 칸만 바꿔 바로 저장 */
   const approveSubmission = async (deck, slot) => {
+    assertLoaded();
     if (draft && !window.confirm('메인 편집 화면에 아직 저장 안 한 변경이 있어요. 승인하면 그 변경도 함께 저장돼요. 계속할까요?')) {
       throw new Error('승인을 취소했어요.');
     }
@@ -203,7 +208,7 @@ export default function MainSiteEditor() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <div className="luxury-panel" style={{ padding: 20, display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
         <div>
-          <h2 style={{ fontSize: 18, fontWeight: 900, color: 'var(--gold-primary)', margin: 0 }}>메인페이지 편집</h2>
+          <h2 style={{ fontSize: 18, fontWeight: 700, color: 'var(--gold-primary)', margin: 0 }}>메인페이지 편집</h2>
           <div style={{ fontSize: 12, color: '#fff', marginTop: 4, textShadow: '0 1px 6px rgba(0,0,0,0.7)' }}>
             {fromServer ? '저장본 사용 중' : '아직 저장본 없음 — 지금 저장해야 메인이 바뀝니다'}
           </div>
@@ -219,7 +224,7 @@ export default function MainSiteEditor() {
       </div>
 
       {status && (
-        <div style={{ fontSize: 13, fontWeight: 800, color: status.includes('실패') ? 'var(--accent-red)' : 'var(--accent-cyan)' }}>
+        <div style={{ fontSize: 13, fontWeight: 700, color: status.includes('실패') ? 'var(--accent-red)' : 'var(--accent-cyan)' }}>
           {status}
         </div>
       )}
@@ -227,12 +232,12 @@ export default function MainSiteEditor() {
       <section className="luxury-panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'flex-start' }}>
           <div>
-            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 900, color: '#fff' }}>사이트 입장 배너</h3>
+            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#fff' }}>사이트 입장 배너</h3>
             <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 4 }}>
               켜면 방문자가 메인·허브 등에서 글라스 공지 모달을 봅니다. 「오늘 하루 안 보기」는 브라우저에만 저장됩니다.
             </div>
           </div>
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 800, color: '#fff', cursor: 'pointer' }}>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 700, color: '#fff', cursor: 'pointer' }}>
             <input
               type="checkbox"
               checked={!!form.entranceBanner?.enabled}
@@ -285,7 +290,7 @@ export default function MainSiteEditor() {
       <section className="luxury-panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14, overflow: 'visible' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
           <div>
-            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 900, color: '#fff' }}>결투장 메타 덱</h3>
+            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#fff' }}>결투장 메타 덱</h3>
             <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 4 }}>결투장 덱 수정이랑 같은 화면입니다. 유형(공덱/마덱/방덱/하이브리드/즉사덱)은 덱마다 직접 고르세요.</div>
           </div>
           <button type="button" className="btn-ops" onClick={() => setSubsOpen(true)}>
@@ -299,7 +304,7 @@ export default function MainSiteEditor() {
               <div key={deck.id || di} style={{ border: '1px solid var(--border-subtle)', borderRadius: 16, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                   <span className="kind-pill kind-pill--sm" style={{ background: kind.pill, color: kind.id === 'hybrid' ? '#161616' : undefined }}>{kind.label}</span>
-                  <span style={{ fontSize: 12, color: '#94a3b8', fontWeight: 800 }}>{deck.type === '상급결투장' ? '이벤트 결투장' : (deck.type || '결투장')}</span>
+                  <span style={{ fontSize: 12, color: '#94a3b8', fontWeight: 700 }}>{deck.type === '상급결투장' ? '이벤트 결투장' : (deck.type || '결투장')}</span>
                 </div>
                 <MetaDeckKindToggle kind={deck.kind || 'attack'} onChange={(k) => updateDeck(di, { kind: k })} />
                 <div style={{ display: 'flex', justifyContent: 'center' }}>
@@ -318,7 +323,7 @@ export default function MainSiteEditor() {
                     pvpMode={deck.mode}
                   />
                 </div>
-                <div style={{ fontSize: 13, fontWeight: 800, color: '#fff' }}>{deck.title || '제목 없음'}</div>
+                <div style={{ fontSize: 13, fontWeight: 700, color: '#fff' }}>{deck.title || '제목 없음'}</div>
                 <button type="button" className="btn-ops" onClick={() => setEditingDeck({ index: di, deck })} style={{ justifyContent: 'center' }}>
                   덱 세팅
                 </button>
@@ -330,7 +335,7 @@ export default function MainSiteEditor() {
 
       <section className="luxury-panel ops-pick-rates-panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12, overflow: 'visible' }}>
         <div>
-          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 900, color: '#fff' }}>결투장 & 이벤트 결투장 기용률 TOP 5</h3>
+          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#fff' }}>결투장 & 이벤트 결투장 기용률 TOP 5</h3>
           <div style={{ fontSize: 12, color: '#fff', marginTop: 4, textShadow: '0 1px 6px rgba(0,0,0,0.7)' }}>도감에 있는 영웅을 고르고, 기용률만 숫자로 적으면 됩니다. 유형은 영웅을 고르면 자동으로 들어갑니다.</div>
         </div>
         <div className="ops-pick-head">
@@ -341,13 +346,13 @@ export default function MainSiteEditor() {
         </div>
         {pickRows.map((row, i) => (
           <div key={i} className="ops-pick-row">
-            <div style={{ fontSize: 13, fontWeight: 900, color: 'var(--gold-light)', textAlign: 'center' }}>{i + 1}위</div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--gold-light)', textAlign: 'center' }}>{i + 1}위</div>
             <PickHeroCell
               name={row.name}
               taken={pickRows.map((r) => r.name)}
               onPick={(name) => updatePick(i, { name })}
             />
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 800, color: '#fff' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 700, color: '#fff' }}>
               {ROLE_ICONS[row.role] ? <img src={ROLE_ICONS[row.role]} alt="" style={{ width: 16, height: 16 }} /> : null}
               {ROLE_LABEL[row.role] || '—'}
             </div>
@@ -361,7 +366,7 @@ export default function MainSiteEditor() {
       <section className="luxury-panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12, overflow: 'visible' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, flexWrap: 'wrap' }}>
           <div>
-            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 900, color: '#fff', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#fff', display: 'flex', alignItems: 'center', gap: 8 }}>
               <Icon name="news" size={16} /> 세나리 뉴스 & 패치 브리핑
             </h3>
             <div style={{ fontSize: 12, color: '#fff', marginTop: 4, textShadow: '0 1px 6px rgba(0,0,0,0.7)' }}>
@@ -382,7 +387,7 @@ export default function MainSiteEditor() {
 
         {newsComposer && (
           <div className="ops-glass-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <div style={{ fontSize: 13, fontWeight: 900, color: 'var(--gold-light)' }}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--gold-light)' }}>
               {newsComposer.index == null ? '새 글 작성' : '글 수정'}
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10 }}>

@@ -15,7 +15,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 18px 22px;
+  padding: 14px 4px 4px;
 }
 
 .craft-sim-title {
@@ -24,7 +24,7 @@
   gap: 8px;
   margin: 0 0 6px;
   font-size: 18px;
-  font-weight: 900;
+  font-weight: 700;
   color: var(--gold-primary);
 }
 
@@ -48,7 +48,7 @@
   gap: 8px;
   flex-shrink: 0;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   color: rgba(255, 255, 255, 0.85);
   cursor: pointer;
 }
@@ -78,11 +78,10 @@
 .craft-panel-title {
   align-self: center;
   padding: 6px 34px;
-  border: 1px solid var(--craft-line);
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgba(30, 38, 58, 0.9), rgba(14, 18, 30, 0.9));
+  border: none;
+  background: none;
   font-size: 16px;
-  font-weight: 900;
+  font-weight: 700;
   color: #fff;
   letter-spacing: 0.04em;
 }
@@ -144,7 +143,7 @@
   border: 1px solid rgba(255, 255, 255, 0.3);
   background: rgba(255, 255, 255, 0.12);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 14px;
   text-align: center;
   color: rgba(255, 255, 255, 0.78);
@@ -167,7 +166,7 @@
   right: 3px;
   top: 34%;
   font-size: 11px;
-  font-weight: 900;
+  font-weight: 700;
   color: #a3ff6a;
   text-shadow: 0 1px 2px #000, 0 0 2px #000;
 }
@@ -197,9 +196,9 @@
   gap: 14px;
   align-items: flex-start;
   padding: 14px;
-  border: 1px solid var(--craft-line);
+  border: none;
   border-radius: 14px;
-  background: var(--craft-ink);
+  background: rgba(255, 255, 255, 0.045);
 }
 
 .craft-slot-btn {
@@ -226,7 +225,7 @@
 
 .craft-base-name {
   font-size: 15px;
-  font-weight: 900;
+  font-weight: 700;
   color: #fff;
 }
 
@@ -247,7 +246,9 @@
 .craft-opt > span { flex-shrink: 0; color: var(--craft-gold); }
 .craft-opt--sub { color: #fde68a; }
 .craft-opt--sub b { flex-shrink: 0; }
-.craft-opt--legendary { color: #ffd166; text-shadow: 0 0 10px rgba(255, 190, 70, 0.45); }
+.craft-opt--legendary {
+  color: #ffd166;
+}
 .craft-opt--empty { color: rgba(255, 255, 255, 0.45); }
 .craft-opt--empty > span { color: rgba(255, 255, 255, 0.45); }
 
@@ -265,7 +266,7 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.06);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
   color: #ffd34d;
   cursor: pointer;
 }
@@ -285,7 +286,7 @@
 .craft-mode-label {
   text-align: center;
   font-size: 15px;
-  font-weight: 900;
+  font-weight: 700;
   color: #fff;
 }
 
@@ -302,9 +303,9 @@
   align-items: center;
   gap: 10px;
   padding: 16px 12px 14px;
-  border: 1px solid rgba(245, 201, 106, 0.3);
+  border: 1px solid transparent;
   border-radius: 14px;
-  background: linear-gradient(180deg, rgba(36, 30, 22, 0.72), rgba(16, 14, 12, 0.78));
+  background: rgba(255, 255, 255, 0.045);
   color: #fff;
   cursor: pointer;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
@@ -314,7 +315,7 @@
 
 .craft-mode.is-on {
   border-color: var(--craft-gold);
-  box-shadow: 0 0 0 1px var(--craft-gold-soft), 0 0 22px rgba(245, 201, 106, 0.25);
+  background: rgba(245, 201, 106, 0.08);
 }
 
 .craft-mode-chev {
@@ -338,9 +339,9 @@
 .craft-mode-title {
   width: 100%;
   padding-bottom: 8px;
-  border-bottom: 1px solid var(--craft-line);
+  border-bottom: none;
   font-size: 15px;
-  font-weight: 900;
+  font-weight: 700;
   text-align: center;
 }
 
@@ -371,11 +372,9 @@
   flex-direction: column;
   gap: 12px;
   padding: 16px;
-  border: 1px solid var(--craft-line);
-  border-radius: 14px;
-  background:
-    radial-gradient(120% 90% at 50% 0%, rgba(245, 201, 106, 0.1), rgba(0, 0, 0, 0) 60%),
-    var(--craft-ink);
+  border: none;
+  border-radius: 0;
+  background: none;
   overflow: hidden;
 }
 
@@ -394,9 +393,9 @@
   gap: 6px;
   min-width: 0;
   padding: 10px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid transparent;
   border-radius: 12px;
-  background: rgba(0, 0, 0, 0.22);
+  background: rgba(255, 255, 255, 0.045);
   transition: transform 0.6s cubic-bezier(0.5, 0, 0.3, 1), opacity 0.6s ease, border-color 0.18s ease, background 0.18s ease;
 }
 
@@ -410,7 +409,7 @@
 
 .craft-stage-cap {
   font-size: 11px;
-  font-weight: 900;
+  font-weight: 700;
   letter-spacing: 0.06em;
   color: rgba(255, 255, 255, 0.6);
 }
@@ -423,7 +422,7 @@
   min-height: 2.7em;
   overflow: hidden;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.35;
   color: #fff;
   text-align: center;
@@ -444,7 +443,7 @@
   background: rgba(245, 201, 106, 0.16);
   border: 1px solid rgba(245, 201, 106, 0.45);
   font-size: 18px;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1;
   color: var(--craft-gold);
 }
@@ -455,8 +454,8 @@
   gap: 10px;
   padding: 10px 14px;
   border-radius: 12px;
-  background: linear-gradient(90deg, rgba(245, 201, 106, 0.14), rgba(245, 201, 106, 0.03));
-  border: 1px solid rgba(245, 201, 106, 0.28);
+  background: none;
+  border: none;
 }
 
 .craft-stage-rate .craft-stage-cap { align-self: center; }
@@ -464,15 +463,14 @@
 .craft-stage-rate strong {
   margin-left: auto;
   font-size: 24px;
-  font-weight: 900;
+  font-weight: 700;
   color: #fff;
   line-height: 1.1;
-  text-shadow: 0 0 14px rgba(245, 201, 106, 0.45);
 }
 
 .craft-stage-rate small {
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   color: rgba(255, 255, 255, 0.55);
 }
 
@@ -494,7 +492,7 @@
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 700;
   color: #fff;
 }
 
@@ -569,7 +567,7 @@
   background: var(--craft-gold);
   color: #2a1c00;
   font-size: 11px;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
   animation: craft-pop 0.22s ease-out;
@@ -580,14 +578,13 @@
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.35);
   font-size: 11px;
-  font-weight: 900;
+  font-weight: 700;
   color: rgba(255, 255, 255, 0.75);
 }
 
 .craft-charm.is-on {
   border-color: var(--craft-gold);
   transform: translateY(-2px);
-  box-shadow: 0 0 0 1px var(--craft-gold-soft), 0 0 16px rgba(245, 201, 106, 0.4);
 }
 
 .craft-charm.is-on img { filter: drop-shadow(0 0 6px rgba(255, 230, 160, 0.7)); }
@@ -613,8 +610,8 @@
   gap: 10px;
   padding: 6px 10px;
   border-radius: 10px;
-  background: linear-gradient(90deg, rgba(246, 181, 69, 0.18), rgba(246, 181, 69, 0.04));
-  border: 1px solid rgba(246, 181, 69, 0.3);
+  background: rgba(255, 255, 255, 0.045);
+  border: none;
 }
 
 .craft-odds-effect {
@@ -629,7 +626,7 @@
 .craft-odds-list b {
   flex-shrink: 0;
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 700;
   color: #ffd166;
 }
 
@@ -658,11 +655,11 @@
   align-items: center;
   gap: 4px;
   padding: 8px 4px 6px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid transparent;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.04);
   font-size: 11px;
-  font-weight: 900;
+  font-weight: 700;
   color: rgba(255, 255, 255, 0.7);
   cursor: pointer;
   transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease, opacity 0.18s ease;
@@ -676,7 +673,6 @@
   border-color: var(--craft-gold);
   background: rgba(245, 201, 106, 0.12);
   color: #fff;
-  box-shadow: 0 0 0 1px var(--craft-gold-soft), 0 0 14px rgba(245, 201, 106, 0.3);
 }
 
 /* 임의 세공 — 내 전설 옵션 확률 입력 */
@@ -684,10 +680,10 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 10px;
+  padding: 0;
   border-radius: 12px;
-  background: rgba(0, 0, 0, 0.22);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: none;
+  border: none;
 }
 
 .craft-pity-head {
@@ -696,7 +692,7 @@
   justify-content: space-between;
   gap: 8px;
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
   color: rgba(255, 255, 255, 0.9);
 }
 
@@ -724,13 +720,13 @@
   min-width: 0;
   padding: 6px 4px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid transparent;
   background: rgba(255, 255, 255, 0.04);
 }
 
 .craft-pity-col > span {
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   color: rgba(255, 255, 255, 0.65);
   white-space: nowrap;
 }
@@ -762,7 +758,7 @@
   border-radius: 8px;
   background: rgba(0, 0, 0, 0.35);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
   color: #ffd166;
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -784,7 +780,7 @@
 .craft-rate-input i {
   font-style: normal;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   color: rgba(255, 255, 255, 0.6);
 }
 
@@ -801,7 +797,7 @@
 .craft-result-pity {
   margin: 0;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   color: #ffd166;
   text-align: center;
 }
@@ -835,7 +831,7 @@
   padding: 12px 14px;
   border-radius: 12px;
   font-size: 15px;
-  font-weight: 900;
+  font-weight: 700;
   cursor: pointer;
   transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
 }
@@ -849,24 +845,23 @@
 .craft-btn:not(:disabled):active { transform: scale(0.97); }
 
 .craft-btn--main {
-  border: 1px solid rgba(255, 230, 160, 0.8);
-  background: linear-gradient(180deg, #ffd978 0%, #e0a43a 55%, #a86a14 100%);
-  color: #2a1a04;
-  box-shadow: 0 6px 18px rgba(224, 164, 58, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  border: none;
+  background: #f0c14b;
+  color: #161616;
 }
 
 .craft-btn--main:not(:disabled):hover { filter: brightness(1.08); }
 
 .craft-btn--sub {
-  border: 1px solid rgba(147, 197, 253, 0.6);
-  background: linear-gradient(180deg, rgba(96, 165, 250, 0.45), rgba(30, 64, 175, 0.55));
+  border: none;
+  background: rgba(96, 165, 250, 0.22);
   color: #fff;
   font-size: 13px;
 }
 
 .craft-btn--ghost {
   padding: 9px 30px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  border: none;
   background: rgba(255, 255, 255, 0.1);
   color: #fff;
   font-size: 14px;
@@ -999,14 +994,14 @@
 
 .craft-result-title {
   font-size: 22px;
-  font-weight: 900;
+  font-weight: 700;
   color: #ffe08a;
   text-shadow: 0 0 16px rgba(255, 200, 80, 0.6);
 }
 
 .craft-result-name {
   font-size: 15px;
-  font-weight: 900;
+  font-weight: 700;
   color: #fff;
 }
 
@@ -1023,7 +1018,7 @@
   display: flex;
   gap: 10px;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   color: rgba(255, 255, 255, 0.55);
 }
 
@@ -1108,7 +1103,7 @@
 
 .craft-inv-star-label {
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
   color: rgba(255, 255, 255, 0.75);
   white-space: nowrap;
 }
@@ -1119,7 +1114,7 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.06);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   color: rgba(255, 255, 255, 0.85);
   cursor: pointer;
 }
@@ -1164,7 +1159,7 @@
   width: 100%;
   overflow: hidden;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   color: rgba(255, 255, 255, 0.82);
   text-align: center;
   text-overflow: ellipsis;
@@ -1188,7 +1183,7 @@
   border-radius: 999px;
   background: var(--craft-gold);
   font-size: 10px;
-  font-weight: 900;
+  font-weight: 700;
   color: #2a1a04;
   white-space: nowrap;
 }
@@ -1228,13 +1223,13 @@
 
 .craft-stats-grid span {
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   color: rgba(255, 255, 255, 0.55);
 }
 
 .craft-stats-grid b {
   font-size: 16px;
-  font-weight: 900;
+  font-weight: 700;
   color: #fff;
 }
 
@@ -1282,7 +1277,7 @@
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.06);
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 700;
   color: rgba(255, 255, 255, 0.6);
   white-space: nowrap;
 }
@@ -1331,7 +1326,7 @@
   background: rgba(14, 18, 30, 0.92);
   color: var(--npc-tone);
   font-size: 15px;
-  font-weight: 900;
+  font-weight: 700;
   letter-spacing: 0.04em;
   white-space: nowrap;
   box-shadow: 0 0 18px var(--npc-tone-soft), 0 6px 16px rgba(0, 0, 0, 0.45);
@@ -1419,7 +1414,7 @@
   color: #241a10;
   font: inherit;
   font-size: 17px;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1.45;
   text-align: center;
   white-space: pre-line;

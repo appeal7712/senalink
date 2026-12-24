@@ -196,8 +196,7 @@ export default function PetDB() {
   return (
     <div className="container fade-in" style={{ paddingBottom: 60 }}>
       <div className="luxury-panel pet-dex-toolbar">
-        <div className="pet-dex-toolbar-title">
-          <Icon name="pet" size={17} /> 펫 도감
+        <div className="pet-dex-toolbar-title">펫 도감
           <span>{list.length}종</span>
         </div>
         <div className="pet-dex-rarity">

@@ -14,6 +14,7 @@ import { backdropDismissProps } from '../utils/backdropDismiss';
 import OverflowTitle from './OverflowTitle';
 import HeroPortraitCard from './HeroPortraitCard';
 import { renderFormationCircleIcon, renderDeckFormationLayout } from './deckFormation';
+import { heroLabel } from '../lib/heroName';
 
 /**
  * 세팅 확인 창 (InGameDeckCard 「세팅 확인」 버튼) — 속공 순서/스킬 예약 · 배치 · 펫 · 메모 · 전원 장비.
@@ -70,7 +71,7 @@ export default function SettingOverviewModal({
       { label: '방어구 2', value: gear.armor2 || '모든 공격력(%)', tone: 'cyan' },
     ];
     const toneColor = { gold: 'var(--gold-light)', cyan: 'var(--accent-cyan)' };
-    const name = hero.name ? hero.name.replace('(각성)', '') : '영웅';
+    const name = heroLabel(hero.name) || '영웅';
 
     return (
       <div className={compact ? 'gear-block-compact' : undefined} style={compact ? undefined : {
@@ -86,7 +87,7 @@ export default function SettingOverviewModal({
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
               <div
                 className={compact ? 'gear-block-name' : undefined}
-                style={{ fontSize: compact ? '15px' : '16px', fontWeight: 900, color: '#fff', lineHeight: 1.2 }}
+                style={{ fontSize: compact ? '15px' : '16px', fontWeight: 700, color: '#fff', lineHeight: 1.2 }}
               >
                 {name}
               </div>
@@ -99,20 +100,20 @@ export default function SettingOverviewModal({
                 background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.16)'
               }}>
                 <img src={setIcon} alt="" style={{ width: '14px', height: '14px' }} />
-                <span style={{ fontSize: '12.5px', fontWeight: 900, color: 'var(--gold-light)' }}>{setName}</span>
+                <span style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--gold-light)' }}>{setName}</span>
               </div>
             </div>
             {exclusiveSummary ? (
               <div style={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', columnGap: '8px', rowGap: '2px', minWidth: 0 }}>
                 {optionCode && (
-                  <div className={compact ? 'gear-block-optcode' : undefined} style={{ fontSize: '13px', fontWeight: 900, color: 'var(--gold-light)', letterSpacing: '0.4px', flexShrink: 0 }}>
+                  <div className={compact ? 'gear-block-optcode' : undefined} style={{ fontSize: '13px', fontWeight: 700, color: 'var(--gold-light)', letterSpacing: '0.4px', flexShrink: 0 }}>
                     {optionCode}
                   </div>
                 )}
                 <div
                   title={`전용장비: ${exclusiveSummary}`}
                   style={{
-                    marginLeft: 'auto', flex: '0 0 auto', maxWidth: '100%', fontSize: '11.5px', fontWeight: 900, color: 'var(--accent-cyan)',
+                    marginLeft: 'auto', flex: '0 0 auto', maxWidth: '100%', fontSize: '11.5px', fontWeight: 700, color: 'var(--accent-cyan)',
                     whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
                   }}
                 >
@@ -120,7 +121,7 @@ export default function SettingOverviewModal({
                 </div>
               </div>
             ) : optionCode && (
-              <div className={compact ? 'gear-block-optcode' : undefined} style={{ fontSize: '13px', fontWeight: 900, color: 'var(--gold-light)', letterSpacing: '0.4px' }}>
+              <div className={compact ? 'gear-block-optcode' : undefined} style={{ fontSize: '13px', fontWeight: 700, color: 'var(--gold-light)', letterSpacing: '0.4px' }}>
                 {optionCode}
               </div>
             )}
@@ -147,18 +148,17 @@ export default function SettingOverviewModal({
         <div className={compact ? 'gear-block-slots' : undefined} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
           {slots.map(slot => (
             <div key={slot.label} className={compact ? 'gear-block-slot' : undefined} style={{
-              background: 'rgba(0,0,0,0.35)', border: '1px solid var(--border-subtle)',
+              background: 'rgba(255,255,255,0.045)',
               borderRadius: '8px', padding: compact ? '6px' : '8px', textAlign: 'center'
             }}>
-              <div className={compact ? 'gear-block-slot-label' : undefined} style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: 800, marginBottom: '3px' }}>{slot.label}</div>
-              <div className={compact ? 'gear-block-slot-value' : undefined} style={{ fontSize: '12px', fontWeight: 900, color: toneColor[slot.tone], lineHeight: 1.3 }}>{slot.value}</div>
+              <div className={compact ? 'gear-block-slot-label' : undefined} style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: 700, marginBottom: '3px' }}>{slot.label}</div>
+              <div className={compact ? 'gear-block-slot-value' : undefined} style={{ fontSize: '12px', fontWeight: 700, color: toneColor[slot.tone], lineHeight: 1.3 }}>{slot.value}</div>
             </div>
           ))}
         </div>
 
         <div style={{
-          background: 'rgba(0,0,0,0.35)', border: '1px solid var(--border-subtle)',
-          borderRadius: '8px', padding: compact ? '6px 8px' : '8px 10px',
+          borderTop: '1px solid rgba(255,255,255,0.08)', padding: compact ? '8px 8px 0' : '10px 10px 0',
           display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
           textAlign: 'center'
         }}>
@@ -184,8 +184,8 @@ export default function SettingOverviewModal({
           ) : (<>
           <img src={acc.iconUrl} alt="" style={{ width: '28px', height: '28px', objectFit: 'contain', flexShrink: 0 }} />
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: '10px', color: 'var(--gold-light)', fontWeight: 800 }}>장신구</div>
-            <div style={{ fontSize: '13px', fontWeight: 900, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{ringLabel(acc)}</div>
+            <div style={{ fontSize: '10px', color: 'var(--gold-light)', fontWeight: 700 }}>장신구</div>
+            <div style={{ fontSize: '13px', fontWeight: 700, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{ringLabel(acc)}</div>
           </div>
           </>)}
         </div>
@@ -208,7 +208,7 @@ export default function SettingOverviewModal({
       );
     }
 
-    const name = h.name ? h.name.replace('(각성)', '') : '';
+    const name = heroLabel(h.name);
 
     return (
       <div key={idx} className="deck-hero-slot">
@@ -324,7 +324,7 @@ export default function SettingOverviewModal({
   const renderOverviewNoteItems = () => overviewNoteList.map((note, idx) => (
     <div key={`${note.label || 'note'}_${idx}`}>
       {!overviewNoteSingle && note.label && note.label !== '메모' && (
-        <div style={{ fontSize: '12px', fontWeight: 800, color: '#fff', marginBottom: '4px' }}>{note.label}</div>
+        <div style={{ fontSize: '12px', fontWeight: 700, color: '#fff', marginBottom: '4px' }}>{note.label}</div>
       )}
       <div style={{ fontSize: '13.5px', color: '#e2e8f0', whiteSpace: 'pre-line', lineHeight: 1.55, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{note.text}</div>
     </div>
@@ -432,14 +432,14 @@ export default function SettingOverviewModal({
                         )}
                         <div
                           className={`speed-order-chip${ignored ? ' is-off' : ''}`}
-                          title={name}
-                          aria-label={ignored ? `${name} · 속공 제외` : `${idx + 1}순위 ${name}`}
+                          title={heroLabel(name)}
+                          aria-label={ignored ? `${heroLabel(name)} · 속공 제외` : `${idx + 1}순위 ${heroLabel(name)}`}
                         >
                           <span className="speed-order-num">{ignored ? '제외' : idx + 1}</span>
                           <div className="speed-order-face">
                             <HeroPortraitCard hero={h} showStars={false} showRole={false} showName={false} />
                           </div>
-                          <strong>{name}</strong>
+                          <strong>{heroLabel(name)}</strong>
                         </div>
                       </Fragment>
                     );
@@ -465,7 +465,7 @@ export default function SettingOverviewModal({
               <Icon name="gearShield" size={14} /> 전원 장비 · 세팅 디테일
             </div>
             {filledInspectHeroes.length === 0 ? (
-              <div style={{ padding: '24px 16px', textAlign: 'center', color: 'var(--text-muted)', fontWeight: 800, fontSize: '14px' }}>
+              <div style={{ padding: '24px 16px', textAlign: 'center', color: 'var(--text-muted)', fontWeight: 700, fontSize: '14px' }}>
                 배치된 영웅이 없습니다.
               </div>
             ) : (

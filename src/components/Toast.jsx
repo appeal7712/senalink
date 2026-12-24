@@ -36,7 +36,7 @@ export default function ToastContainer() {
     }}>
       {items.map((item) => (
         <div key={item.id} style={{
-          padding: '12px 20px', borderRadius: 12, fontSize: 13, fontWeight: 800,
+          padding: '12px 20px', borderRadius: 12, fontSize: 13, fontWeight: 700,
           color: '#fff', textAlign: 'center', pointerEvents: 'auto',
           background: item.type === 'error' ? 'rgba(239,68,68,0.92)'
             : item.type === 'success' ? 'rgba(34,197,94,0.92)'

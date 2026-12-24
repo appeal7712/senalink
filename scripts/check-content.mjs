@@ -51,7 +51,7 @@ try {
     /* 1. 영웅 데이터 */
     const portrait = h.portraitUrl && path.join(root, 'public', decodeURI(h.portraitUrl));
     if (!portrait || !fs.existsSync(portrait)) note('data', `${name}: 초상화 파일 없음 (${h.portraitUrl || 'portraitUrl 비어 있음'})`, name);
-    if (!['offensive', 'magic', 'defensive', 'support', 'universal'].includes(h.role)) note('data', `${name}: 역할(role) 이상 「${h.role}」`, name);
+    if (!['offensive', 'magic', 'defensive', 'support', 'universal', 'chaos'].includes(h.role)) note('data', `${name}: 역할(role) 이상 「${h.role}」`, name);
     if (!['physical', 'magic'].includes(h.attackType)) note('data', `${name}: 공격 타입(attackType) 이상 「${h.attackType}」 — 전력 비교 물리 · 마법 줄에서 빠짐`, name);
     if (!h.group || !h.category) note('data', `${name}: 소속(group) · 분류(category) 비어 있음 — 목록 정렬 §12.1`, name);
     if (!gearMeta[h.id]) note('data', `${name}: 전용장비 아이콘 없음 (exclusiveGearMeta.generated.json)`, name);

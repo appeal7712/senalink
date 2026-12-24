@@ -1,6 +1,6 @@
 import Icon from './icons/Icon';
 
-/** 상단 메뉴 카드 — 스타일은 styles/hoverGate.css */
+/** 상단 메뉴 카드 — 스타일은 styles/hoverGate.css. */
 export default function HoverGateCard({ icon, iconSize = 26, title, desc, on = false, soon = false, className = '', ...buttonProps }) {
   return (
     <button

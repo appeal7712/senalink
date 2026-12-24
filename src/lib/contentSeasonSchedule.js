@@ -10,6 +10,13 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
 const WEEKDAY = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
 
+/** 미리보기 전용 — `?season=2027-01-10T12:00`(KST)으로 열면 그 시각의 시즌으로 봄 (배포본에서는 무시) */
+const PREVIEW_AT = import.meta.env?.DEV && typeof window !== 'undefined'
+  ? Date.parse(`${new URLSearchParams(window.location.search).get('season')}:00+09:00`)
+  : NaN;
+
+export const seasonNowMs = () => (Number.isNaN(PREVIEW_AT) ? Date.now() : PREVIEW_AT);
+
 /** @returns {{ year, month, day, hour, minute, second, weekday }} weekday: 0=Sun … 6=Sat (KST) */
 export function getKstParts(date = new Date()) {
   const fmt = new Intl.DateTimeFormat('en-US', {
@@ -237,8 +244,8 @@ const ADVANCED_ARENA_SEASON_MODES = {
   },
   noAccessory: {
     icon: '/images/content-season/season-rule/mode-no-accessory.png',
-    title: '장신구 금지',
-    desc: '',
+    title: '장신구 금지 모드',
+    desc: '장신구를 사용할 수 없습니다.',
   },
   heroBan: {
     icon: '/images/content-season/season-rule/mode-hero-ban.png',
@@ -252,7 +259,7 @@ const ADVANCED_ARENA_SEASON_MODES = {
   },
 };
 
-const CURRENT_ADVANCED_ARENA_MODE = 'legendSpecialBan';
+const CURRENT_ADVANCED_ARENA_MODE = 'noAccessory';
 
 function advancedArenaSeasonRule() {
   return ADVANCED_ARENA_SEASON_MODES[CURRENT_ADVANCED_ARENA_MODE] || ADVANCED_ARENA_SEASON_MODES.normal;

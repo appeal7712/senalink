@@ -25,7 +25,7 @@ export default class AppErrorBoundary extends Component {
           padding: 32, fontFamily: 'sans-serif',
         }}
       >
-        <p style={{ fontSize: 18, fontWeight: 800, marginBottom: 12 }}>
+        <p style={{ fontSize: 18, fontWeight: 700, marginBottom: 12 }}>
           일시적인 오류가 났습니다
         </p>
         <p style={{ color: '#94a3b8', lineHeight: 1.5, marginBottom: 16 }}>
@@ -42,7 +42,7 @@ export default class AppErrorBoundary extends Component {
           onClick={() => window.location.reload()}
           style={{
             marginTop: 16, padding: '10px 16px', borderRadius: 8,
-            border: 'none', fontWeight: 800, cursor: 'pointer',
+            border: 'none', fontWeight: 700, cursor: 'pointer',
           }}
         >
           새로고침

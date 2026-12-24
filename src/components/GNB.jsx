@@ -15,6 +15,7 @@ export default function GNB({ activeTab, setActiveTab }) {
   ];
 
   return (
+    <>
     <header className="gnb-header">
       <div className="gnb-inner">
         <div className="gnb-brand" onClick={() => setActiveTab(PAGE.MAIN)}>
@@ -42,5 +43,22 @@ export default function GNB({ activeTab, setActiveTab }) {
         </div>
       </div>
     </header>
+
+    {/* 휴대폰 · 태블릿: 메뉴는 엄지가 닿는 아래에 (mobile.css, ≤980) */}
+    <nav className="app-tabbar" aria-label="메뉴">
+      {menuItems.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          className={`app-tabbar-item${activeTab === item.id ? ' is-on' : ''}`}
+          aria-current={activeTab === item.id ? 'page' : undefined}
+          onClick={() => setActiveTab(item.id)}
+        >
+          <Icon name={item.icon} size={22} />
+          <span>{item.label}</span>
+        </button>
+      ))}
+    </nav>
+    </>
   );
 }

@@ -29,10 +29,11 @@ const ROLE_LABEL = {
 
 const inputStyle = {
   width: '100%', padding: '10px 12px', background: '#07090e', border: '1px solid var(--border-gold)',
-  color: '#fff', borderRadius: '8px', fontSize: '13px', fontWeight: 800, boxSizing: 'border-box'
+  color: '#fff', borderRadius: '8px', fontSize: '13px', fontWeight: 700, boxSizing: 'border-box'
 };
 
-export default function LoungeHubHeader() {
+/** compact — 휴대폰에서 공략 탭을 볼 때 길드 이름 한 줄만 (mobile.css) */
+export default function LoungeHubHeader({ compact = false }) {
   const {
     activeLounge, me, myRole, isMaster, isAdmin, isSuperAdmin, canManageMembers, canAppointAdmin,
     leaveLounge, updateHubSettings, regenerateInviteCode,
@@ -64,7 +65,7 @@ export default function LoungeHubHeader() {
 
   return (
     <>
-      <div className="luxury-panel hub-header">
+      <div className={`hub-header${compact ? ' is-compact' : ''}`}>
         <div className="hub-header-main">
           <div className="hub-header-identity">
             <div className="glass-avatar">
@@ -73,18 +74,15 @@ export default function LoungeHubHeader() {
             <div className="hub-header-copy">
               <div className="hub-header-name-row">
                 <h2>{activeLounge.name}</h2>
-                <span className="kind-pill kind-pill--sm" style={{ background: affiliation?.color || '#3dce9a' }}>
-                  {affiliation?.label || '길드'}
-                </span>
               </div>
               <div className="hub-header-meta">
-                {ROLE_LABEL[myRole] || myRole} · {activeLounge.members.length}/{maxMembers}명
+                {affiliation?.label || '길드'} · {ROLE_LABEL[myRole] || myRole} · {activeLounge.members.length}/{maxMembers}명
                 {masterNickname ? ` · 마스터 ${masterNickname}` : ''}
               </div>
               {tagLabels.length > 0 && (
                 <div className="hub-header-tags">
                   {tagLabels.map(t => (
-                    <span key={t} className="glass-badge" style={{ padding: '4px 10px', fontSize: 11 }}>{t}</span>
+                    <span key={t}>{t}</span>
                   ))}
                 </div>
               )}
@@ -102,12 +100,12 @@ export default function LoungeHubHeader() {
 
           <div className="hub-header-actions">
             {canManageMembers && (
-              <ActionBtn icon="hubMembers" label="길드원 관리" onClick={() => setMembersOpen(true)} tone="cyan" />
+              <ActionBtn icon="hubMembers" label="길드원 관리" onClick={() => setMembersOpen(true)} />
             )}
             {!isAllianceGuestView ? (
               <>
-                <ActionBtn icon="copy" label="코드 복사" onClick={copyCode} tone="muted" />
-                <ActionBtn icon="copy" label="링크 복사" onClick={copyLink} tone="cyan" />
+                <ActionBtn icon="copy" label="코드 복사" onClick={copyCode} />
+                <ActionBtn icon="copy" label="링크 복사" onClick={copyLink} />
               </>
             ) : null}
             {isAdmin && (
@@ -172,22 +170,10 @@ export default function LoungeHubHeader() {
   );
 }
 
-function ActionBtn({ icon, label, onClick, tone = 'gold' }) {
-  const tones = {
-    gold: { bg: 'rgba(255,255,255,0.08)', border: 'rgba(255,255,255,0.14)', color: '#fff' },
-    cyan: { bg: 'rgba(255,255,255,0.06)', border: 'rgba(255,255,255,0.12)', color: '#fff' },
-    muted: { bg: 'rgba(255,255,255,0.04)', border: 'rgba(255,255,255,0.14)', color: '#fff' },
-    red: { bg: 'rgba(239,68,68,0.12)', border: 'rgba(239,68,68,0.4)', color: '#fca5a5' },
-  }[tone];
+function ActionBtn({ icon, label, onClick }) {
   return (
-    <button type="button" onClick={onClick} className="hub-action-btn"
-      style={{
-        display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
-        padding: '8px 12px', borderRadius: '999px', cursor: 'pointer', fontWeight: 600, fontSize: '12px',
-        background: tones.bg, border: `1px solid ${tones.border}`, color: tones.color,
-        whiteSpace: 'nowrap', flexShrink: 0,
-      }}>
-      <Icon name={icon} size={13} color={tones.color} /> {label}
+    <button type="button" onClick={onClick} className="btn-quiet hub-action-btn">
+      <Icon name={icon} size={13} /> {label}
     </button>
   );
 }
@@ -330,7 +316,7 @@ function HubSettingsModal({ onClose, lounge, isMaster, isAdmin, updateHubSetting
                       border: active ? '1px solid transparent' : '1px solid rgba(255,255,255,0.12)',
                       color: active ? '#161616' : 'var(--text-muted)',
                       display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px',
-                      fontSize: '10px', fontWeight: 800
+                      fontSize: '10px', fontWeight: 700
                     }}>
                     <Icon name={e.id} size={20} color={active ? '#161616' : 'var(--text-muted)'} />
                     {e.label}
@@ -378,7 +364,7 @@ function HubSettingsModal({ onClose, lounge, isMaster, isAdmin, updateHubSetting
                 return (
                   <button key={t.id} type="button" onClick={() => toggleTag(t.id)}
                     style={{
-                      padding: '6px 10px', borderRadius: '999px', cursor: 'pointer', fontSize: '11px', fontWeight: 900,
+                      padding: '6px 10px', borderRadius: '999px', cursor: 'pointer', fontSize: '11px', fontWeight: 700,
                       background: active ? 'rgba(255,255,255,0.86)' : 'rgba(255,255,255,0.06)',
                       border: active ? '1px solid transparent' : '1px solid rgba(255,255,255,0.12)',
                       color: active ? '#161616' : 'var(--text-muted)'
@@ -400,7 +386,7 @@ function HubSettingsModal({ onClose, lounge, isMaster, isAdmin, updateHubSetting
         </>
       )}
 
-      {error && <div style={{ color: '#fca5a5', fontSize: '13px', fontWeight: 800 }}>{error}</div>}
+      {error && <div style={{ color: '#fca5a5', fontSize: '13px', fontWeight: 700 }}>{error}</div>}
 
       <button type="button" onClick={save} className="btn-ops" style={{ padding: '12px', justifyContent: 'center', fontSize: '14px' }}>
         <Icon name="save" size={14} /> 저장
@@ -498,13 +484,13 @@ function HubMembersModal({
     <ModalShell title="길드원 관리" onClose={onClose} wide>
       <div style={{ marginBottom: '4px' }}>
         <div style={{ fontSize: '12px', color: '#fff', fontWeight: 700 }}>
-          {lounge.members.length}/{maxMembers}명 · 관리자 {lounge.members.filter(m => m.role === 'master' || m.role === 'admin').length}/{maxAdmins}
+          {lounge.members.length}/{maxMembers}명 · 관리자 {lounge.members.filter(m => m.role === 'admin').length}/{maxAdmins}
           <span style={{ marginLeft: '10px', fontSize: '11px', fontWeight: 600, color: 'rgba(255,255,255,0.65)' }}>
-            마스터 = 전체 권한 · 관리자 = 공지·추방·점수 (위임·다른 관리자 추방 불가)
+            마스터 = 전체 권한 · 관리자 = 공지·추방·점수·길드전 오더 (위임·다른 관리자 추방 불가)
           </span>
         </div>
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '60vh', overflowY: 'auto' }}>
+      <div style={{ maxHeight: '60vh', overflowY: 'auto' }}>
         {sorted.map(m => {
           const showTransfer = canAppointAdmin && m.id !== me.id && m.role !== 'master';
           const showAppoint = canAppointAdmin && m.role === 'member';
@@ -512,33 +498,20 @@ function HubMembersModal({
           const showKick = canManageMembers && m.id !== me.id && m.role !== 'master';
           const hasActions = showTransfer || showAppoint || showRevoke || showKick;
           return (
-            <div key={m.id} className="glass-inset" style={{
-              display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px',
-              padding: '12px', textAlign: 'center',
-            }}>
-              <div style={{
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                gap: '8px 10px', flexWrap: 'wrap',
-              }}>
-                <strong style={{ color: '#fff', fontSize: '14px' }}>{m.nickname}</strong>
-                <span style={{
-                  fontSize: '11px', fontWeight: 900, padding: '3px 8px', borderRadius: '999px',
-                  background: m.role === 'master' ? 'var(--gold-primary)' : m.role === 'admin' ? 'rgba(56,189,248,0.2)' : 'rgba(255,255,255,0.08)',
-                  color: m.role === 'master' ? '#000' : m.role === 'admin' ? '#7dd3fc' : '#fff',
-                  display: 'inline-flex', alignItems: 'center', gap: '5px',
-                }}>
+            <div key={m.id} className="hub-member-row">
+              <div className="hub-member-row-info">
+                <strong>{m.nickname}</strong>
+                <span className={`hub-member-row-role is-${m.role}`}>
                   {hubRoleIconName(m.role) ? <Icon name={hubRoleIconName(m.role)} size={13} /> : null}
                   {ROLE_LABEL[m.role]}
                 </span>
-                <span style={{ fontSize: '11px', color: '#fff' }}>
-                  {m.googleEmail || m.googleName || `입장 ${formatJoinedAt(m.joinedAt)}`}
-                </span>
-                <span style={{ fontSize: '11px', color: '#fff' }}>
-                  {m.googleEmail || m.googleName ? `입장 ${formatJoinedAt(m.joinedAt)} · ` : ''}{formatLastActive(m.lastActiveAt)}
-                </span>
+                <small>
+                  {m.googleEmail || m.googleName ? `${m.googleEmail || m.googleName} · ` : ''}
+                  입장 {formatJoinedAt(m.joinedAt)} · {formatLastActive(m.lastActiveAt)}
+                </small>
               </div>
               {hasActions && (
-                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', justifyContent: 'center' }}>
+                <div className="hub-member-row-actions">
                   {showTransfer && (
                     <MiniBtn onClick={() => onTransfer(m.id, m.nickname)} label="마스터 위임" tone="gold" />
                   )}
@@ -600,7 +573,7 @@ function MiniBtn({ onClick, label, tone }) {
   }[tone] || {};
   return (
     <button type="button" onClick={onClick}
-      style={{ padding: '5px 10px', fontSize: '11px', fontWeight: 900, borderRadius: '7px', cursor: 'pointer', ...styles }}>
+      style={{ padding: '5px 10px', fontSize: '11px', fontWeight: 700, borderRadius: '7px', cursor: 'pointer', ...styles }}>
       {label}
     </button>
   );

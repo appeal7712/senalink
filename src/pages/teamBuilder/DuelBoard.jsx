@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { UI_IMAGE_ICONS } from '../../data/uiIcons';
 import { fmtFxValue } from '../../lib/teamBuilderAnalysis';
 import { FxIcon, GiverFace, MiniHero } from './TeamBuilderParts';
+import { heroLabel } from '../../lib/heroName';
 
 /* ───────────── 맞대결 요약 (duelSummary) ───────────── */
 
@@ -23,7 +24,7 @@ const duelSign = (value) => (Math.round(value) > 0 ? 'is-plus' : Math.round(valu
  * `list` = 엔진 `heroes.ours | theirs`(영웅마다 { name, total, items })
  */
 function duelHeadline(list) {
-  const totals = list.map((h) => ({ name: h.name, v: Math.round(h.total) }));
+  const totals = list.map((h) => ({ name: heroLabel(h.name), key: h.name, v: Math.round(h.total) }));
   const count = new Map();
   for (const t of totals) if (t.v) count.set(t.v, (count.get(t.v) || 0) + 1);
   if (!count.size) return { value: 0, dots: null };
@@ -38,7 +39,7 @@ function DuelDots({ dots }) {
   if (!dots) return null;
   return (
     <span className="tb-duel-dots" title={dots.map((d) => `${d.name} ${duelFmt(d.v)}`).join(' · ')}>
-      {dots.map((d) => <i key={d.name} className={`tb-duel-dot is-${d.kind} ${duelSign(d.v) || 'is-zero'}`} />)}
+      {dots.map((d) => <i key={d.key || d.name} className={`tb-duel-dot is-${d.kind} ${duelSign(d.v) || 'is-zero'}`} />)}
     </span>
   );
 }
@@ -145,7 +146,7 @@ function DuelSide({ k, list, lines, slots, totalsRow, none, only, resolveHero })
               {e.turns ? <i className="tb-duel-turn" title="전투 시작 시 이 턴 동안만 — 턴이 지나면 빠져요">{e.turns}턴</i> : null}
               <span className="tb-duel-fx-recv">
                 {list.map((h) => (
-                  <span key={h.name} className={`tb-duel-fx-face${e.got.has(h.name) ? '' : ' is-off'}`} title={`${h.name} ${e.got.has(h.name) ? '받음' : '못 받음'}`}>
+                  <span key={h.name} className={`tb-duel-fx-face${e.got.has(h.name) ? '' : ' is-off'}`} title={`${heroLabel(h.name)} ${e.got.has(h.name) ? '받음' : '못 받음'}`}>
                     <MiniHero hero={resolveHero(h.name)} size={22} />
                   </span>
                 ))}
@@ -170,7 +171,7 @@ function DuelSide({ k, list, lines, slots, totalsRow, none, only, resolveHero })
               <span key={key} className={`tb-duel-total ${isNone ? 'is-none is-zero' : duelSign(key) || 'is-zero'}`}>
                 <span className="tb-duel-total-faces">
                   {list.filter((h) => names.has(h.name)).map((h) => (
-                    <span key={h.name} className="tb-duel-total-face" title={isNone ? `${h.name} 받는 효과 없음` : h.name}>
+                    <span key={h.name} className="tb-duel-total-face" title={isNone ? `${heroLabel(h.name)} 받는 효과 없음` : heroLabel(h.name)}>
                       <MiniHero hero={resolveHero(h.name)} size={22} />
                     </span>
                   ))}
@@ -225,7 +226,7 @@ function DuelRow({ s, resolveHero, index }) {
           {s.mirror ? (
             <div className="tb-duel-mirror">
               <MiniHero hero={resolveHero(s.mirror.name)} size={18} />
-              {s.mirror.name}끼리 — 우리 <b className={duelSign(s.mirror.ours)}>{duelFmt(s.mirror.ours)}</b> · 상대 <b className={duelSign(s.mirror.theirs)}>{duelFmt(s.mirror.theirs)}</b>
+              {heroLabel(s.mirror.name)}끼리 — 우리 <b className={duelSign(s.mirror.ours)}>{duelFmt(s.mirror.ours)}</b> · 상대 <b className={duelSign(s.mirror.theirs)}>{duelFmt(s.mirror.theirs)}</b>
             </div>
           ) : null}
           <div className="tb-duel-sides is-aligned" style={{ gridTemplateRows: `repeat(${sideRows}, auto)` }}>

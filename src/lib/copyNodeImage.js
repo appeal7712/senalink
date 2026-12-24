@@ -404,7 +404,7 @@ export async function captureNodePng(node) {
 
     const blob = await toBlob(clone, {
       pixelRatio,
-      backgroundColor: '#141311',
+      backgroundColor: '#171d31',
       filter: skipCapture,
       fontEmbedCSS: fontEmbed,
       skipFonts: !fontEmbed,
@@ -497,7 +497,7 @@ export async function downloadNodePng(node, filename = 'tierlist.png') {
     const height = Math.max(clone.scrollHeight, clone.offsetHeight, 1);
     const blob = await toBlob(clone, {
       pixelRatio: capturePixelRatio(),
-      backgroundColor: '#141311',
+      backgroundColor: '#171d31',
       filter: skipCapture,
       fontEmbedCSS: fontEmbed,
       skipFonts: !fontEmbed,

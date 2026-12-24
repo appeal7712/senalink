@@ -239,7 +239,7 @@ export default function AllianceModal({ onClose }) {
             ) : null}
           </div>
 
-          <h4 style={{ margin: 0, fontSize: 13, fontWeight: 900, color: '#fff' }}>
+          <h4 style={{ margin: 0, fontSize: 13, fontWeight: 700, color: '#fff' }}>
             연결된 길드 ({allianceGuests.length}/{maxAllianceGuests})
           </h4>
           {allianceGuests.length === 0 ? (
@@ -257,7 +257,7 @@ export default function AllianceModal({ onClose }) {
                     background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)',
                   }}
                 >
-                  <span style={{ fontSize: 13, fontWeight: 800, color: '#fff' }}>{g.guestName || g.id}</span>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: '#fff' }}>{g.guestName || g.id}</span>
                   {isAdmin ? (
                     <button
                       type="button"
@@ -333,10 +333,10 @@ export default function AllianceModal({ onClose }) {
               textAlign: 'center',
             }}
           >
-            <div style={{ fontSize: 11, fontWeight: 800, color: 'rgba(255,255,255,0.55)', letterSpacing: '0.04em' }}>
+            <div style={{ fontSize: 11, fontWeight: 700, color: 'rgba(255,255,255,0.55)', letterSpacing: '0.04em' }}>
               연결된 1군
             </div>
-            <div style={{ marginTop: 4, fontSize: 17, fontWeight: 900, color: '#fff', lineHeight: 1.35 }}>
+            <div style={{ marginTop: 4, fontSize: 17, fontWeight: 700, color: '#fff', lineHeight: 1.35 }}>
               1군 : {hostName}
             </div>
           </div>
@@ -380,13 +380,13 @@ export default function AllianceModal({ onClose }) {
         <>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <button type="button" style={pathCardStyle(path === 'host')} onClick={() => setPath('host')} disabled={busy}>
-              <span style={{ fontSize: 14, fontWeight: 900 }}>1군 · 코드 발급</span>
+              <span style={{ fontSize: 14, fontWeight: 700 }}>1군 · 코드 발급</span>
               <span style={{ fontSize: 12, fontWeight: 700, color: 'rgba(255,255,255,0.7)', lineHeight: 1.4 }}>
                 공략을 공유할 본진. 연합 코드를 만들어 2군에 알려줍니다.
               </span>
             </button>
             <button type="button" style={pathCardStyle(path === 'guest')} onClick={() => setPath('guest')} disabled={busy}>
-              <span style={{ fontSize: 14, fontWeight: 900 }}>2군 · 코드 입력</span>
+              <span style={{ fontSize: 14, fontWeight: 700 }}>2군 · 코드 입력</span>
               <span style={{ fontSize: 12, fontWeight: 700, color: 'rgba(255,255,255,0.7)', lineHeight: 1.4 }}>
                 1군이 준 연합 코드로 연결해, 1군 허브를 읽기 전용으로 봅니다.
               </span>
@@ -415,7 +415,7 @@ export default function AllianceModal({ onClose }) {
           {path === 'guest' ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <span style={{ fontSize: 12, fontWeight: 800, color: '#fff' }}>1군이 준 연합 코드</span>
+                <span style={{ fontSize: 12, fontWeight: 700, color: '#fff' }}>1군이 준 연합 코드</span>
                 <input
                   value={joinCode}
                   onChange={(e) => setJoinCode(e.target.value)}

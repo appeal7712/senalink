@@ -11,8 +11,8 @@
 
 .pet-dex-toolbar-title {
   font-size: 18px;
-  font-weight: 900;
-  color: var(--gold-primary);
+  font-weight: 700;
+  color: #fff;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -21,7 +21,8 @@
 
 .pet-dex-toolbar-title span {
   font-size: 13px;
-  color: #e2e8f0;
+  color: var(--text-muted);
+  font-weight: 400;
 }
 
 .pet-dex-rarity {
@@ -30,7 +31,6 @@
   padding: 3px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .pet-dex-rarity button {
@@ -38,7 +38,7 @@
   background: transparent;
   color: #cbd5e1;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   padding: 6px 14px;
   border-radius: 999px;
   cursor: pointer;
@@ -73,30 +73,20 @@
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   padding: 16px;
   border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  /* `all: unset`이 luxury-panel 유리 배경까지 지워서 — 영웅 도감 판과 같은 반투명 유리로 다시 */
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  /* `all: unset`이 luxury-panel 배경까지 지워서 다시 */
   position: relative;
   background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  box-shadow: var(--shadow-main);
-  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  transition: background 0.16s ease, border-color 0.16s ease;
 }
 
 .pet-dex-card:hover,
 .pet-dex-card:focus-visible {
-  transform: translateY(-2px);
-  border-color: rgba(250, 204, 21, 0.55);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(250, 204, 21, 0.18) inset;
-}
-
-.pet-dex-card.is-R:hover,
-.pet-dex-card.is-R:focus-visible {
-  border-color: rgba(167, 139, 250, 0.6);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(167, 139, 250, 0.2) inset;
+  background: var(--glass-bg-hover);
+  border-color: rgba(255, 255, 255, 0.24);
 }
 
 .pet-dex-card-head,
@@ -137,7 +127,7 @@
 
 .pet-dex-name {
   font-size: 18px;
-  font-weight: 900;
+  font-weight: 700;
   color: #fff;
   white-space: nowrap;
   overflow: hidden;
@@ -150,43 +140,33 @@
 
 .pet-dex-sub {
   font-size: 12px;
-  font-weight: 700;
-  color: #cbd5e1;
+  font-weight: 400;
+  color: var(--text-muted);
 }
 
 .pet-dex-badges {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 3px;
+  gap: 10px;
+  margin-top: 1px;
 }
 
 .pet-dex-badge {
-  font-size: 11px;
-  font-weight: 800;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.08);
-  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.55);
 }
 
 .pet-dex-badge.is-L {
   color: #fde68a;
-  border-color: rgba(250, 204, 21, 0.45);
-  background: rgba(250, 204, 21, 0.12);
 }
 
 .pet-dex-badge.is-R {
   color: #ddd6fe;
-  border-color: rgba(167, 139, 250, 0.5);
-  background: rgba(139, 92, 246, 0.16);
 }
 
 .pet-dex-badge.is-soon {
   color: #fecaca;
-  border-color: rgba(248, 113, 113, 0.5);
-  background: rgba(239, 68, 68, 0.14);
 }
 
 .pet-dex-skill {
@@ -221,8 +201,8 @@
 
 .pet-dex-skill-name {
   font-size: 14px;
-  font-weight: 900;
-  color: #7dd3fc;
+  font-weight: 600;
+  color: #fff;
 }
 
 .pet-dex-skill.is-lg .pet-dex-skill-name {
@@ -232,13 +212,11 @@
 .pet-dex-fx {
   list-style: none;
   margin: 0;
-  padding: 8px 10px;
+  padding: 10px 0 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .pet-dex-fx li,
@@ -268,7 +246,7 @@
 
 .pet-dex-fx-name {
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 500;
   color: #f8fafc;
   min-width: 0;
   flex: 1;
@@ -279,23 +257,17 @@
 
 .pet-dex-val {
   flex-shrink: 0;
-  font-size: 12px;
-  font-weight: 900;
-  padding: 2px 8px;
-  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
   line-height: 18px;
 }
 
 .pet-dex-val.is-buff {
-  color: #bbf7d0;
-  background: rgba(34, 197, 94, 0.2);
-  border: 1px solid rgba(74, 222, 128, 0.45);
+  color: #86e5b1;
 }
 
 .pet-dex-val.is-debuff {
-  color: #e9d5ff;
-  background: rgba(147, 51, 234, 0.22);
-  border: 1px solid rgba(192, 132, 252, 0.5);
+  color: #d0b0ff;
 }
 
 .pet-dex-empty {
@@ -332,6 +304,9 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 4px 0;
 }
 
 .pet-dex-stats > div {
@@ -340,20 +315,20 @@
   align-items: center;
   gap: 2px;
   padding: 8px 4px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0;
+  background: none;
+  border: none;
 }
 
 .pet-dex-stats span {
-  font-size: 11px;
-  font-weight: 700;
-  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-muted);
 }
 
 .pet-dex-stats strong {
   font-size: 16px;
-  font-weight: 900;
+  font-weight: 700;
   color: #fff;
 }
 
@@ -361,30 +336,25 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 14px;
-  border-radius: 14px;
-  background: var(--glass-inset, rgba(255, 255, 255, 0.06));
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 0;
+  background: none;
+  border: none;
 }
 
 .pet-dex-passive {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.pet-dex-passive.is-enemy {
-  border-color: rgba(192, 132, 252, 0.3);
+  padding: 12px 0 0;
+  background: none;
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .pet-dex-target {
   flex-shrink: 0;
-  font-size: 11px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 500;
   color: #fde68a;
 }
 
@@ -394,7 +364,7 @@
 
 .pet-dex-sentence {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 400;
   color: #e2e8f0;
   line-height: 1.55;
 }
@@ -415,20 +385,19 @@
 }
 
 .pet-dex-levels span {
-  font-size: 10px;
-  font-weight: 700;
-  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-muted);
 }
 
 .pet-dex-levels strong {
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 700;
   color: #f8fafc;
 }
 
 .pet-dex-levels > div.is-max {
-  background: rgba(250, 204, 21, 0.14);
-  box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.4) inset;
+  background: rgba(240, 193, 75, 0.14);
 }
 
 .pet-dex-levels > div.is-max strong {
@@ -482,10 +451,6 @@
   .pet-dex-skill-name,
   .pet-dex-fx-name {
     font-size: 12px;
-  }
-
-  .pet-dex-fx {
-    padding: 6px 8px;
   }
 
   .pet-dex-fx img {

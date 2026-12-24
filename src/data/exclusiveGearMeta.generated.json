@@ -486,5 +486,9 @@
   "기드온": {
     "heroName": "기드온",
     "iconUrl": "/images/기드온/exclusive-gear.png"
+  },
+  "태오_혼돈형": {
+    "heroName": "태오(혼돈형)",
+    "iconUrl": "/images/태오_혼돈형/exclusive-gear.png"
   }
 }

@@ -15,6 +15,7 @@ import { arenaTierById, arenaTierColor } from '../../data/arenaTiers';
 import { COMMUNITY_ARENA_KINDS, communityContentAccent, communitySkillMode } from '../../data/communityCatalog';
 import { pets } from '../../data/pets';
 import { heroes } from '../../data/heroes';
+import { heroLabel } from '../../lib/heroName';
 
 function resolveHeroByName(name) {
   if (!name || !String(name).trim()) return null;
@@ -57,7 +58,7 @@ export default function CommunityGuideCard({
   const heroNames = guide.heroNames || [];
   const otherDetail = typeof guide.otherDetail === 'string' ? guide.otherDetail.trim() : '';
   const useCollapse = !!collapsible;
-  const updatedDate = formatUpdateAtDisplay(guide.updatedAt).split('|')[0];
+  const updatedDate = formatUpdateAtDisplay(guide.updatedAt).split(' ')[0];
 
   const actions = (
     <div className="community-pvp-card-actions" onClick={(e) => e.stopPropagation()}>
@@ -106,7 +107,6 @@ export default function CommunityGuideCard({
         {!useCollapse && (
           <div
             className={`build-title-strip${!isPvpLayout ? ' build-title-strip--pve' : ''}`}
-            style={{ borderLeft: `3px solid ${tierAccent}` }}
           >
             {isPvpLayout ? (
               <div style={{ minWidth: 0, flex: '1 1 180px' }}>
@@ -115,7 +115,7 @@ export default function CommunityGuideCard({
                   {arenaKindLabel && (
                     <span style={{
                       display: 'inline-flex', alignItems: 'center', gap: 5,
-                      fontSize: 11, fontWeight: 800, padding: '3px 8px', borderRadius: 999,
+                      fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 999,
                       background: 'rgba(255,255,255,0.08)', color: '#e2e8f0',
                     }}>
                       {guide.arenaKind === 'advanced' ? (
@@ -127,7 +127,7 @@ export default function CommunityGuideCard({
                     </span>
                   )}
                   {tier && (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 900, color: '#fff' }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 700, color: '#fff' }}>
                       <img src={tier.iconUrl} alt="" style={{ width: 18, height: 18 }} />
                       {tier.label}
                     </span>
@@ -199,8 +199,7 @@ export default function CommunityGuideCard({
         className={`luxury-panel build-panel${!isPvpLayout ? ' build-panel--pve' : ''}`}
         style={!isPvpLayout ? {
           '--guide-accent': tierAccent,
-          boxShadow: `inset 4px 0 0 ${tierAccent}`,
-        } : { boxShadow: `inset 3px 0 0 ${tierAccent}` }}
+        } : undefined}
       >
         {expandedBody}
       </div>
@@ -210,7 +209,6 @@ export default function CommunityGuideCard({
   return (
     <div
       className={`luxury-panel community-pvp-card${!isPvpLayout ? ' community-pve-collapse-card' : ''}${expanded ? ' is-expanded' : ''}`}
-      style={{ boxShadow: `inset 3px 0 0 ${tierAccent}` }}
     >
       <div
         className={`community-pvp-card-head${expanded ? ' is-on' : ''}`}
@@ -259,7 +257,7 @@ export default function CommunityGuideCard({
                       <div className="community-pvp-card-hero-face">
                         {h ? <HeroPortraitCard hero={h} showStars showRole showName={false} /> : null}
                       </div>
-                      <span className="community-pvp-card-hero-name">{String(name).replace('(각성)', '').trim()}</span>
+                      <span className="community-pvp-card-hero-name">{heroLabel(name)}</span>
                     </div>
                   );
                 })}

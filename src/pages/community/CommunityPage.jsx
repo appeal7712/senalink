@@ -25,11 +25,10 @@ export default function CommunityPage() {
 
   return (
     <div className="container fade-in community-page">
-      <div className="luxury-panel community-hero">
-        <div className="community-hero-intro">
-          <span className="ops-tag" style={{ marginBottom: 12 }}>Community Hub</span>
-          <h1 className="community-hero-title">공용 허브</h1>
-          <p className="community-hero-copy">
+      <div className="community-hero">
+        <div className="page-head">
+          <h1>공용 허브</h1>
+          <p>
             PvP는 누구나 덱을 공유할 수 있고, PvE·티어리스트는 운영진이 관리합니다.
             <br />
             나만의 덱을 공유해 보세요!

@@ -35,7 +35,7 @@
 }
 .speed-order-num {
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 700;
   min-width: 1.3em;
   padding: 3px 6px;
   border-radius: 7px;
@@ -68,7 +68,7 @@
   width: 0;
   min-width: 0;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   color: #fff;
   line-height: 1.25;
   text-align: center;
@@ -139,29 +139,25 @@
   flex: 0 1 auto;
   max-width: min(360px, 100%);
   min-width: 0;
-  padding: 6px 12px;
-  border-radius: 12px;
-  background: var(--glass-bg);
+  padding: 0;
+  background: none;
   backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  border: none;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   color: #fff;
   letter-spacing: -0.02em;
   line-height: 1.3;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.65);
 }
 .setting-overview-head-title-label {
   flex-shrink: 0;
   color: rgba(255, 255, 255, 0.72);
-  font-weight: 800;
+  font-weight: 700;
 }
 .setting-overview-head-title-sep {
   flex-shrink: 0;
   color: rgba(255, 255, 255, 0.45);
-  font-weight: 800;
+  font-weight: 700;
 }
 .setting-overview-head-title-value {
   min-width: 0;
@@ -169,7 +165,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--gold-light, #f0c14b);
-  font-weight: 900;
+  font-weight: 700;
 }
 .setting-overview-head-close {
   margin-left: auto;
@@ -191,7 +187,7 @@
   gap: 6px;
   padding: 10px 12px;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   color: #161616;
   background: #f0c14b;
   border: none;
@@ -201,10 +197,8 @@
   outline-offset: 4px;
   user-select: none;
   touch-action: manipulation;
-  transform: translateY(-4px);
-  box-shadow:
-    0 2px 0 0 rgba(0, 0, 0, 0.25),
-    0 4px 0 0 #a16207;
+  transform: none;
+  box-shadow: none;
   transition:
     transform 600ms cubic-bezier(.3, .7, .4, 1),
     filter 250ms,
@@ -216,10 +210,8 @@
 
 .btn-share-setting:hover {
   filter: brightness(110%);
-  transform: translateY(-6px);
-  box-shadow:
-    0 4px 0 0 rgba(0, 0, 0, 0.25),
-    0 6px 0 0 #a16207;
+  transform: none;
+  box-shadow: none;
   transition:
     transform 250ms cubic-bezier(.3, .7, .4, 1.5),
     filter 250ms,
@@ -227,10 +219,8 @@
 }
 
 .btn-share-setting:active {
-  transform: translateY(-2px);
-  box-shadow:
-    0 1px 0 0 rgba(0, 0, 0, 0.25),
-    0 2px 0 0 #a16207;
+  transform: none;
+  box-shadow: none;
   transition: transform 34ms, box-shadow 34ms;
 }
 
@@ -309,7 +299,10 @@
   flex-wrap: nowrap !important;
 }
 
+/* 주요 동작은 공유 하나 — 닫기는 조용하게 */
 .setting-overview-actions .btn-ops {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
   flex: 1;
 }
 
@@ -324,10 +317,10 @@
 }
 
 .setting-overview-section {
-  background: var(--glass-inset);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  border-radius: 12px;
-  padding: 8px 10px;
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 6px 2px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -389,7 +382,7 @@
 
 .setting-overview-deck-label {
   font-size: 15px;
-  font-weight: 900;
+  font-weight: 700;
   color: #fff;
   text-align: center;
   flex-shrink: 0;
@@ -411,7 +404,6 @@
   background: transparent;
   border: none;
   backdrop-filter: none;
-  -webkit-backdrop-filter: none;
   overflow: hidden;
 }
 
@@ -570,7 +562,7 @@
   align-items: center;
   gap: 6px;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.3;
   letter-spacing: 0.04em;
   color: var(--gw-tone-text, #9bd8f5);
@@ -587,7 +579,7 @@
 .setting-overview-trio-deck-title {
   min-width: 0;
   font-size: 12.5px;
-  font-weight: 900;
+  font-weight: 700;
   color: #fff;
   white-space: nowrap;
   overflow: hidden;
@@ -770,7 +762,7 @@
 }
 .setting-overview-memo-title {
   font-size: 12.5px;
-  font-weight: 900;
+  font-weight: 700;
   color: #fff;
   white-space: nowrap;
 }
@@ -881,10 +873,10 @@
 }
 
 .gear-detail-box {
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid var(--border-subtle);
+  background: none;
+  border: none;
   border-radius: 8px;
-  padding: 8px 10px;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -893,7 +885,7 @@
 
 .gear-detail-label {
   font-size: 11.5px;
-  font-weight: 900;
+  font-weight: 700;
   color: var(--gold-light);
   display: flex;
   align-items: center;
@@ -903,7 +895,7 @@
 
 .gear-detail-body {
   font-size: 12.5px;
-  font-weight: 800;
+  font-weight: 700;
   color: #f8fafc;
   line-height: 1.5;
   height: 4.5em;

@@ -1,11 +1,12 @@
 const { initializeApp } = require('firebase-admin/app');
-const { getFirestore } = require('firebase-admin/firestore');
+const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 const { getStorage } = require('firebase-admin/storage');
-const { onDocumentCreated, onDocumentDeleted } = require('firebase-functions/v2/firestore');
+const { onDocumentCreated, onDocumentDeleted, onDocumentWritten } = require('firebase-functions/v2/firestore');
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { logger } = require('firebase-functions');
 const couponSync = require('./couponSync');
+const { updateGwMeta } = require('./gwMeta');
 
 initializeApp();
 
@@ -14,7 +15,7 @@ const HUB_IDLE_DAYS = 100;
 const HUB_IDLE_MS = HUB_IDLE_DAYS * 24 * 60 * 60 * 1000;
 const MAX_HUB_MEMBERS = 30;
 const MAX_ALLIANCE_GUESTS = 3;
-const SUBCOLLECTIONS = ['members', 'history', 'notices', 'posts', 'scores', 'builds', 'allianceGuests'];
+const SUBCOLLECTIONS = ['members', 'history', 'notices', 'posts', 'scores', 'builds', 'allianceGuests', 'gwOrders', 'gwResults', 'gwStats'];
 
 const ONE_HUB_MSG = '이미 길드 허브에 소속되어 있습니다. 다른 허브로 가려면 먼저 현재 허브에서 나가 주세요.';
 const NEED_NICKNAME_MSG = '먼저 마이페이지에서 닉네임을 설정해 주세요.';
@@ -261,6 +262,51 @@ exports.onHubHistoryCreated = onDocumentCreated(
     } catch (err) {
       logger.warn('lastActivityAt bump failed', hubId, err);
     }
+  },
+);
+
+/**
+ * 길드전 공격 성공 · 실패 → hubs/{hubId}/gwStats/main 덱별 합계.
+ * 문서의 applied(이미 센 칸 목록)와 지금 값을 비교해 차이만 더하므로, 이벤트가 두 번 와도 두 번 세지 않음.
+ */
+exports.onGwResultWritten = onDocumentWritten(
+  { document: 'hubs/{hubId}/gwResults/{resultId}', region: REGION },
+  async (event) => {
+    if (!event.data?.after?.exists) return;
+    const ref = event.data.after.ref;
+    const statsRef = db.doc(`hubs/${event.params.hubId}/gwStats/main`);
+    await db.runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      if (!snap.exists) return;
+      const data = snap.data();
+      // counters[덱] 아래에서 이 기록이 차지하는 칸들: win · lose · why.<이유> · notes
+      const cells = (result, reason, noted) => (result === 'win' || result === 'lose'
+        ? [result, ...(result === 'lose' && reason ? [`why.${reason}`] : []), ...(noted ? ['notes'] : [])]
+        : []);
+      const want = cells(data.result, data.reason, data.shared === true);
+      const was = Array.isArray(data.applied) ? data.applied : [];
+      const diff = {};
+      was.filter((c) => !want.includes(c)).forEach((c) => { diff[c] = -1; });
+      want.filter((c) => !was.includes(c)).forEach((c) => { diff[c] = 1; });
+      if (!Object.keys(diff).length) return;
+      const patch = {};
+      Object.entries(diff).forEach(([cell, n]) => {
+        const [head, sub] = cell.split('.');
+        if (sub) patch[head] = { ...patch[head], [sub]: FieldValue.increment(n) };
+        else patch[head] = FieldValue.increment(n);
+      });
+      tx.set(statsRef, { counters: { [data.key]: patch }, updatedAt: nowIso() }, { merge: true });
+      tx.update(ref, { applied: want });
+    });
+  },
+);
+
+/** 메인 「길드전 공격 덱」 통계 — 전투가 끝나는 02:00 뒤 하루 한 번. 자세한 규칙은 gwMeta.js */
+exports.updateGwMeta = onSchedule(
+  { schedule: '30 2 * * *', timeZone: 'Asia/Seoul', region: REGION, retryCount: 3, timeoutSeconds: 300, memory: '512MiB' },
+  async () => {
+    const count = await updateGwMeta(db);
+    logger.info('gwMeta updated', { count });
   },
 );
 

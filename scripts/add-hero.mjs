@@ -33,25 +33,31 @@ if (!query) {
   process.exit(1);
 }
 
-const ROLE = { 공격형: 'offensive', 마법형: 'magic', 방어형: 'defensive', 지원형: 'support', 만능형: 'universal' };
+const ROLE = { 공격형: 'offensive', 마법형: 'magic', 방어형: 'defensive', 지원형: 'support', 만능형: 'universal', 혼돈형: 'chaos' };
 const CATEGORY = { '스페셜 영웅': 'special', 일반영웅: 'normal', '일반 영웅': 'normal', '아스드 대륙': 'asgard', '아이사 대륙': 'aisha', 기타: 'other' };
 const TYPE = {
   Normal: ['normal', 'basic_attack', ''],
   Active1: ['active1', 'active', 'upper'],
   Active2: ['active2', 'active', 'down'],
+  /* 변신 · 강화된 스킬 — 원래 스킬 바로 뒤 + 방향 없음 = 도감 「전환 스킬」 칸(HeroDB layoutSkills) */
+  Active1_Enhanced: ['active1_enhanced', 'active', ''],
+  Active2_Enhanced: ['active2_enhanced', 'active', ''],
   Passive: ['passive', 'passive', ''],
   Awakening: ['awakening', 'awaken_skill', 'awaken'],
 };
 
+/** 스킬 폴더 이름은 보통 skills, 「스킬」로 둔 폴더(레이첼)도 있음 */
+const skillDirOf = (dir) => ['skills', '스킬'].map((n) => path.join(dir, n)).find((d) => fs.existsSync(d));
+
 function findFolder(q) {
   const direct = path.isAbsolute(q) ? q : path.join(HERO_ROOT, q);
-  if (fs.existsSync(path.join(direct, 'skills'))) return direct;
+  if (skillDirOf(direct)) return direct;
   const hits = [];
   const walk = (dir, depth) => {
     for (const d of fs.readdirSync(dir, { withFileTypes: true })) {
       if (!d.isDirectory()) continue;
       const full = path.join(dir, d.name);
-      if (d.name.startsWith(`${q}(`) && fs.existsSync(path.join(full, 'skills'))) hits.push(full);
+      if (d.name.startsWith(`${q}(`) && skillDirOf(full)) hits.push(full);
       else if (depth < 3) walk(full, depth + 1);
     }
   };
@@ -66,29 +72,40 @@ function findFolder(q) {
 const folder = findFolder(query);
 const rel = path.relative(HERO_ROOT, folder).split(path.sep);
 const folderName = rel[rel.length - 1];
-const name = folderName.replace(/\((공격형|마법형|방어형|지원형|만능형|각성)\)/g, '').trim();
-const roleKr = (folderName.match(/\((공격형|마법형|방어형|지원형|만능형)\)/) || [])[1];
+const baseName = folderName.replace(/\((공격형|마법형|방어형|지원형|만능형|혼돈형|각성)\)/g, '').trim();
+const roleKr = (folderName.match(/\((공격형|마법형|방어형|지원형|만능형|혼돈형)\)/) || [])[1];
 const isAwakened = folderName.includes('(각성)');
 const category = CATEGORY[rel[0]] || 'normal';
 const collab = category === 'other' ? (rel[1].match(/\((.+)\)/) || [])[1] : null;
 const group = collab || (rel.length > 2 ? rel[1].replace('(물음표네개)', '????') : '');
 
-const skillDir = path.join(folder, 'skills');
+const skillDir = skillDirOf(folder);
 const jsonFile = fs.readdirSync(skillDir).find((f) => f.endsWith('.json'));
 if (!jsonFile) throw new Error(`${skillDir} 에 스킬 json이 없음`);
 const asset = JSON.parse(fs.readFileSync(path.join(skillDir, jsonFile), 'utf8'));
 
 const rawData = fs.readFileSync(DATA, 'utf8');
 const heroes = JSON.parse(rawData);
+/* 이격(이름은 같고 소속 · 역할이 둘 다 다른 영웅 — 태오 · 혼돈형 태오)은 따로 등록: 이름 「태오(혼돈형)」 · id 「태오_혼돈형」. 화면엔 heroLabel()로 「태오」 */
+const variantName = `${baseName}(${roleKr})`;
+const sameName = heroes.find((h) => h.name === baseName);
+const isVariant = heroes.some((h) => h.name === variantName)
+  || !!(sameName && roleKr && sameName.group !== group && sameName.role !== ROLE[roleKr]);
+const name = isVariant ? variantName : baseName;
 const prev = heroes.find((h) => h.name === name);
-const id = prev?.id || (collab ? `collab_${name.replace(/\s+/g, '')}` : name);
+const id = prev?.id || (collab ? `collab_${name.replace(/\s+/g, '')}` : isVariant ? `${baseName}_${roleKr}` : name);
 
 const describe = (effects) => effects.map((e) => `[${e.target}]\n${e.details.join('\n')}`).join('\n\n');
 const allDetails = asset.skills.flatMap((s) => (s.effects || []).flatMap((e) => e.details || [])).join('\n');
 const physical = (allDetails.match(/물리 공격력/g) || []).length;
 const magic = (allDetails.match(/마법 공격력/g) || []).length;
 
-const skills = asset.skills.map((s) => {
+/* 「_Enhanced」 스킬은 JSON 어디에 있든 원래 스킬 바로 뒤로 */
+const enhancedOf = (s) => asset.skills.filter((x) => x.type === `${s.type}_Enhanced`);
+const ordered = asset.skills.filter((s) => !String(s.type).endsWith('_Enhanced')).flatMap((s) => [s, ...enhancedOf(s)]);
+if (ordered.length !== asset.skills.length) throw new Error('원래 스킬이 없는 _Enhanced 스킬이 있음');
+
+const skills = ordered.map((s) => {
   if (!TYPE[s.type]) throw new Error(`알 수 없는 스킬 type: ${s.type} (${s.name})`);
   const [suffix, type, direction] = TYPE[s.type];
   const old = prev?.skills.find((x) => x.name === s.name) || prev?.skills.find((x) => x.id === `${id}_${suffix}`);
@@ -161,8 +178,8 @@ writeJson(DATA, heroes, rawData);
 
 /* ── 이미지 (PIL) ── */
 const pngs = fs.readdirSync(folder).filter((f) => f.toLowerCase().endsWith('.png'));
-const portrait = pngs.find((f) => f.includes('초상화'));
 const gear = pngs.find((f) => f.endsWith('_전용장비.png')) || pngs.find((f) => f.startsWith('Tex_ItemIcon_'));
+const portrait = pngs.find((f) => f.includes('초상화')) || pngs.find((f) => f !== gear && f.startsWith(`${baseName}(`));
 const pub = path.join(ROOT, 'public/images', id);
 fs.mkdirSync(path.join(pub, 'skills'), { recursive: true });
 for (const f of fs.readdirSync(skillDir).filter((x) => x.toLowerCase().endsWith('.png'))) fs.copyFileSync(path.join(skillDir, f), path.join(pub, 'skills', f));

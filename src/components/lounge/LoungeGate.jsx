@@ -10,7 +10,7 @@ import ModalScrim from '../ModalScrim';
 
 const inputStyle = {
   width: '100%', padding: '11px 12px', background: '#07090e', border: '1px solid var(--border-gold)',
-  color: '#fff', borderRadius: '8px', fontSize: '14px', fontWeight: 800, boxSizing: 'border-box'
+  color: '#fff', borderRadius: '8px', fontSize: '14px', fontWeight: 700, boxSizing: 'border-box'
 };
 
 function readInviteHint() {
@@ -74,8 +74,7 @@ export function LoungeLanding() {
         alignItems: 'center',
         flexDirection: 'column'
       }}>
-        <span className="ops-tag">Guild Hub</span>
-        <h1 className="hero-headline" style={{ margin: '18px 0 12px' }}>길드 허브</h1>
+        <h1 className="hero-headline" style={{ margin: '0 0 12px' }}>길드 허브</h1>
         {queryCode && useGoogleAuth && !authUser ? (
           <p className="hero-subhead" style={{ margin: '0 auto 20px' }}>
             초대받은 길드에 들어가려면 구글 로그인이 필요합니다.
@@ -92,24 +91,24 @@ export function LoungeLanding() {
           <div style={{
             marginBottom: '18px', padding: '10px 14px', borderRadius: 12,
             background: 'rgba(56,189,248,0.12)', border: '1px solid rgba(56,189,248,0.35)',
-            fontSize: 13, fontWeight: 800, color: '#7dd3fc',
+            fontSize: 13, fontWeight: 700, color: '#7dd3fc',
           }}>
             초대 코드 · {queryCode}
           </div>
         )}
         {usingEmulators && (
-          <div style={{ marginBottom: '14px', fontSize: '12px', color: 'var(--gold-light)', fontWeight: 800 }}>
+          <div style={{ marginBottom: '14px', fontSize: '12px', color: 'var(--gold-light)', fontWeight: 700 }}>
             로컬 연습장 · 구글 없이 허브를 만들어 화면만 보면 됩니다. 라이브 길드 데이터와는 별개입니다.
           </div>
         )}
         {!authReady && (
-          <div style={{ marginBottom: '14px', fontSize: '13px', color: '#fff', fontWeight: 800 }}>연결 준비 중…</div>
+          <div style={{ marginBottom: '14px', fontSize: '13px', color: '#fff', fontWeight: 700 }}>연결 준비 중…</div>
         )}
         {bootError && (
-          <div style={{ marginBottom: '14px', fontSize: '13px', color: '#fca5a5', fontWeight: 800 }}>{bootError}</div>
+          <div style={{ marginBottom: '14px', fontSize: '13px', color: '#fca5a5', fontWeight: 700 }}>{bootError}</div>
         )}
         {loginError && (
-          <div style={{ marginBottom: '14px', fontSize: '13px', color: '#fca5a5', fontWeight: 800 }}>{loginError}</div>
+          <div style={{ marginBottom: '14px', fontSize: '13px', color: '#fca5a5', fontWeight: 700 }}>{loginError}</div>
         )}
 
         {useGoogleAuth && !authUser ? (
@@ -120,12 +119,12 @@ export function LoungeLanding() {
         ) : (
           <>
             {useGoogleAuth && authUser && (
-              <div style={{ fontSize: '13px', color: '#fff', fontWeight: 800, marginBottom: '16px' }}>
+              <div style={{ fontSize: '13px', color: '#fff', fontWeight: 700, marginBottom: '16px' }}>
                 {authUser.displayName || '계정'} · {authUser.email || '구글 로그인됨'}
                 <button type="button" onClick={() => { void signOutAccount(); }}
                   style={{
                     marginLeft: '10px', background: 'none', border: 'none', color: '#fff',
-                    cursor: 'pointer', fontWeight: 800, fontSize: '12px', textDecoration: 'underline'
+                    cursor: 'pointer', fontWeight: 700, fontSize: '12px', textDecoration: 'underline'
                   }}>
                   로그아웃
                 </button>
@@ -252,7 +251,7 @@ export function LoungeCreateModal({ onClose, onCreated }) {
         color: '#fff', display: 'flex', flexDirection: 'column', gap: '14px'
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 900, display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Icon name="fortress" size={17} color="var(--gold-primary)" /> 허브 생성
           </h3>
           <button type="button" onClick={onClose} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer' }}><Icon name="closeBtn" size={18} /></button>
@@ -288,7 +287,7 @@ export function LoungeCreateModal({ onClose, onCreated }) {
               return (
                 <button key={t.id} type="button" onClick={() => toggleTag(t.id)}
                   style={{
-                    padding: '8px 12px', borderRadius: '999px', cursor: 'pointer', fontWeight: 900, fontSize: '12.5px',
+                    padding: '8px 12px', borderRadius: '999px', cursor: 'pointer', fontWeight: 700, fontSize: '12.5px',
                     border: active ? '1.5px solid var(--gold-primary)' : '1px solid var(--border-subtle)',
                     background: active ? 'rgba(212,175,55,0.2)' : 'rgba(255,255,255,0.04)',
                     color: active ? 'var(--gold-light)' : '#fff'
@@ -310,7 +309,7 @@ export function LoungeCreateModal({ onClose, onCreated }) {
             : `구글 계정은 허브 하나에만 소속됩니다. 길드 기록이 ${HUB_IDLE_DAYS}일 동안 없으면 이 허브는 삭제됩니다.`}
         </p>
 
-        {error && <div style={{ color: '#fca5a5', fontSize: '13px', fontWeight: 800 }}>{error}</div>}
+        {error && <div style={{ color: '#fca5a5', fontSize: '13px', fontWeight: 700 }}>{error}</div>}
 
         <button type="button" onClick={submit} disabled={busy} className="btn-ops" style={{ padding: '13px', fontSize: '15px', justifyContent: 'center' }}>
           {busy ? '생성 중…' : '허브 개설'}
@@ -355,7 +354,7 @@ export function LoungeJoinModal({ onClose, onJoined, initialCode = '' }) {
         color: '#fff', display: 'flex', flexDirection: 'column', gap: '14px'
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 900, display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Icon name="key" size={17} color="var(--accent-cyan)" /> 허브 입장
           </h3>
           <button type="button" onClick={onClose} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer' }}><Icon name="closeBtn" size={18} /></button>
@@ -377,11 +376,11 @@ export function LoungeJoinModal({ onClose, onJoined, initialCode = '' }) {
           <ProfileNicknameRow nickname={profile.nickname} />
         </Field>
 
-        {error && <div style={{ color: '#fca5a5', fontSize: '13px', fontWeight: 800 }}>{error}</div>}
+        {error && <div style={{ color: '#fca5a5', fontSize: '13px', fontWeight: 700 }}>{error}</div>}
 
         <button type="button" onClick={submit} disabled={busy}
           style={{
-            padding: '13px', fontSize: '15px', fontWeight: 900, border: 'none', borderRadius: '8px', cursor: busy ? 'wait' : 'pointer',
+            padding: '13px', fontSize: '15px', fontWeight: 700, border: 'none', borderRadius: '8px', cursor: busy ? 'wait' : 'pointer',
             background: 'linear-gradient(135deg, var(--accent-cyan), #0284c7)', color: '#04202b', opacity: busy ? 0.7 : 1
           }}>
           {busy ? '입장 중…' : '입장하기'}
@@ -394,7 +393,7 @@ export function LoungeJoinModal({ onClose, onJoined, initialCode = '' }) {
 function Field({ label, children }) {
   return (
     <div>
-      <div style={{ fontSize: '12px', color: '#fff', fontWeight: 800, marginBottom: '6px' }}>{label}</div>
+      <div style={{ fontSize: '12px', color: '#fff', fontWeight: 700, marginBottom: '6px' }}>{label}</div>
       {children}
     </div>
   );

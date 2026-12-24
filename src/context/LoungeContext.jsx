@@ -35,6 +35,7 @@ import { useSuperAdmin } from './SuperAdminContext';
 import { parseGuildRank, normalizeGuildwarLeague } from '../data/guildRanks';
 import { syncPublicGuild } from '../lib/publicGuilds';
 import { COL, MAX_ALLIANCE_GUESTS } from '../config/firestorePaths';
+import { onConfirmedDoc } from '../lib/confirmedDoc';
 import { isRateLimited } from '../lib/rateLimit';
 import { sanitizeText } from '../lib/sanitize';
 
@@ -360,7 +361,7 @@ export function LoungeProvider({ children }) {
       clearUserHubPointer(authUser.uid);
     };
 
-    unsubs.push(onSnapshot(doc(db, 'hubs', loungeId), (snap) => {
+    unsubs.push(onConfirmedDoc(doc(db, 'hubs', loungeId), (snap) => {
       if (deniedTimer) {
         window.clearTimeout(deniedTimer);
         deniedTimer = null;
@@ -1091,9 +1092,9 @@ export function LoungeProvider({ children }) {
     const target = members.find(m => m.id === memberId);
     if (!target) return;
     if (target.role === 'master') return;
-    const adminCount = members.filter(m => m.role === 'master' || m.role === 'admin').length;
+    const adminCount = members.filter(m => m.role === 'admin').length;
     if (target.role !== 'admin' && adminCount >= MAX_ADMINS) {
-      throw new Error(`관리자는 길드마스터 포함 최대 ${MAX_ADMINS}명입니다.`);
+      throw new Error(`관리자는 최대 ${MAX_ADMINS}명까지 임명할 수 있습니다.`);
     }
     await updateDoc(doc(db, 'hubs', loungeId, 'members', memberId), { role: 'admin' });
     await pushHistory(loungeId, me.nickname, 'appoint_admin', target.nickname, '관리자 임명');
@@ -1118,7 +1119,7 @@ export function LoungeProvider({ children }) {
     if (!target) throw new Error('대상 멤버를 찾을 수 없습니다.');
 
     const nextMyRole = (target.role === 'member'
-      && members.filter(m => m.role === 'master' || m.role === 'admin').length >= MAX_ADMINS)
+      && members.filter(m => m.role === 'admin').length >= MAX_ADMINS)
       ? 'member'
       : 'admin';
 

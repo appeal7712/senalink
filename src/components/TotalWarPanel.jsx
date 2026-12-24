@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import InGameDeckCard from './InGameDeckCard';
-import StrategyActionBar from './StrategyActionBar';
+import BossStage from './BossStage';
 import DeckLikeButton from './DeckLikeButton';
 import { AuthorMeta } from './PublicProfileModal';
 import { TOTALWAR_TIERS } from '../data/totalwarTiers';
@@ -26,39 +26,22 @@ export default function TotalWarPanel({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-      <div className="luxury-panel totalwar-tier-grid" style={{ padding: '10px' }}>
-        {TOTALWAR_TIERS.map(t => {
-          const isActive = activeTier === t.id;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              className="totalwar-tier-btn"
-              onClick={() => setActiveTier(t.id)}
-              style={{
-                border: isActive ? `2px solid ${t.color}` : '1px solid rgba(255,255,255,0.1)',
-                background: isActive ? `${t.color}22` : 'rgba(255,255,255,0.04)',
-                color: isActive ? '#fff' : 'var(--text-muted)',
-                boxShadow: isActive ? `0 0 16px ${t.color}55` : 'none',
-              }}
-            >
-              <span>{t.label}</span>
-              <img className="totalwar-tier-icon" src={t.iconUrl} alt="" />
-            </button>
-          );
-        })}
-      </div>
-
-      <StrategyActionBar
-        icon="totalwar"
-        title={`${tier.label} 등급 공략`}
-        hint={`${tier.deckCount}팀 편성 · 펫 · 장비 · 스킬 예약`}
+      <BossStage
+        label="등급"
+        artUrl={tier.iconUrl}
+        emblem
+        tone={tier.color}
+        title={`${tier.label} 등급`}
+        desc={`총력전 · ${tier.deckCount}팀 편성`}
+        tabs={TOTALWAR_TIERS.map((t) => ({ id: t.id, name: t.label, sub: `${t.deckCount}팀` }))}
+        value={activeTier}
+        onChange={setActiveTier}
         actionLabel="공략 추가"
         onAction={() => onCreate?.(activeTier, tier.deckCount)}
       />
 
       {builds.length === 0 && (
-        <div className="luxury-panel" style={{ padding: '40px', textAlign: 'center', color: '#fff', fontWeight: 700 }}>등록된 공략이 없습니다. 위 「공략 추가」로 등록해 보세요.</div>
+        <div className="list-empty">등록된 공략이 없습니다. 위 「공략 추가」로 등록해 보세요.</div>
       )}
 
       {builds.map(b => (

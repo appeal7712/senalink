@@ -12,7 +12,7 @@
   min-width: 0;
   overflow: hidden;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   color: #c084fc;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -97,7 +97,7 @@
   max-width: 100%;
   overflow: hidden;
   font-size: 17px;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1.2;
   color: #fff;
   text-overflow: ellipsis;
@@ -234,7 +234,7 @@
   gap: 6px;
   margin: 0;
   font-size: 15px;
-  font-weight: 900;
+  font-weight: 700;
   color: #fff;
 }
 
@@ -276,7 +276,7 @@
   background: rgba(255, 255, 255, 0.06);
   font: inherit;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   color: rgba(255, 255, 255, 0.85);
   cursor: pointer;
 }
@@ -345,7 +345,7 @@
   width: 100%;
   overflow: hidden;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   color: rgba(255, 255, 255, 0.85);
   text-align: center;
   text-overflow: ellipsis;
@@ -393,7 +393,7 @@
   width: 0;
   overflow: hidden;
   visibility: hidden;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .acc-pair-sizer > :first-child {
@@ -417,7 +417,7 @@
   flex-shrink: 0;
   padding: 0 3px;
   font-size: 14px;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1;
   color: #c084fc;
 }
@@ -437,7 +437,7 @@
 .acc-pair-name {
   overflow: hidden;
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 700;
   color: #fff;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -446,7 +446,7 @@
 .acc-pair-status {
   overflow: hidden;
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-muted);
   text-overflow: ellipsis;
   white-space: nowrap;

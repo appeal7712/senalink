@@ -5,6 +5,7 @@ import { TIER_POOL_ID, TIER_RANKS, emptyTierBoard } from '../../data/tierList';
 import { downloadNodePng } from '../../lib/copyNodeImage';
 import HeroPortraitCard from '../HeroPortraitCard';
 import Icon from '../icons/Icon';
+import { heroLabel } from '../../lib/heroName';
 
 const ROLE_FILTERS = [
   { id: 'all', label: '전체' },
@@ -13,10 +14,11 @@ const ROLE_FILTERS = [
   { id: 'defensive', label: ROLE_LABELS.defensive },
   { id: 'support', label: ROLE_LABELS.support },
   { id: 'universal', label: ROLE_LABELS.universal },
+  { id: 'chaos', label: ROLE_LABELS.chaos },
 ];
 
 function cleanName(hero) {
-  return String(hero?.name || '').replace('(각성)', '').trim();
+  return heroLabel(hero?.name);
 }
 
 function findHero(id) {
@@ -160,9 +162,8 @@ export default function TierListMaker() {
 
   return (
     <div className="tierlist">
-      <div className="luxury-panel tierlist-hero no-capture">
+      <div className="tierlist-hero no-capture">
         <div>
-          <div className="tierlist-eyebrow">1회용 캡처 도구</div>
           <h1>티어리스트 메이커</h1>
           <p>제목을 정하고 영웅을 배치한 뒤, 이미지로 다운로드하세요.</p>
         </div>

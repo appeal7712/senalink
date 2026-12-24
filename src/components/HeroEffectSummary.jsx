@@ -205,7 +205,7 @@ export default function HeroEffectSummary({ hero }) {
       <Section title="전설 장신구" tone="ring">
         <div className="hes-rings">
           {LEGEND_RINGS.map((k) => (
-            <span key={k} className={`hes-ring${s.rings[k] ? ' is-blocked' : ''}`} title={s.rings[k] ? `${k}의 반지 — 패시브에 ${k}${s.rings[k].source ? `(${s.rings[k].source})` : ''}이 있어 효과 없음` : `${k}의 반지 — 효과 있음`}>
+            <span key={k} className={`hes-ring${s.rings[k] ? ' is-blocked' : ''}`} title={s.rings[k] ? `${k}의 반지 — 패시브에 ${s.rings[k].by}${s.rings[k].source ? `(${s.rings[k].source})` : ''}이 있어 효과 없음` : `${k}의 반지 — 효과 있음`}>
               <img src={RING_ICON.get(k)} alt="" loading="lazy" />
               {s.rings[k] ? <i aria-hidden="true">✕</i> : null}
               <em>{k}</em>

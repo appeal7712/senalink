@@ -6,11 +6,14 @@ import { useSiteMain } from '../lib/siteMain';
 import { recordSiteVisitOnce, subscribeSiteVisitStats } from '../lib/siteVisitStats';
 import GuildRankBoard from './GuildRankBoard';
 import MetaDeckCarousel, { MetaDeckCard } from './MetaDeckCarousel';
+import GwMetaDecks from './GwMetaDecks';
 import ContentSeasonBadges from './ContentSeasonBadges';
+import { heroLabel } from '../lib/heroName';
+import { MAIN_HERO } from '../data/mainHero';
 
 const MetaDeckShare = lazy(() => import('./MetaDeckShare'));
 
-const ROLE_LABEL_KR = { offensive: '공격형', magic: '마법형', defensive: '방어형', support: '지원형', universal: '만능형' };
+const ROLE_LABEL_KR = { offensive: '공격형', magic: '마법형', defensive: '방어형', support: '지원형', universal: '만능형', chaos: '혼돈형' };
 
 /**
  * 공개 표시용 방문자 보정 — 오늘 n번째 방문자마다 날짜+순번으로 고정된 1 또는 2.
@@ -64,6 +67,8 @@ export default function PublicMainDashboard({ onNavigateToLounge, onNavigateToCo
 
   const todayBonus = visitBonus(visits.day, visits.dayCount);
 
+  const mainHero = resolveHeroByName(MAIN_HERO.name);
+
   if (!loaded) {
     return (
       <div className="container fade-in page-section" aria-busy="true">
@@ -78,9 +83,12 @@ export default function PublicMainDashboard({ onNavigateToLounge, onNavigateToCo
   }
 
   return (
-    <div className="container fade-in page-section">
-      <div className="luxury-panel hero-banner hero-banner--center">
-        <div className="hero-copy">
+    <div className="container fade-in page-section main-page">
+      <header className="boss-stage main-intro" style={{ '--tone': MAIN_HERO.tone }}>
+        <div className="boss-stage-art" aria-hidden>
+          <img src={`/images/main-hero/${MAIN_HERO.art}.webp`} alt="" draggable={false} />
+        </div>
+        <div>
           <h1 className="hero-lockup">
             <img
               className="hero-game-logo"
@@ -93,12 +101,8 @@ export default function PublicMainDashboard({ onNavigateToLounge, onNavigateToCo
           <p className="hero-subhead">
             {content.subhead}
           </p>
-          <p className="hero-visit-stats" aria-label="방문자 수">
-            오늘 방문자 {(visits.dayCount + todayBonus).toLocaleString('ko-KR')}
-            <span aria-hidden="true"> · </span>
-            전체 {(visits.total + todayBonus).toLocaleString('ko-KR')}
-          </p>
-
+        </div>
+        <div className="main-intro-side">
           <div className="hero-cta-row">
             <button type="button" className="btn-ops" onClick={onNavigateToLounge}>
               <Icon name="hub" size={16} color="#161616" /> 길드 허브
@@ -108,15 +112,21 @@ export default function PublicMainDashboard({ onNavigateToLounge, onNavigateToCo
             </button>
           </div>
         </div>
-      </div>
+        <div className="main-intro-foot">
+          <p className="main-intro-today">{MAIN_HERO.kind} <strong>{heroLabel(MAIN_HERO.name)}</strong> {ROLE_LABEL_KR[mainHero?.role] || ''}</p>
+          <p className="hero-visit-stats" aria-label="방문자 수">
+            오늘 방문자 {(visits.dayCount + todayBonus).toLocaleString('ko-KR')}, 전체 {(visits.total + todayBonus).toLocaleString('ko-KR')}
+          </p>
+        </div>
+      </header>
 
       <ContentSeasonBadges />
 
-      <div className="luxury-panel meta-deck-board">
-        <div className="meta-deck-board-head">
-          <h3 className="meta-deck-board-title">
-            <Icon name="metaDeck" size={19} /> 결투장 메타 덱
-          </h3>
+      <section className="main-section meta-deck-section">
+        <div className="main-section-head">
+          <h2 className="main-section-title">
+            결투장 메타 덱
+          </h2>
           <button type="button" className="meta-deck-share-btn" onClick={() => setShareOpen(true)}>
             <Icon name="share" size={14} /> 결투장 덱 공유하기
           </button>
@@ -129,21 +139,23 @@ export default function PublicMainDashboard({ onNavigateToLounge, onNavigateToCo
         </div>
 
         <MetaDeckCarousel decks={metaDecks} />
-      </div>
+      </section>
       {shareOpen ? (
         <Suspense fallback={null}>
           <MetaDeckShare onClose={() => setShareOpen(false)} />
         </Suspense>
       ) : null}
 
+      <GwMetaDecks />
+
       <GuildRankBoard />
 
       <div className="grid-2-responsive">
-        <div className="luxury-panel main-side-panel">
-          <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#fff', marginBottom: '8px', letterSpacing: '-0.03em', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Icon name="pvpPickRate" size={17} /> PVP 영웅 기용률 TOP 5
-          </h3>
-          <div className="rank-list">
+        <section className="main-section main-side">
+          <div className="main-section-head">
+            <h2 className="main-section-title">PvP 영웅 기용률 TOP 5</h2>
+          </div>
+          <div className="luxury-panel main-surface"><div className="rank-list">
             <div className="rank-head">
               <span>순위</span>
               <span>영웅</span>
@@ -158,7 +170,7 @@ export default function PublicMainDashboard({ onNavigateToLounge, onNavigateToCo
                     {i < 3 ? <Icon name={`pickRate${i + 1}`} size={30} /> : i + 1}
                   </span>
                   <div>
-                    <div className="rank-member-name">{h.name}</div>
+                    <div className="rank-member-name">{heroLabel(h.name)}</div>
                     <div className="rank-member-meta" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                       <img src={ROLE_ICONS[role]} alt="" style={{ width: 13, height: 13 }} />
                       {ROLE_LABEL_KR[role]}
@@ -170,14 +182,14 @@ export default function PublicMainDashboard({ onNavigateToLounge, onNavigateToCo
                 </div>
               );
             })}
-          </div>
-        </div>
+          </div></div>
+        </section>
 
-        <div className="luxury-panel main-side-panel">
-          <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#f6f3ee', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px', letterSpacing: '-0.03em', flexShrink: 0 }}>
-            <Icon name="news" size={17} /> 세나리 뉴스 & 패치 브리핑
-          </h3>
-          <div className="main-news-scroller">
+        <section className="main-section main-side main-side--news">
+          <div className="main-section-head">
+            <h2 className="main-section-title">세나리 뉴스 & 패치 브리핑</h2>
+          </div>
+          <div className="luxury-panel main-surface"><div className="main-news-scroller">
             {news.filter((n) => n.title).map((n) => {
               const url = n.url || n.link || '';
               const body = String(n.body || '').trim();
@@ -185,11 +197,8 @@ export default function PublicMainDashboard({ onNavigateToLounge, onNavigateToCo
                 <div key={n.id} className="main-news-card">
                   <div className="main-news-card-top">
                     <div style={{ minWidth: 0, flex: 1 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                        <span style={{ fontSize: '10px', background: 'rgba(236,232,224,0.12)', color: 'var(--gold-light)', padding: '3px 8px', fontWeight: 600, borderRadius: 999 }}>{n.tag || '라운지'}</span>
-                        {n.date ? <span style={{ fontSize: 11, fontWeight: 700, color: '#94a3b8' }}>{n.date}</span> : null}
-                      </div>
-                      <div style={{ fontSize: '13px', fontWeight: 800, color: '#fff', marginTop: '6px' }}>{n.title}</div>
+                      <div className="main-news-meta"><b>{n.tag || '라운지'}</b>{n.date}</div>
+                      <div className="main-news-title">{n.title}</div>
                     </div>
                     {url ? (
                       <a
@@ -209,8 +218,8 @@ export default function PublicMainDashboard({ onNavigateToLounge, onNavigateToCo
                 </div>
               );
             })}
-          </div>
-        </div>
+          </div></div>
+        </section>
       </div>
     </div>
   );

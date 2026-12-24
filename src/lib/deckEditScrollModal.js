@@ -4,14 +4,12 @@ import { useEffect } from 'react';
  * 덱 수정 모달 — PC 본문 통스크롤 레이아웃
  * 스타일: src/styles/deckEditScrollModal.css (PC min-width 981px only)
  *
- * kind 'arena' — 결투장·상급결투장 (2열 + 영웅)
- * kind 'pve'   — 길드 허브 공성전·강림원정대 · 공용 허브 PvE 공략 (3열 + 타임라인 + 영웅)
+ * kind 'arena' — 결투장·상급결투장 · 총력전 · 길드전 방어 (2열: 덱 | 작업 칸)
+ * kind 'pve'   — 길드 허브 공성전·강림원정대 · 공용 허브 PvE 공략 (3열: 덱 | 작업 칸 | 스킬 순서)
  */
 
 /** 내부 스크롤 허용 — 영웅 목록 + 스킬 순서 리스트(고정 높이) */
 const DECK_EDIT_INTERNAL_SCROLL_SELECTORS = [
-  '.arena-hero-grid',
-  '.pve-hero-grid',
   '.hero-grid-picker-grid',
   '.skill-timeline-scroller',
 ];
@@ -99,13 +97,11 @@ export const DECK_EDIT_SCROLL = {
   arenaModal: 'arena-body-scroll-modal',
   pveModal: 'pve-body-scroll-modal',
   scrollBody: 'deck-edit-scroll-body',
-  arenaHeroGrid: 'arena-hero-grid',
-  pveHeroGrid: 'pve-hero-grid',
 };
 
 /** @returns {'arena'|'pve'|null} */
 export function getDeckEditScrollKind(category) {
-  if (category === 'arena') return 'arena';
+  if (category === 'arena' || category === 'totalwar') return 'arena';
   if (category === 'siege' || category === 'expedition') return 'pve';
   return null;
 }
@@ -139,33 +135,3 @@ export function deckEditScrollGridBodyStyle(kind) {
     ...shared,
   };
 }
-
-export function deckEditScrollHeroGridClass(kind) {
-  if (kind === 'arena') {
-    return `editing-build-hero-grid ${DECK_EDIT_SCROLL.arenaHeroGrid}`;
-  }
-  if (kind === 'pve') {
-    return `editing-build-hero-grid ${DECK_EDIT_SCROLL.pveHeroGrid}`;
-  }
-  return 'editing-build-hero-grid';
-}
-
-/** 길드 인라인 영웅 그리드 경로 */
-export function deckEditScrollHeroGridStyle(kind) {
-  const grid = {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(62px, 1fr))',
-    gap: '6px',
-    overflowY: 'auto',
-    paddingRight: '4px',
-  };
-  if (kind === 'arena' || kind === 'pve') {
-    return grid;
-  }
-  return { minHeight: '168px', ...grid };
-}
-
-export function deckEditScrollUsesHeroGearPanel(kind) {
-  return kind === 'arena' || kind === 'pve';
-}
-

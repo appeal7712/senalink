@@ -60,8 +60,8 @@ export default function SiteFooter({ onNavigate }) {
                 </ul>
               </nav>
 
-              <nav className="site-footer-col" aria-label="Support">
-                <div className="site-footer-col-title">Support</div>
+              <nav className="site-footer-col" aria-label="문의">
+                <div className="site-footer-col-title">문의</div>
                 <ul className="site-footer-col-list">
                   <li>
                     <button
@@ -98,21 +98,17 @@ export default function SiteFooter({ onNavigate }) {
             </span>
             <div className="site-footer-meta">
               <span className="site-footer-version" title="패치 버전">{APP_VERSION_LABEL}</span>
-              <div className="site-footer-live">
-                <span
-                  className="site-footer-live-dot"
-                  style={{ background: usingEmulators ? '#8eb8c4' : '#8fbfa5' }}
-                />
-                <span>{usingEmulators ? 'Local' : 'Live'}</span>
-              </div>
+              {usingEmulators ? (
+                <div className="site-footer-live">
+                  <span className="site-footer-live-dot" style={{ background: '#8eb8c4' }} />
+                  <span>Local</span>
+                </div>
+              ) : null}
             </div>
           </div>
         </div>
       </div>
 
-      <div className="site-footer-peek" aria-hidden="true">
-        <span className="site-footer-peek-text">SENALINK</span>
-      </div>
     </footer>
   );
 }

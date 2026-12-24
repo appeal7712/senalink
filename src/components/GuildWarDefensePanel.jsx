@@ -1,34 +1,29 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from './icons/Icon';
 import { SKILL_RESERVE_ICON_SIZE } from '../lib/skillReserveIcon';
 import { SkillReservePlateIcon } from './icons/GameIconPlate';
 import HeroPortraitCard from './HeroPortraitCard';
 import InGameDeckCard from './InGameDeckCard';
-import HeroGearPanel, { emptyGearConfig } from './HeroGearPanel';
-import StrategyActionBar from './StrategyActionBar';
+import { emptyGearConfig } from './HeroGearPanel';
+import BossStage from './BossStage';
+import DeckEditPanel from './DeckEditPanel';
+import { useDeckEditView } from '../lib/deckEditView';
 import SkillReservationBoard from './SkillReservationBoard';
+import { dropHeroReservations } from '../lib/skillReservations';
 import PvpModeToggle, { PvpModeBadge } from './PvpModeToggle';
 import { ArenaDeckKindBadge, MetaDeckKindToggle, normalizeMetaDeckKind } from './ArenaDeckKind';
 import { pets } from '../data/pets';
-import { sortHeroesForList } from '../data/heroes';
-import HeroListFilterBar from './HeroListFilterBar';
-import { heroMatchesQuery } from '../lib/heroSearch';
 import { backdropDismissProps } from '../utils/backdropDismiss';
 import { useUnsavedGuard } from '../utils/unsavedGuard';
 import { closeOverlayFromUI, collapseOverlayHistory, pushOverlay } from '../utils/overlayHistory';
-import { setDeckDragData, startDeckPointerDrag, markDeckPointerDown, allowHtml5DeckDrag, markDeckHtml5DragStarted, shouldSuppressDeckClick, resetDeckDragState } from '../utils/deckDrag';
+import { resetDeckDragState } from '../utils/deckDrag';
 import ModalScrim from './ModalScrim';
 import DeckTierStars from './DeckTierStars';
 import { DeckEditDetailField, DeckEditField, DeckEditFields } from './DeckEditHeader';
-import {
-  deckEditScrollBodyWrapperProps,
-  deckEditScrollGridBodyStyle,
-  deckEditScrollHeroGridClass,
-  deckEditScrollHeroGridStyle,
-  deckEditScrollModalClassSuffix,
-  useDeckEditScrollWheelForward,
-} from '../lib/deckEditScrollModal';
+import { deckEditScrollBodyWrapperProps, deckEditScrollGridBodyStyle, deckEditScrollModalClassSuffix, useDeckEditScrollWheelForward } from '../lib/deckEditScrollModal';
+import { heroLabel } from '../lib/heroName';
+import { DEFENSE_NOS, defenseNoOf, firstEmptyNo, moveDefense } from '../lib/gwDefenseLines';
 
 const emptyHeroSlot = () => ({ primaryName: '', altText: '' });
 const emptySlots5 = () => [emptyHeroSlot(), emptyHeroSlot(), emptyHeroSlot(), emptyHeroSlot(), emptyHeroSlot()];
@@ -106,8 +101,6 @@ export default function GuildWarDefensePanel({ gwDefenses, setGwDefenses, guildR
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [form, setForm] = useState(null);
   const [slotIdx, setSlotIdx] = useState(0);
-  const [roleFilter, setRoleFilter] = useState('all');
-  const [heroQuery, setHeroQuery] = useState('');
   const [dragGhost, setDragGhost] = useState(null);
   const dragGhostRef = useRef(null);
 
@@ -131,10 +124,11 @@ export default function GuildWarDefensePanel({ gwDefenses, setGwDefenses, guildR
   const deckEditScrollBodyRef = useRef(null);
   useDeckEditScrollWheelForward(deckEditScrollBodyRef, isModalOpen && !!form);
 
-  const openCreate = () => {
+  const openCreate = (no) => {
     setForm({
       id: null,
       parentId: null,
+      defenseNo: no || firstEmptyNo(gwDefenses),
       title: '',
       tier: 3,
       formationId: 'protect',
@@ -143,7 +137,6 @@ export default function GuildWarDefensePanel({ gwDefenses, setGwDefenses, guildR
       ...emptySetting(),
     });
     setSlotIdx(0);
-    setHeroQuery('');
     setIsModalOpen(true);
   };
 
@@ -156,6 +149,7 @@ export default function GuildWarDefensePanel({ gwDefenses, setGwDefenses, guildR
     setForm({
       id: d.id,
       parentId: null,
+      defenseNo: defenseNoOf(d),
       title: d.title || '',
       tier: d.tier,
       formationId: normalizeFormationId(d.formationId),
@@ -170,7 +164,6 @@ export default function GuildWarDefensePanel({ gwDefenses, setGwDefenses, guildR
       heroGearConfigs: d.heroGearConfigs,
     });
     setSlotIdx(0);
-    setHeroQuery('');
     setIsModalOpen(true);
   };
 
@@ -186,7 +179,6 @@ export default function GuildWarDefensePanel({ gwDefenses, setGwDefenses, guildR
       ...emptySetting(),
     });
     setSlotIdx(0);
-    setHeroQuery('');
     setAltsOpenId(parentId);
     setIsModalOpen(true);
   };
@@ -214,12 +206,11 @@ export default function GuildWarDefensePanel({ gwDefenses, setGwDefenses, guildR
       heroGearConfigs: d.heroGearConfigs,
     });
     setSlotIdx(0);
-    setHeroQuery('');
     setIsModalOpen(true);
   };
 
   const defenseHistoryLabel = (slots, fallback = '방어 덱') => {
-    const names = (slots || []).map((s) => s?.primaryName).filter(Boolean);
+    const names = (slots || []).map((s) => heroLabel(s?.primaryName)).filter(Boolean);
     return names.length ? names.join('/') : fallback;
   };
 
@@ -294,6 +285,7 @@ export default function GuildWarDefensePanel({ gwDefenses, setGwDefenses, guildR
         return {
           ...rest,
           ...payload,
+          defenseNo: form.defenseNo,
           // 레거시 title: UI에서 뺐어도 Firestore·허브 문서에서 지우지 않음
           title: rest.title ?? '',
           altDecks: Array.isArray(rest.altDecks) ? rest.altDecks : [],
@@ -301,7 +293,7 @@ export default function GuildWarDefensePanel({ gwDefenses, setGwDefenses, guildR
       }));
       onBuildHistory?.('update_build', histLabel, '길드전 방어');
     } else {
-      const newEntry = { id: 'gwd_' + Date.now(), title: '', ...payload, altDecks: [] };
+      const newEntry = { id: 'gwd_' + Date.now(), title: '', ...payload, defenseNo: form.defenseNo, altDecks: [] };
       setGwDefenses(prev => [...prev, newEntry]);
       setExpandedId(newEntry.id);
       onBuildHistory?.('create_build', histLabel, '길드전 방어');
@@ -396,6 +388,22 @@ export default function GuildWarDefensePanel({ gwDefenses, setGwDefenses, guildR
     }
   };
 
+  /** 넣은 영웅 빼기 — 그 칸 장비 · 그 영웅 스킬 예약도 같이 비움 */
+  const removeHeroAt = (idx) => {
+    const removed = form?.heroSlots?.[idx]?.primaryName;
+    if (!removed) return;
+    const next = [...form.heroSlots];
+    next[idx] = emptyHeroSlot();
+    patchForm({
+      heroSlots: next,
+      heroGearConfigs: (form.heroGearConfigs || emptyGear5()).map((g, i) => (i === idx ? emptyGearConfig() : g)),
+      reservedSkills: next.some(s => s?.primaryName === removed)
+        ? form.reservedSkills
+        : dropHeroReservations(form.reservedSkills, removed),
+    });
+    setSlotIdx(idx);
+  };
+
   const pickHero = (name) => {
     if (!form) return;
     const next = [...form.heroSlots];
@@ -411,41 +419,64 @@ export default function GuildWarDefensePanel({ gwDefenses, setGwDefenses, guildR
     if (nextEmpty !== -1 && next.filter(s => s?.primaryName).length < 3) setSlotIdx(nextEmpty);
   };
 
-  const sortedDefenses = gwDefenses;
-
   const clearDefenseDropHighlight = () => {
-    document.querySelectorAll('.gw-defense-card.is-drop-target').forEach((el) => {
+    document.querySelectorAll('.gw-defense-card.is-drop-target, .gw-line.is-drop-target').forEach((el) => {
       el.classList.remove('is-drop-target');
     });
   };
 
-  const reorderDefenses = (fromId, toId) => {
-    if (!fromId || !toId || fromId === toId) return;
-    setGwDefenses((prev) => {
-      const list = [...prev];
-      const fromIdx = list.findIndex((d) => d.id === fromId);
-      const toIdx = list.findIndex((d) => d.id === toId);
-      if (fromIdx < 0 || toIdx < 0) return prev;
-      const [item] = list.splice(fromIdx, 1);
-      list.splice(toIdx, 0, item);
-      return list;
-    });
-    onBuildHistory?.('update_build', '방어 배치 순서', '길드전 방어');
+  /** 놓을 자리 — 덱 위면 그 덱 자리, 칸 빈 곳이면 그 칸 맨 뒤 */
+  const defenseDropAt = (el) => {
+    const card = el?.closest?.('.gw-defense-card');
+    if (card) return { el: card, toId: card.getAttribute('data-defense-id') };
+    const line = el?.closest?.('.gw-line[data-defense-no]');
+    return line ? { el: line, toNo: Number(line.getAttribute('data-defense-no')) } : null;
+  };
+
+  const dropDefense = (fromId, target) => {
+    if (!fromId || !target) return;
+    const next = moveDefense(gwDefenses, fromId, target);
+    if (next === gwDefenses) return;
+    setGwDefenses((prev) => moveDefense(prev, fromId, target));
+    const before = gwDefenses.find((d) => d.id === fromId);
+    const no = defenseNoOf(next.find((d) => d.id === fromId));
+    onBuildHistory?.(
+      'update_build',
+      no !== defenseNoOf(before) ? `${defenseHistoryLabel(before?.heroSlots)} → ${no}덱` : '방어 배치 순서',
+      '길드전 방어',
+    );
+  };
+
+  /** 휴대폰: 끌면서 화면 위 · 아래 끝에 닿으면 먼 칸까지 저절로 스크롤 */
+  const edgeScrollRef = useRef({ timer: 0, speed: 0, y: 0, x: 0 });
+  const stopEdgeScroll = () => {
+    clearInterval(edgeScrollRef.current.timer);
+    edgeScrollRef.current.timer = 0;
+  };
+  useEffect(() => {
+    const edge = edgeScrollRef.current;
+    return () => clearInterval(edge.timer);
+  }, []);
+  const markDropTarget = (x, y, fromId) => {
+    clearDefenseDropHighlight();
+    const target = defenseDropAt(document.elementFromPoint(x, y));
+    if (target && target.toId !== fromId) target.el.classList.add('is-drop-target');
+  };
+  const edgeScroll = (x, y, fromId) => {
+    const edge = edgeScrollRef.current;
+    Object.assign(edge, { x, y, speed: y < 150 ? -12 : y > window.innerHeight - 110 ? 12 : 0 });
+    if (!edge.speed) { stopEdgeScroll(); return; }
+    if (edge.timer) return;
+    edge.timer = setInterval(() => {
+      window.scrollBy(0, edge.speed);
+      markDropTarget(edge.x, edge.y, fromId);
+    }, 16);
   };
 
   const finishDefensePointerDrag = (clientX, clientY, ghost) => {
+    stopEdgeScroll();
     clearDefenseDropHighlight();
-    document.querySelectorAll('.gw-defense-card.is-dragging-source').forEach((el) => {
-      el.classList.remove('is-dragging-source');
-    });
-    if (!ghost) {
-      setDragGhost(null);
-      return;
-    }
-    const under = document.elementFromPoint(clientX, clientY);
-    const card = under?.closest?.('.gw-defense-card');
-    const toId = card?.getAttribute('data-defense-id');
-    if (toId) reorderDefenses(ghost.fromId, toId);
+    if (ghost) dropDefense(ghost.fromId, defenseDropAt(document.elementFromPoint(clientX, clientY)));
     setDragGhost(null);
   };
 
@@ -453,7 +484,7 @@ export default function GuildWarDefensePanel({ gwDefenses, setGwDefenses, guildR
     const names = (raw?.heroSlots || [])
       .map((s) => s?.primaryName)
       .filter(Boolean)
-      .map((n) => String(n).replace('(각성)', '').trim())
+      .map(heroLabel)
       .slice(0, 3);
     return names.length ? names.join(' · ') : '방어 덱';
   };
@@ -463,8 +494,8 @@ export default function GuildWarDefensePanel({ gwDefenses, setGwDefenses, guildR
       type="button"
       className="gw-defense-drag-handle"
       draggable
-      title="끌어 옮겨 배치 순서 변경"
-      aria-label={`${idx + 1}번째 · 드래그로 순서 변경`}
+      title="끌어서 순서나 칸 바꾸기"
+      aria-label={`${idx + 1}번째 · 끌어서 순서나 칸 바꾸기`}
       onClick={(e) => e.stopPropagation()}
       onPointerDown={(e) => {
         if (e.pointerType === 'mouse') return;
@@ -492,15 +523,15 @@ export default function GuildWarDefensePanel({ gwDefenses, setGwDefenses, guildR
           if (!g) return null;
           return { ...g, x: e.clientX - g.ox, y: e.clientY - g.oy };
         });
-        clearDefenseDropHighlight();
-        const under = document.elementFromPoint(e.clientX, e.clientY);
-        under?.closest?.('.gw-defense-card:not(.is-dragging-source)')?.classList.add('is-drop-target');
+        markDropTarget(e.clientX, e.clientY, raw.id);
+        edgeScroll(e.clientX, e.clientY, raw.id);
       }}
       onPointerUp={(e) => {
         if (e.pointerType === 'mouse') return;
         finishDefensePointerDrag(e.clientX, e.clientY, dragGhostRef.current);
       }}
       onPointerCancel={() => {
+        stopEdgeScroll();
         clearDefenseDropHighlight();
         document.querySelectorAll('.gw-defense-card.is-dragging-source').forEach((el) => {
           el.classList.remove('is-dragging-source');
@@ -535,7 +566,7 @@ export default function GuildWarDefensePanel({ gwDefenses, setGwDefenses, guildR
     <div className="community-pvp-card-heroes">
       {slots.filter(s => s.primaryName).map((s, i) => {
         const h = resolveHeroByName(s.primaryName);
-        const label = String(s.primaryName).replace('(각성)', '').trim();
+        const label = heroLabel(s.primaryName);
         return (
           <div key={`${s.primaryName}-${i}`} className="community-pvp-card-hero">
             <div className="community-pvp-card-hero-face">
@@ -741,7 +772,9 @@ export default function GuildWarDefensePanel({ gwDefenses, setGwDefenses, guildR
         data-defense-id={d.id}
         onDragOver={(e) => {
           e.preventDefault();
+          e.stopPropagation();
           e.dataTransfer.dropEffect = 'move';
+          if (!e.currentTarget.classList.contains('is-drop-target')) clearDefenseDropHighlight();
           e.currentTarget.classList.add('is-drop-target');
         }}
         onDragLeave={(e) => {
@@ -752,7 +785,7 @@ export default function GuildWarDefensePanel({ gwDefenses, setGwDefenses, guildR
           e.stopPropagation();
           clearDefenseDropHighlight();
           const fromId = e.dataTransfer.getData('application/x-gw-defense-id') || e.dataTransfer.getData('text/plain');
-          reorderDefenses(fromId, d.id);
+          dropDefense(fromId, { toId: d.id });
         }}
       >
         {renderPvpStyleHead({
@@ -806,36 +839,83 @@ export default function GuildWarDefensePanel({ gwDefenses, setGwDefenses, guildR
     );
   };
 
+  const renderLine = (no) => {
+    const decks = gwDefenses.filter((d) => defenseNoOf(d) === no);
+    return (
+      <section
+        key={no}
+        className="gw-line"
+        aria-label={`방어 ${no}덱`}
+        data-defense-no={no}
+        onDragOver={(e) => {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          if (!e.currentTarget.classList.contains('is-drop-target')) clearDefenseDropHighlight();
+          e.currentTarget.classList.add('is-drop-target');
+        }}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.classList.remove('is-drop-target');
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          clearDefenseDropHighlight();
+          dropDefense(e.dataTransfer.getData('application/x-gw-defense-id'), { toNo: no });
+        }}
+      >
+        <header className="gw-line-head">
+          <h3><b>{no}</b>덱</h3>
+          {decks.length ? (
+            <button type="button" className="gw-line-add" onClick={() => openCreate(no)}>
+              <Icon name="plus" size={11} /> 덱 추가
+            </button>
+          ) : null}
+        </header>
+        <div className="gw-defense-grid gw-defense-grid--stack">
+          {decks.map((raw, idx) => renderDefenseCard(raw, idx))}
+          {decks.length ? null : (
+            <button type="button" className="gw-line-empty" onClick={() => openCreate(no)}>
+              <Icon name="plus" size={12} /> 덱 추가
+            </button>
+          )}
+        </div>
+      </section>
+    );
+  };
+
   const isAltForm = Boolean(form?.parentId);
+  /** 몇 덱에 넣을지 — PC는 제목 옆(아래 줄은 이미 꽉 참), 휴대폰은 다른 칸들과 함께 */
+  const linePick = form ? (
+    <div className="kind-toggle gw-line-pick">
+      {DEFENSE_NOS.map((n) => (
+        <button
+          key={n}
+          type="button"
+          className={`kind-toggle-btn${form.defenseNo === n ? ' is-on' : ''}`}
+          aria-pressed={form.defenseNo === n}
+          onClick={() => patchForm({ defenseNo: n })}
+        >
+          {n}덱
+        </button>
+      ))}
+    </div>
+  ) : null;
   const formHeroNames = form ? form.heroSlots.map(s => s?.primaryName || '') : [];
   const currentSlotName = formHeroNames[slotIdx] || '';
-  const filteredHeroesByRole = useMemo(() => {
-    const list = Array.isArray(heroes) ? heroes : [];
-    return sortHeroesForList(list.filter((h) => {
-      if (roleFilter !== 'all' && h.role !== roleFilter) return false;
-      const cleanName = h.name.replace('(각성)', '');
-      if (formHeroNames.includes(cleanName) && cleanName !== currentSlotName) return false;
-      if (heroQuery.trim() && !heroMatchesQuery(h, heroQuery.trim())) return false;
-      return true;
-    }));
-  }, [heroes, roleFilter, heroQuery, formHeroNames, currentSlotName]);
+  const editView = useDeckEditView({ heroNames: formHeroNames, max: 3, resetKey: form ? (form.id || 'new') : '' });
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-      <StrategyActionBar
-        icon="shield"
-        title="길드전 3v3 방어 공략"
-        hint="왼쪽 그립으로 배치 순서 · 대체 덱 · 속공/내실"
+      <BossStage
+        art="gw-defense"
+        tone="#7db4ff"
+        title="길드전 방어"
+        desc={gwDefenses.length ? `3v3 · 등록된 방어덱 ${gwDefenses.length}개` : '3v3 · 아직 등록된 방어덱이 없습니다'}
         actionLabel="방어덱 추가"
-        onAction={openCreate}
+        onAction={() => openCreate()}
       />
 
-      {gwDefenses.length === 0 && (
-        <div className="luxury-panel" style={{ padding: '40px', textAlign: 'center', color: '#fff', fontWeight: 700 }}>등록된 방어 공략이 없습니다. 위 「방어덱 추가」로 등록해 보세요.</div>
-      )}
-
-      <div className="gw-defense-grid gw-defense-grid--stack">
-        {sortedDefenses.map((raw, idx) => renderDefenseCard(raw, idx))}
+      <div className="gw-lines">
+        {DEFENSE_NOS.map(renderLine)}
       </div>
 
       {dragGhost && createPortal(
@@ -855,7 +935,7 @@ export default function GuildWarDefensePanel({ gwDefenses, setGwDefenses, guildR
       )}
 
       {isModalOpen && form && (
-        <ModalScrim style={{ zIndex: 3600, padding: 16, overflow: 'hidden' }}
+        <ModalScrim ownBack style={{ zIndex: 3600, padding: 16, overflow: 'hidden' }}
           {...backdropDismissProps(guardDefenseClose(closeDefenseModal))}>
           <div
             className={`luxury-panel glass-modal editing-build-modal gw-defense-edit-modal${deckEditScrollModalClassSuffix(gwDefenseDeckScrollKind)}`}
@@ -878,11 +958,17 @@ export default function GuildWarDefensePanel({ gwDefenses, setGwDefenses, guildR
                       ? (form.id ? '대체 덱 수정' : '대체 덱 추가')
                       : (form.id ? '방어 세팅 수정' : '방어 세팅 추가')}
                   </h3>
+                  {isAltForm ? null : <div className="gw-line-pick-pc">{linePick}</div>}
                   <button type="button" className="editing-build-modal-close editing-build-modal-close--mobile" onClick={guardDefenseClose(closeDefenseModal)} title="모달 닫기">
                     <Icon name="closeBtn" size={26} />
                   </button>
                 </div>
                 <DeckEditFields>
+                  {isAltForm ? null : (
+                    <div className="gw-line-pick-mobile">
+                      <DeckEditField label="방어 칸">{linePick}</DeckEditField>
+                    </div>
+                  )}
                   <DeckEditField label="덱 티어">
                     <TierStars tier={form.tier} onChange={t => patchForm({ tier: t })} />
                   </DeckEditField>
@@ -900,15 +986,15 @@ export default function GuildWarDefensePanel({ gwDefenses, setGwDefenses, guildR
                         value={form.speedMin ?? ''}
                         onChange={e => patchForm({ speedMin: e.target.value })}
                         placeholder="이상"
-                        style={{ width: 64, padding: '5px 6px', background: '#07090e', border: '1px solid var(--border-gold)', color: '#fff', borderRadius: 6, fontSize: 12, fontWeight: 800, boxSizing: 'border-box' }}
+                        style={{ width: 64, padding: '5px 6px', background: '#07090e', border: '1px solid var(--border-gold)', color: '#fff', borderRadius: 6, fontSize: 12, fontWeight: 700, boxSizing: 'border-box' }}
                       />
-                      <span style={{ color: '#94a3b8', fontWeight: 800, fontSize: 11, flexShrink: 0 }}>~</span>
+                      <span style={{ color: '#94a3b8', fontWeight: 700, fontSize: 11, flexShrink: 0 }}>~</span>
                       <input
                         type="number"
                         value={form.speedMax ?? ''}
                         onChange={e => patchForm({ speedMax: e.target.value })}
                         placeholder="이하"
-                        style={{ width: 64, padding: '5px 6px', background: '#07090e', border: '1px solid var(--border-gold)', color: '#fff', borderRadius: 6, fontSize: 12, fontWeight: 800, boxSizing: 'border-box' }}
+                        style={{ width: 64, padding: '5px 6px', background: '#07090e', border: '1px solid var(--border-gold)', color: '#fff', borderRadius: 6, fontSize: 12, fontWeight: 700, boxSizing: 'border-box' }}
                       />
                     </div>
                   </DeckEditField>
@@ -944,7 +1030,7 @@ export default function GuildWarDefensePanel({ gwDefenses, setGwDefenses, guildR
                     })}
                     slotCount={5}
                     maxHeroes={3}
-                    onSlotClick={setSlotIdx}
+                    onSlotClick={(idx) => { setSlotIdx(idx); editView.openSlot(idx); }}
                     selectedSlotIdx={slotIdx}
                     isSelected
                     isEditMode
@@ -952,13 +1038,14 @@ export default function GuildWarDefensePanel({ gwDefenses, setGwDefenses, guildR
                     reservedSkills={form.reservedSkills}
                     onReservationChange={s => patchForm({ reservedSkills: s })}
                     onHeroDrop={handleHeroDrop}
+                    onHeroRemove={removeHeroAt}
                     pvpMode={form.mode === '내실' ? '내실' : '속공'}
                   />
                 </div>
 
                 <div className="glass-inset editing-build-detail-panel" style={{ padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  <div style={{ fontSize: 11, color: 'var(--accent-cyan)', fontWeight: 800 }}>
-                    세팅 디테일{currentSlotName ? ` · ${currentSlotName}` : ''}
+                  <div style={{ fontSize: 11, color: 'var(--accent-cyan)', fontWeight: 700 }}>
+                    세팅 디테일{currentSlotName ? ` · ${heroLabel(currentSlotName)}` : ''}
                   </div>
                   <textarea
                     className="editing-build-detail-textarea"
@@ -975,83 +1062,18 @@ export default function GuildWarDefensePanel({ gwDefenses, setGwDefenses, guildR
                 </div>
               </div>
 
-              <div
-                className="glass-inset editing-build-gear-panel editing-build-right-panel"
-                style={{
-                  flex: 1, minWidth: 0, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10,
-                  alignSelf: 'stretch', minHeight: 0, boxSizing: 'border-box',
-                }}
-              >
-                <HeroGearPanel
-                  embedded
-                  showDetail={false}
-                  heroNames={formHeroNames}
-                  configs={form.heroGearConfigs || emptyGear5()}
-                  selectedIdx={slotIdx}
-                  onSelectIdx={setSlotIdx}
-                  onChange={cfgs => patchForm({ heroGearConfigs: cfgs })}
-                />
-              </div>
-
-              {/* 결투장 CommunityGuideEditor PvP와 동일 구조·높이 */}
-              <div className="glass-inset editing-build-hero-picker" style={{ padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10, width: '100%', boxSizing: 'border-box', flexShrink: 0, minHeight: 0 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', flexShrink: 0 }}>
-                  <div style={{ fontSize: 14, fontWeight: 900, color: '#fff', display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <Icon name="hero" size={14} /> 영웅 목록 · {formHeroNames.filter(Boolean).length}/3
-                  </div>
-                  <div style={{ flex: '1 1 380px', minWidth: 0 }}>
-                    <HeroListFilterBar role={roleFilter} onRoleChange={setRoleFilter} query={heroQuery} onQueryChange={setHeroQuery} />
-                  </div>
-                </div>
-                <div
-                  className={deckEditScrollHeroGridClass(gwDefenseDeckScrollKind)}
-                  style={deckEditScrollHeroGridStyle(gwDefenseDeckScrollKind)}
-                >
-                  {filteredHeroesByRole.map((h) => {
-                    const cleanName = h.name.replace('(각성)', '');
-                    const isCurrent = (formHeroNames[slotIdx] || '') === cleanName;
-                    return (
-                      <div
-                        key={h.id}
-                        draggable
-                        onPointerDown={(e) => {
-                          markDeckPointerDown(e);
-                          startDeckPointerDrag(e, { source: 'picker', name: cleanName }, { label: cleanName });
-                        }}
-                          onDragStart={(e) => {
-                          if (!allowHtml5DeckDrag(e)) {
-                            e.preventDefault();
-                            return;
-                          }
-                          markDeckHtml5DragStarted();
-                          setDeckDragData(e, { source: 'picker', name: cleanName });
-                        }}
-                        onClick={() => {
-                          if (shouldSuppressDeckClick()) return;
-                          pickHero(cleanName);
-                        }}
-                        style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', cursor: 'pointer', touchAction: 'manipulation' }}
-                      >
-                        <div style={{
-                          width: 58,
-                          outline: isCurrent ? '2px solid var(--accent-cyan)' : 'none',
-                          outlineOffset: 1,
-                          borderRadius: 8,
-                        }}>
-                          <HeroPortraitCard hero={h} showStars showRole showName={false} />
-                        </div>
-                        <div style={{
-                          width: 58, marginTop: 2, background: '#000', borderRadius: 3, padding: '1px 0',
-                          textAlign: 'center', fontSize: 8, color: '#fff', fontWeight: 800,
-                          whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-                        }}>
-                          {cleanName}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
+              <DeckEditPanel
+                heroes={Array.isArray(heroes) ? heroes : []}
+                heroNames={formHeroNames}
+                slot={slotIdx}
+                onSlotChange={setSlotIdx}
+                onPick={pickHero}
+                max={3}
+                gear={form.heroGearConfigs || emptyGear5()}
+                onGearChange={cfgs => patchForm({ heroGearConfigs: cfgs })}
+                view={editView.view}
+                onViewChange={editView.setView}
+              />
             </div>
             </div>
 

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import Icon from '../../components/icons/Icon';
-import SafeImg from '../../components/icons/SafeImg';
+import BossStage from '../../components/BossStage';
 import PublicProfileModal from '../../components/PublicProfileModal';
 import { showToast } from '../../components/Toast';
 import CommunityGuideCard from './CommunityGuideCard';
@@ -8,8 +7,6 @@ import CommunityGuideEditor from './CommunityGuideEditor';
 import {
   COMMUNITY_PVE_MODES,
   COMMUNITY_RAIDS,
-  COMMUNITY_SURPRISE_RAIDS,
-  COMMUNITY_GROWTH_DUNGEONS,
   COMMUNITY_TRIAL_TOWER_COMING_SOON,
   communityContentLabel,
   communityContentsFor,
@@ -35,6 +32,8 @@ export default function CommunityPvePanel() {
   const [editing, setEditing] = useState(null);
   const [profileUid, setProfileUid] = useState(null);
 
+  const contents = communityContentsFor(mode);
+  const activeContent = contents.find((c) => c.key === contentKey);
   const canCreate = canCreateCommunityGuide({ isSuperAdmin, section: 'pve' });
 
   useEffect(() => {
@@ -111,100 +110,35 @@ export default function CommunityPvePanel() {
         ))}
       </div>
 
-      {mode === 'raid' && (
-        <div className="community-raid-stack">
-          {COMMUNITY_RAIDS.map((c) => (
-            <button
-              key={c.key}
-              type="button"
-              className={`luxury-panel community-raid-banner${contentKey === c.key ? ' is-on' : ''}`}
-              style={{ '--raid-accent': c.accent }}
-              onClick={() => setContentKey(c.key)}
-              aria-pressed={contentKey === c.key}
-              aria-label={c.name}
-            >
-              <div className="community-raid-banner-copy">
-                <div className="eyebrow">Raid</div>
-                <div className="name">{c.name}</div>
-              </div>
-              <div className="community-raid-banner-art">
-                <SafeImg className="community-raid-banner-img community-raid-banner-img--pc" src={c.iconUrl} alt="" />
-                <SafeImg className="community-raid-banner-img community-raid-banner-img--mobile" src={c.iconUrlMobile} alt="" />
-                <span className="community-raid-banner-caption" aria-hidden="true">{c.name}</span>
-              </div>
-            </button>
-          ))}
+      {activeContent ? (
+        <div style={{ marginBottom: 16 }}>
+          <BossStage
+            label="컨텐츠"
+            art={mode === 'surprise_raid' ? `raid-${contentKey}` : mode === 'growth_dungeon' ? `dungeon-${contentKey}` : undefined}
+            artUrl={mode === 'raid' ? activeContent.iconUrl : undefined}
+            tone={activeContent.accent}
+            title={activeContent.name}
+            desc={guides.length ? `등록된 공략 ${guides.length}개` : '아직 등록된 공략이 없습니다'}
+            tabs={contents.map((c) => ({ id: c.key, name: c.name }))}
+            value={contentKey}
+            onChange={setContentKey}
+            actionLabel="공략 추가"
+            onAction={canCreate ? openCreate : undefined}
+          />
         </div>
-      )}
-
-      {mode === 'surprise_raid' && (
-        <div className="community-surprise">
-          {COMMUNITY_SURPRISE_RAIDS.map((c) => (
-            <button
-              key={c.key}
-              type="button"
-              className={`community-surprise-box${contentKey === c.key ? ' is-on' : ''}`}
-              style={{ '--sur-accent': c.accent }}
-              onClick={() => setContentKey(c.key)}
-              aria-pressed={contentKey === c.key}
-              aria-label={c.name}
-            >
-              <span className="community-surprise-box-art">
-                <span className="community-surprise-box-art-media">
-                  <SafeImg className="community-surprise-box-img community-surprise-box-img--pc" src={c.iconUrl} alt="" />
-                  <SafeImg className="community-surprise-box-img community-surprise-box-img--mobile" src={c.iconUrlMobile} alt="" />
-                  <span className="community-surprise-box-caption" aria-hidden="true">{c.name}</span>
-                </span>
-                <span className="community-surprise-box-spine" aria-hidden="true">
-                  <span className="community-surprise-box-spine-name">{c.name}</span>
-                </span>
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
+      ) : null}
 
       {mode === 'trial_tower' && (
         <div className="luxury-panel community-trial-tower-soon" style={{ padding: '28px 22px', marginBottom: 16, textAlign: 'center' }}>
-          <div style={{ fontSize: 15, fontWeight: 900, color: '#fff', marginBottom: 8 }}>시련의 탑</div>
+          <div style={{ fontSize: 15, fontWeight: 700, color: '#fff', marginBottom: 8 }}>시련의 탑</div>
           <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: 'rgba(255,255,255,0.62)', lineHeight: 1.55 }}>
             {COMMUNITY_TRIAL_TOWER_COMING_SOON}
           </p>
         </div>
       )}
 
-      {mode === 'growth_dungeon' && (
-        <div className="community-dungeon-grid">
-          {COMMUNITY_GROWTH_DUNGEONS.map((c) => (
-            <button
-              key={c.key}
-              type="button"
-              className={`community-dungeon-tile${contentKey === c.key ? ' is-on' : ''}`}
-              onClick={() => setContentKey(c.key)}
-            >
-              <span className="community-dungeon-tile-art">
-                <SafeImg src={c.iconUrl} alt={c.name} />
-                <span className="community-dungeon-tile-caption">{c.name}</span>
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
-
       {mode !== 'trial_tower' && (
       <>
-      <div className="community-section-head">
-        <h3>
-          {communityContentLabel(mode, contentKey)} 공략
-          <span className="count">{guides.length}개</span>
-        </h3>
-        {canCreate && (
-          <button type="button" className="btn-ops" onClick={openCreate} style={{ padding: '8px 14px' }}>
-            <Icon name="plus" size={14} /> 공략 생성
-          </button>
-        )}
-      </div>
-
       {loadError && <p style={{ color: '#f87171', fontWeight: 700, fontSize: 13 }}>{loadError}</p>}
 
       {guides.length === 0 && !loadError && (

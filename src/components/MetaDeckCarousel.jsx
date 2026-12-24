@@ -20,19 +20,12 @@ export function MetaDeckCard({ deck }) {
   return (
     <div className="meta-deck-item">
       <div className="meta-deck-copy">
+        <h3 className="meta-deck-title">{deck.title}</h3>
         <div className="meta-deck-tags">
-          <span
-            className="kind-pill kind-pill--sm"
-            style={{ background: kind.pill, color: kind.id === 'hybrid' ? '#161616' : undefined }}
-          >
-            {kind.label}
-          </span>
-          <span style={{ background: 'var(--gold-primary)', color: '#000', fontSize: '10px', fontWeight: 900, padding: '2px 6px', borderRadius: '4px' }}>{deck.tier}</span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', color: 'var(--gold-light)', fontWeight: 800 }}>
-            <Icon name="chart" size={12} /> 픽률 {deck.usageRate}
-          </span>
+          <b style={{ color: kind.pill }}>{kind.label}</b>
+          {deck.tier ? <span className="meta-deck-tier">{deck.tier}</span> : null}
+          {deck.usageRate ? <span>픽률 {deck.usageRate}</span> : null}
         </div>
-        <h4 className="meta-deck-title">{deck.title}</h4>
         {deck.author?.ingameName ? (
           <span className="meta-deck-author">작성 · <b>{deck.author.ingameName}</b></span>
         ) : null}

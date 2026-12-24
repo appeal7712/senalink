@@ -503,7 +503,7 @@ export default function CraftSimulator() {
 
   return (
     <div className="craft-sim">
-      <div className="craft-sim-head luxury-panel">
+      <div className="craft-sim-head">
         <div>
           <h2 className="craft-sim-title"><img className="craft-sim-title-icon" src="/images/ui/accessory-ring.png" alt="" aria-hidden="true" /> 세공 시뮬레이터</h2>
           <p className="craft-sim-copy">

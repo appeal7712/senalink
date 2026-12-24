@@ -1,18 +1,25 @@
-import { useMemo, useState } from 'react';
-import { heroes, sortHeroesForList } from '../../data/heroes';
+import { useMemo, useRef, useState } from 'react';
+import { heroes } from '../../data/heroes';
 import { pets } from '../../data/pets';
 import InGameDeckCard from '../../components/InGameDeckCard';
-import HeroListFilterBar from '../../components/HeroListFilterBar';
-import HeroPortraitCard from '../../components/HeroPortraitCard';
-import { heroMatchesQuery } from '../../lib/heroSearch';
-import HeroGearPanel, { emptyGearConfig, buildOptionCode } from '../../components/HeroGearPanel';
+import DeckEditPanel from '../../components/DeckEditPanel';
+import { useDeckEditView } from '../../lib/deckEditView';
+import { dropHeroReservations } from '../../lib/skillReservations';
+import { emptyGearConfig, buildOptionCode } from '../../components/HeroGearPanel';
 import Icon from '../../components/icons/Icon';
 import ModalScrim from '../../components/ModalScrim';
 import PvpModeToggle, { normalizePvpMode } from '../../components/PvpModeToggle';
 import { backdropDismissProps } from '../../utils/backdropDismiss';
-import { deckEditScrollHeroGridClass, deckEditScrollHeroGridStyle } from '../../lib/deckEditScrollModal';
-import { setDeckDragData, startDeckPointerDrag, markDeckPointerDown, allowHtml5DeckDrag, markDeckHtml5DragStarted, shouldSuppressDeckClick } from '../../utils/deckDrag';
+import {
+  deckEditScrollBodyWrapperProps,
+  deckEditScrollGridBodyStyle,
+  deckEditScrollModalClassSuffix,
+  useDeckEditScrollWheelForward,
+} from '../../lib/deckEditScrollModal';
 import { nextEmptySlotAfter } from '../../lib/deckSlots';
+import { heroLabel } from '../../lib/heroName';
+
+const SCROLL_KIND = 'arena';
 
 const padNames5 = (names = []) => {
   const next = (names || []).map((n) => n || '');
@@ -47,8 +54,6 @@ export default function CommunityTotalWarEditor({
   onClose,
 }) {
   const [slot, setSlot] = useState(0);
-  const [roleFilter, setRoleFilter] = useState('all');
-  const [heroQuery, setHeroQuery] = useState('');
 
   const current = {
     formationId: deck?.formationId || 'protect',
@@ -63,16 +68,9 @@ export default function CommunityTotalWarEditor({
     () => pets.find((p) => p.id === current.petId) || pets[0],
     [current.petId],
   );
-  const filledNames = (current.heroNames || []).filter(Boolean);
-  const currentSlotName = current.heroNames[slot] || '';
-
-  const filteredHeroes = sortHeroesForList(heroes.filter((h) => {
-    if (roleFilter !== 'all' && h.role !== roleFilter) return false;
-    const cleanName = h.name.replace('(각성)', '');
-    if (filledNames.includes(cleanName) && cleanName !== currentSlotName) return false;
-    if (heroQuery.trim() && !heroMatchesQuery(h, heroQuery.trim())) return false;
-    return true;
-  }));
+  const editView = useDeckEditView({ heroNames: current.heroNames, resetKey: team });
+  const scrollBodyRef = useRef(null);
+  useDeckEditScrollWheelForward(scrollBodyRef, true);
 
   const patchDeck = (patch) => {
     const next = {
@@ -105,6 +103,17 @@ export default function CommunityTotalWarEditor({
     if (nextEmpty !== -1) setSlot(nextEmpty);
   };
 
+  const removeHeroAt = (idx) => {
+    const removed = current.heroNames[idx];
+    if (!removed) return;
+    patchDeck({
+      heroNames: current.heroNames.map((n, i) => (i === idx ? '' : n)),
+      heroGearConfigs: current.heroGearConfigs.map((g, i) => (i === idx ? emptyGearConfig() : g)),
+      reservedSkills: dropHeroReservations(current.reservedSkills, removed),
+    });
+    setSlot(idx);
+  };
+
   const onDrop = (payload, toIdx) => {
     if (!payload) return;
     if (payload.source === 'slot' && typeof payload.fromIdx === 'number') {
@@ -125,7 +134,7 @@ export default function CommunityTotalWarEditor({
   return (
     <ModalScrim style={{ zIndex: 3500, padding: 16, overflow: 'hidden' }} {...backdropDismissProps(onBack || onClose)}>
       <div
-        className="luxury-panel glass-modal editing-build-modal"
+        className={`luxury-panel glass-modal editing-build-modal${deckEditScrollModalClassSuffix(SCROLL_KIND)}`}
         onClick={(e) => e.stopPropagation()}
         onMouseDown={(e) => e.stopPropagation()}
         style={{
@@ -151,7 +160,7 @@ export default function CommunityTotalWarEditor({
               type="button"
               className="btn-edit"
               onClick={onBack}
-              style={{ padding: '8px 12px', fontSize: 12, fontWeight: 900 }}
+              style={{ padding: '8px 12px', fontSize: 12, fontWeight: 700 }}
             >
               팀 선택
             </button>
@@ -165,7 +174,7 @@ export default function CommunityTotalWarEditor({
                   type="button"
                   onClick={() => onSelectTeam?.(i)}
                   style={{
-                    padding: '8px 14px', fontSize: 13, fontWeight: 900, borderRadius: 8, cursor: 'pointer',
+                    padding: '8px 14px', fontSize: 13, fontWeight: 700, borderRadius: 8, cursor: 'pointer',
                     border: team === i ? '1.5px solid var(--gold-primary)' : '1px solid var(--border-subtle)',
                     background: team === i ? 'rgba(236,232,224,0.28)' : 'rgba(0,0,0,0.35)',
                     color: team === i ? 'var(--gold-light)' : '#94a3b8',
@@ -185,14 +194,15 @@ export default function CommunityTotalWarEditor({
           </div>
         </div>
 
+        <div ref={scrollBodyRef} {...deckEditScrollBodyWrapperProps(SCROLL_KIND)}>
         <div
           className="editing-build-grid editing-build-modal-body is-pvp"
-          style={{ flex: 1, minHeight: 0, overflow: 'hidden', padding: '16px 20px', gap: 20, alignItems: 'stretch', boxSizing: 'border-box' }}
+          style={deckEditScrollGridBodyStyle(SCROLL_KIND)}
         >
           <div className="editing-build-left-stack">
           <div className="editing-build-deck-slot" style={{ flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <InGameDeckCard
-              teamName={`${team + 1}팀`}
+              teamName=""
               formationId={current.formationId}
               onFormationChange={(fid) => patchDeck({ formationId: fid })}
               petObj={petObj}
@@ -201,7 +211,7 @@ export default function CommunityTotalWarEditor({
                 const base = resolveHeroByName(name);
                 return base ? { hero: base, gearConfig: current.heroGearConfigs[idx] } : name;
               })}
-              onSlotClick={setSlot}
+              onSlotClick={(idx) => { setSlot(idx); editView.openSlot(idx); }}
               selectedSlotIdx={slot}
               isSelected
               isEditMode
@@ -210,12 +220,13 @@ export default function CommunityTotalWarEditor({
               onReservationChange={(v) => patchDeck({ reservedSkills: v })}
               maxReservations={3}
               onHeroDrop={onDrop}
+              onHeroRemove={removeHeroAt}
             />
           </div>
 
           <div className="glass-inset editing-build-detail-panel" style={{ padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <div style={{ fontSize: 11, color: 'var(--accent-cyan)', fontWeight: 800 }}>
-              세팅 디테일{current.heroNames[slot] ? ` · ${current.heroNames[slot]}` : ''}
+            <div style={{ fontSize: 11, color: 'var(--accent-cyan)', fontWeight: 700 }}>
+              세팅 디테일{current.heroNames[slot] ? ` · ${heroLabel(current.heroNames[slot])}` : ''}
             </div>
             <textarea
               className="editing-build-detail-textarea"
@@ -236,69 +247,17 @@ export default function CommunityTotalWarEditor({
           </div>
           </div>
 
-          <div
-            className="glass-inset editing-build-gear-panel editing-build-right-panel"
-            style={{
-              flex: 1, minWidth: 0, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10,
-              alignSelf: 'stretch', minHeight: 0, boxSizing: 'border-box',
-            }}
-          >
-            <HeroGearPanel
-              embedded
-              showDetail={false}
-              heroNames={current.heroNames}
-              configs={current.heroGearConfigs}
-              selectedIdx={slot}
-              onSelectIdx={setSlot}
-              onChange={(configs) => patchDeck({ heroGearConfigs: configs })}
-            />
-          </div>
-
-          <div className="glass-inset editing-build-hero-picker" style={{ padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10, width: '100%', boxSizing: 'border-box', flexShrink: 0 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', flexShrink: 0 }}>
-              <div style={{ fontSize: 14, fontWeight: 900, color: '#fff', display: 'flex', alignItems: 'center', gap: 6 }}>
-                <Icon name="hero" size={14} /> 영웅 목록
-              </div>
-              <div style={{ flex: '1 1 380px', minWidth: 0 }}>
-                <HeroListFilterBar role={roleFilter} onRoleChange={setRoleFilter} query={heroQuery} onQueryChange={setHeroQuery} />
-              </div>
-            </div>
-            <div className={deckEditScrollHeroGridClass(null)} style={deckEditScrollHeroGridStyle(null)}>
-              {filteredHeroes.map((h) => {
-                const cleanName = h.name.replace('(각성)', '');
-                return (
-                  <div
-                    key={h.id}
-                    draggable
-                    onPointerDown={(e) => {
-                      markDeckPointerDown(e);
-                      startDeckPointerDrag(e, { source: 'picker', name: cleanName }, { label: cleanName });
-                    }}
-                    onDragStart={(e) => {
-                      if (!allowHtml5DeckDrag(e)) {
-                        e.preventDefault();
-                        return;
-                      }
-                      markDeckHtml5DragStarted();
-                      setDeckDragData(e, { source: 'picker', name: cleanName });
-                    }}
-                    onClick={() => {
-                      if (shouldSuppressDeckClick()) return;
-                      pickHero(cleanName);
-                    }}
-                    style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', cursor: 'pointer', touchAction: 'manipulation' }}
-                  >
-                    <div style={{ width: 58, outline: currentSlotName === cleanName ? '2px solid var(--accent-cyan)' : 'none', outlineOffset: 1, borderRadius: 8 }}>
-                      <HeroPortraitCard hero={h} showStars showRole showName={false} />
-                    </div>
-                    <div style={{ width: 58, marginTop: 2, background: '#000', borderRadius: 3, padding: '1px 0', textAlign: 'center', fontSize: 8, color: '#fff', fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {cleanName}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          <DeckEditPanel
+            heroNames={current.heroNames}
+            slot={slot}
+            onSlotChange={setSlot}
+            onPick={pickHero}
+            gear={current.heroGearConfigs}
+            onGearChange={(configs) => patchDeck({ heroGearConfigs: configs })}
+            view={editView.view}
+            onViewChange={editView.setView}
+          />
+        </div>
         </div>
 
         <div style={{ padding: '12px 24px', background: 'rgba(255,255,255,0.04)', borderTop: '1px solid rgba(255,255,255,0.10)', flexShrink: 0 }}>

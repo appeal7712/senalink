@@ -1,54 +1,31 @@
 import Icon from './icons/Icon';
 
-/** 공략 탭 공통: 필터 아래 · 목록 위 — 왼쪽 맥락 / 오른쪽 생성 */
+/** 공략 탭 공통: 필터 아래 · 목록 위 — 왼쪽 맥락 / 오른쪽 생성 (판 없이 제목 줄로) */
 export default function StrategyActionBar({
-  icon = 'plus',
   title,
+  /** 이 공략의 고유 색 (강림 보스 등) — 제목에만 */
+  tone,
   hint,
   actionLabel = '공략 추가',
   onAction,
   secondaryActionLabel,
   onSecondaryAction,
-  accentColor,
 }) {
-  const accent = accentColor || 'var(--gold-primary)';
   return (
-    <div className="luxury-panel" style={{
-      padding: '12px 16px',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      gap: '12px',
-      flexWrap: 'wrap',
-      borderColor: accentColor || undefined,
-      boxShadow: accentColor ? `inset 3px 0 0 ${accent}` : undefined,
-    }}>
-      <div style={{ minWidth: 0 }}>
-        <div style={{ fontSize: '14px', fontWeight: 700, color: '#fff', display: 'flex', alignItems: 'center', gap: '7px' }}>
-          {icon && <Icon name={icon} size={15} color={accent} />}
-          {title}
-        </div>
-        {hint ? (
-          <div style={{ fontSize: '12px', color: '#fff', fontWeight: 700, marginTop: '3px' }}>{hint}</div>
-        ) : null}
+    <div className="strategy-bar">
+      <div className="strategy-bar-copy">
+        <h2 style={tone ? { color: tone } : undefined}>{title}</h2>
+        {hint ? <p>{hint}</p> : null}
       </div>
-      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginLeft: 'auto' }}>
+      <div className="strategy-bar-actions">
         {secondaryActionLabel && onSecondaryAction && (
-          <button
-            type="button"
-            onClick={onSecondaryAction}
-            style={{
-              padding: '9px 14px', fontSize: '12px', fontWeight: 900, borderRadius: '8px', cursor: 'pointer',
-              background: 'rgba(56,189,248,0.12)', border: '1.5px solid var(--accent-cyan)', color: 'var(--accent-cyan)',
-              display: 'inline-flex', alignItems: 'center', gap: '6px',
-            }}
-          >
-            <Icon name="plus" size={13} color="var(--accent-cyan)" />
+          <button type="button" onClick={onSecondaryAction} className="btn-quiet">
+            <Icon name="plus" size={13} />
             {secondaryActionLabel}
           </button>
         )}
         {onAction && (
-          <button type="button" onClick={onAction} className="btn-ops" style={{ padding: '9px 14px', fontSize: '12px', flexShrink: 0 }}>
+          <button type="button" onClick={onAction} className="btn-ops">
             <Icon name="plus" size={13} />
             {actionLabel}
           </button>

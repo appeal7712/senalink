@@ -14,6 +14,8 @@ import { skillIconUrl } from '../../lib/skillIcon';
 import { effectIconUrl } from '../../lib/effectIcons';
 import { LEGEND_RINGS, ROLE_TILES, effectLabel, entryValue, fmtFxValue, fmtValue, listLabel, targetLabel } from '../../lib/teamBuilderAnalysis';
 import { fxBoxCount, groupEffectCards, groupSkillCards } from './fxGroups';
+import { heroLabel } from '../../lib/heroName';
+import { useOverlayBack } from '../../utils/overlayHistory';
 
 const plainName = (n) => String(n || '').replace('(각성)', '').trim();
 
@@ -340,10 +342,10 @@ export function HeroFxPanel({ deck, size = 5, enemyOn, resolveHero, heroEntriesF
       aria-pressed={open && isCur(x)}
       className={`tb-herofx-chip is-${x.side}${open && isCur(x) ? ' is-on' : ''}`}
       onClick={() => press(x)}
-      title={open && isCur(x) ? '한 번 더 누르면 접혀요' : `${x.name} 효과 요약 보기`}
+      title={open && isCur(x) ? '한 번 더 누르면 접혀요' : `${heroLabel(x.name)} 효과 요약 보기`}
     >
       <MiniHero hero={resolveHero(x.name)} size={32} />
-      <span title={x.name}>{x.name}</span>
+      <span title={heroLabel(x.name)}>{heroLabel(x.name)}</span>
     </button>
   ));
   return (
@@ -351,7 +353,7 @@ export function HeroFxPanel({ deck, size = 5, enemyOn, resolveHero, heroEntriesF
       <div className="tb-herofx-head">
         <h3>
           <Icon name="dexEffectSummary" size={15} />
-          {open ? <><b>{cur.name}</b> 효과 요약 <i className="tb-herofx-count">{count}</i></> : '영웅 효과 요약'}
+          {open ? <><b>{heroLabel(cur.name)}</b> 효과 요약 <i className="tb-herofx-count">{count}</i></> : '영웅 효과 요약'}
         </h3>
         <span className="tb-herofx-sub">{open ? '스킬별 버프 · 디버프 · 조건 (스킬 강화 · 초월 기준)' : '영웅을 누르면 스킬별 효과가 펼쳐져요'}</span>
       </div>
@@ -399,6 +401,8 @@ export function PickerDropdown({
   const current = names[active.idx] || '';
   const hero = current ? resolveHero(current) : null;
   const group = finder?.group || 'ally';
+  // 좁은 화면에서는 아래를 덮는 판이라 뒤로 가기로 닫힘
+  useOverlayBack(narrow ? onClose : undefined);
 
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
@@ -571,7 +575,7 @@ function CheckGivers({ givers }) {
       {givers.map((g) => (
         <span key={`${g.name}${g.value}`} className={`tb-ck-chip ${g.applied ? 'is-on' : 'is-lost'}`} title={g.applied ? '적용' : '반영 안 됨'}>
           {g.applied ? <i aria-hidden="true">✓</i> : null}
-          {g.name} <b>{g.value}</b>
+          {heroLabel(g.name)} <b>{g.value}</b>
         </span>
       ))}
     </div>
@@ -588,7 +592,7 @@ function CheckReq({ req }) {
             <i aria-hidden="true">{h.short ? '✕' : '✓'}</i>
             {/* 부족하면 현재 인원은 빼고 부족한 수만(「마법형 1명 2명 부족」이 헷갈림 — 밍봉 2026-11-26) */}
             {h.role} {h.short ? <em>{h.short}명 부족</em> : <b>{h.n}명</b>}
-            {h.boosted ? <small>({h.boostedBy ? `${h.boostedBy} ` : ''}+1)</small> : null}
+            {h.boosted ? <small>({h.boostedBy ? `${heroLabel(h.boostedBy)} ` : ''}+1)</small> : null}
           </span>
         ))}
         <span className={`tb-ck-state ${req.met ? 'is-on' : 'is-off'}`}>{req.met ? '발동' : '미발동'}</span>
@@ -676,12 +680,12 @@ export function RingCheck({ rows, resolveHero }) {
           {blocked.map((r, i) => (
             <span key={r.name} className="tb-ring-chip" style={{ '--i': i }}>
               <MiniHero hero={resolveHero(r.name)} size={26} />
-              <b>{r.name}</b>
+              <b>{heroLabel(r.name)}</b>
               {r.rings.map((k) => (
                 <span
                   key={k}
                   className="tb-ring-no"
-                  title={`${k}의 반지 — 패시브에 ${k}${r.own[k].source ? `(${r.own[k].source})` : ''}이 있어 효과 없음`}
+                  title={`${k}의 반지 — 패시브에 ${r.own[k].by}${r.own[k].source ? `(${r.own[k].source})` : ''}이 있어 효과 없음`}
                 >
                   <img src={RING_ICON.get(k)} alt="" loading="lazy" />
                   <i aria-hidden="true">✕</i>
@@ -784,10 +788,10 @@ export function EffectList({ cards, side, tone, perspective, teamSize, resolveHe
                   const partial = side === 'ally' && s.scopeKind !== 'all' && s.scopeKind !== 'self' && s.recipients && s.recipients.length < teamSize;
                   const none = partial && s.recipients.length === 0;
                   return (
-                    <span key={s.id} className="tb-fxl-flow" title={`${s.heroName} · ${s.skillLabel}`}>
+                    <span key={s.id} className="tb-fxl-flow" title={`${heroLabel(s.heroName)} · ${s.skillLabel}`}>
                       <span className="tb-fxl-giver">
                         <MiniHero hero={resolveHero(s.heroName)} size={22} />
-                        <b>{s.heroName}</b>
+                        <b>{heroLabel(s.heroName)}</b>
                         {s.skillLabel === '각성기' ? <i className="tb-fxl-tag">각성 중</i> : null}
                       </span>
                       <span className="tb-fxl-arrow" aria-label="에게">→</span>
@@ -818,7 +822,7 @@ export function EffectList({ cards, side, tone, perspective, teamSize, resolveHe
               </div>
               {lost.length ? (
                 <p className="tb-fxl-note">
-                  같은 효과는 가장 높은 수치 하나만 적용돼요. {lost.map((s) => `${s.heroName} ${fmtValue(s.value, head.dir)}`).join(' · ')}는 반영 안 돼요.
+                  같은 효과는 가장 높은 수치 하나만 적용돼요. {lost.map((s) => `${heroLabel(s.heroName)} ${fmtValue(s.value, head.dir)}`).join(' · ')}는 반영 안 돼요.
                 </p>
               ) : null}
               {row.cards.length === 1 && head.overlapNote ? <p className="tb-fxl-note">같은 효과는 겹치는 대상만 높은 수치 하나를 받아요. {head.overlapNote}</p> : null}
@@ -855,7 +859,7 @@ export function SkillEffectList({ cards, side, tone, perspective, resolveHero, e
                 <span className="tb-fxl-flow">
                   <span className="tb-fxl-giver">
                     <MiniHero hero={resolveHero(row.heroName)} size={22} />
-                    <b>{row.heroName}</b>
+                    <b>{heroLabel(row.heroName)}</b>
                     <i className="tb-fxl-tag is-skill">{row.tag}</i>
                   </span>
                   {oneScope ? (
@@ -890,8 +894,8 @@ export function SkillEffectList({ cards, side, tone, perspective, resolveHero, e
 }
 
 function selfClashText(c) {
-  const me = c.sources[0]?.heroName || '';
-  const others = c.selfClash.others.map((o) => `${o.heroName}${o.value != null ? ` ${fmtValue(o.value, c.dir)}` : ''}`).join(' · ');
+  const me = heroLabel(c.sources[0]?.heroName);
+  const others = c.selfClash.others.map((o) => `${heroLabel(o.heroName)}${o.value != null ? ` ${fmtValue(o.value, c.dir)}` : ''}`).join(' · ');
   const head = `${others} 팀 버프와 같은 효과라 ${me} 본인은 가장 높은 수치 하나만 받아요.`;
   if (c.selfClash.selfWins === true) return `${head} ${others}는 ${me}에게만 반영 안 돼요.`;
   if (c.selfClash.selfWins === false) return `${head} 이 자기 버프는 반영 안 돼요.`;
@@ -922,10 +926,10 @@ export function SelfBuffSection({ cards, kind = 'passive', tone, perspective, te
                 aria-pressed={on}
                 className={`tb-selfbuff-chip${on ? ' is-on' : ''}`}
                 onClick={() => onToggle(on ? null : name)}
-                title={on ? `${name} · 한 번 더 누르면 접혀요` : `${name} 자기 버프 보기`}
+                title={on ? `${heroLabel(name)} · 한 번 더 누르면 접혀요` : `${heroLabel(name)} 자기 버프 보기`}
               >
                 <MiniHero hero={resolveHero(name)} size={22} />
-                <span className="tb-selfbuff-name">{name}</span>
+                <span className="tb-selfbuff-name">{heroLabel(name)}</span>
                 <b>{fxBoxCount(cards.filter((c) => heroOf(c) === name), kind)}</b>
               </button>
             );
@@ -964,7 +968,7 @@ function LedgerSource({ p, s, kind, fmt, scopeText, resolveHero }) {
       <div className="tb-tot-src-body">
         <div className="tb-tot-src-top">
           <GiverFace name={s.heroName} resolveHero={resolveHero} size={22} />
-          <span className="tb-tot-part-who">{s.heroName}</span>
+          <span className="tb-tot-part-who">{heroLabel(s.heroName)}</span>
           <span className={`tb-tot-kind is-${kindId}`}>{kindId === 'skill' ? '액티브' : '패시브'}</span>
           {tag ? <span className="tb-tot-part-when">{tag === '각성기' && kind !== 'skill' ? '각성 중' : tag}</span> : null}
           {when ? <span className="tb-tot-part-when">{when}</span> : null}
@@ -1019,9 +1023,9 @@ function LedgerRow({ r, side, scopeText, resolveHero, index }) {
   const petTurn = r.pet?.segs.some((s) => s.timing === 'start');
   const parts = ledgerParts(r);
   const notes = parts.flatMap((p) => [
-    p.lost.length ? `같은 효과는 가장 높은 수치 하나만 적용돼요. ${p.lost.map((x) => `${x.heroName} ${fmtValue(x.value, r.dir)}`).join(' · ')}는 반영 안 돼요.` : null,
+    p.lost.length ? `같은 효과는 가장 높은 수치 하나만 적용돼요. ${p.lost.map((x) => `${heroLabel(x.heroName)} ${fmtValue(x.value, r.dir)}`).join(' · ')}는 반영 안 돼요.` : null,
     p.overlapNote ? `같은 효과는 겹치는 대상만 높은 수치 하나를 받아요. ${p.overlapNote}` : null,
-    p.wasted ? `${p.srcs[0]?.heroName || ''}의 효과 대상(${scopeText(p.scope)})이 덱에 없어요.` : null,
+    p.wasted ? `${heroLabel(p.srcs[0]?.heroName)}의 효과 대상(${scopeText(p.scope)})이 덱에 없어요.` : null,
     p.note?.text || null,
   ]).filter(Boolean);
   const rowRoles = ledgerRowRoles(parts);
@@ -1204,7 +1208,7 @@ export function ThreatCards({ cards, resolveHero, emptyText }) {
           <header className="tb-threat-head">
             <MiniHero hero={resolveHero(c.heroName)} size={44} />
             <div className="tb-threat-id">
-              <strong>{c.heroName}</strong>
+              <strong>{heroLabel(c.heroName)}</strong>
               {c.targets.length ? (
                 <span className="tb-threat-aim">
                   <Icon name="tbAim" size={15} />

@@ -1,0 +1,68 @@
+/* 공성전 · 강림 머리 화면 (BossStage.jsx) — 색은 고른 보스 하나만, 나머지는 무채색 */
+.boss-stage { position: relative; isolation: isolate; overflow: hidden; border: 1px solid var(--glass-border); border-radius: 18px; background: var(--glass-bg); }
+.boss-stage-art { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.boss-stage-art::before { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 120% at 74% 40%, color-mix(in srgb, var(--tone) 15%, transparent), transparent 72%); }
+.boss-stage-art img {
+  position: absolute; top: 0; right: 0; width: auto; height: 320px; max-width: none;
+  mask-image: linear-gradient(to right, transparent 4%, #000 46%), linear-gradient(to bottom, #000 58%, transparent 100%);
+  mask-composite: intersect;
+  animation: bossStageIn 0.45s ease-out;
+}
+.boss-stage-art img.is-emblem { top: 20px; right: 96px; height: 188px; mask-image: none; }
+.boss-stage-art:has(.is-emblem)::before { opacity: 0.55; }
+@keyframes bossStageIn { from { opacity: 0; transform: translateX(18px); } }
+@media (prefers-reduced-motion: reduce) { .boss-stage-art img { animation: none; } }
+
+.boss-stage-body { display: flex; flex-direction: column; align-items: flex-start; min-height: 226px; padding: 28px 32px 22px; }
+.boss-stage h2 { margin: 0; font-size: 38px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.15; color: #fff; }
+.boss-stage-desc { margin: 8px 0 0; font-size: 14px; color: rgba(255, 255, 255, 0.66); }
+.boss-stage-members { display: flex; align-items: center; gap: 12px; max-width: 46%; margin-top: 14px; font-size: 13px; line-height: 1.55; color: rgba(255, 255, 255, 0.66); word-break: keep-all; overflow-wrap: anywhere; }
+.boss-stage-members .btn-quiet { flex-shrink: 0; }
+.boss-stage-actions { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+.boss-stage-rule { margin-top: 12px; }
+
+.boss-stage-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-top: 1px solid rgba(255, 255, 255, 0.08); background: rgba(17, 23, 43, 0.86); }
+.boss-stage-tabs button { position: relative; display: flex; align-items: baseline; justify-content: center; gap: 8px; min-width: 0; height: 57px; padding: 0 4px; border: 0; background: none; color: rgba(255, 255, 255, 0.62); font-family: inherit; line-height: 57px; white-space: nowrap; cursor: pointer; transition: color 0.18s, background 0.18s; }
+.boss-stage-tabs strong { font-size: 15px; font-weight: 600; }
+.boss-stage-tabs span { font-size: 12px; color: rgba(255, 255, 255, 0.42); }
+.boss-stage-tabs button:hover { color: #fff; background: rgba(255, 255, 255, 0.04); }
+.boss-stage-tabs .is-on { color: #fff; }
+.boss-stage-tabs .is-on strong { font-weight: 700; }
+.boss-stage-tabs .is-on span { color: var(--tone); }
+.boss-stage-tabs .is-on::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: 0; height: 2px; border-radius: 2px 2px 0 0; background: var(--tone); }
+.boss-stage-tabs button:focus-visible { outline: 2px solid #fff; outline-offset: -4px; border-radius: 8px; }
+
+@media (max-width: 980px) {
+  .boss-stage { border-radius: 16px; }
+  /* 좁은 화면: 글씨가 그림과 겹치므로 왼쪽을 바탕색으로 눌러 줌 */
+  .boss-stage-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, rgba(27, 33, 55, 0.94) 22%, rgba(27, 33, 55, 0.72) 48%, transparent 72%); }
+  html[data-ui-theme="solid"] .boss-stage-art::after { background: linear-gradient(to right, #1a1f28 22%, rgba(26, 31, 40, 0.75) 48%, transparent 72%); }
+  .boss-stage-art img { height: 190px; min-height: 0; right: -96px; }
+  .boss-stage-art img.is-emblem { top: 22px; right: 18px; height: 128px; }
+  .boss-stage-body { min-height: 176px; padding: 20px 18px 16px; }
+  .boss-stage h2 { font-size: 28px; }
+  .boss-stage-desc { font-size: 13px; }
+  .boss-stage-members { max-width: 62%; margin: 10px 0 14px; flex-wrap: wrap; gap: 8px; }
+  .boss-stage-tabs button { flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 54px; line-height: 1; padding: 0; letter-spacing: -0.04em; }
+  .boss-stage-tabs strong { font-size: 14px; }
+  .boss-stage-tabs span { font-size: 11px; }
+}
+
+html[data-ui-theme="solid"] .boss-stage-tabs { background: rgba(18, 22, 29, 0.88); }
+
+/* 도감 영웅 머리 — 원화 위에 카드 · 이름. 원화가 없는 영웅은 카드만 */
+/* 상세 칸(.hero-db-detail)은 안에서 스크롤 — overflow: hidden 주지 말 것. 원화는 머리에서만 자름 */
+.dex-hero-head { position: relative; isolation: isolate; flex-shrink: 0; overflow: hidden; border-radius: 18px 18px 0 0; display: flex; align-items: flex-end; gap: 16px; margin: -24px -24px 18px; padding: 24px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.dex-hero-head.has-art { min-height: 218px; }
+.dex-hero-art { position: absolute; z-index: -1; right: 0; bottom: 0; height: 100%; width: auto; max-width: none; mask-image: linear-gradient(to right, transparent 2%, #000 44%), linear-gradient(to bottom, #000 62%, transparent 100%); mask-composite: intersect; }
+.dex-hero-art.is-portrait { right: 24px; mask-image: linear-gradient(to right, transparent, #000 34%), linear-gradient(to bottom, #000 62%, transparent 100%); }
+.dex-hero-card { width: 84px; flex-shrink: 0; container-type: inline-size; }
+.dex-hero-name { min-width: 0; padding-bottom: 4px; text-shadow: 0 2px 12px rgba(10, 14, 30, 0.9); }
+.dex-hero-name span { font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, 0.72); }
+.dex-hero-name h3 { margin: 2px 0 0; font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; color: #fff; }
+@media (max-width: 760px) {
+  .dex-hero-head { margin: -12px -10px 16px; padding: 18px 14px; border-radius: 16px 16px 0 0; }
+  .dex-hero-head.has-art { min-height: 188px; }
+  .dex-hero-card { width: 72px; }
+  .dex-hero-name h3 { font-size: 25px; }
+}

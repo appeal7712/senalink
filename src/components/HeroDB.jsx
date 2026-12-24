@@ -5,6 +5,11 @@ import SafeImg from './icons/SafeImg';
 import HeroPortraitCard from './HeroPortraitCard';
 import SkillRichText, { SkillUpgradeBlocks } from './SkillRichText';
 import HeroEffectSummary from './HeroEffectSummary';
+import { heroLabel } from '../lib/heroName';
+import heroArtIds from '../data/heroArt.json';
+
+/** 원화가 있는 영웅 (scripts/make-hero-art.py) */
+const HERO_ART = new Set(heroArtIds);
 
 const ROLE_ICON = {
   offensive: '/images/common/공격형 아이콘.png',
@@ -12,6 +17,7 @@ const ROLE_ICON = {
   magic:     '/images/common/마법형 아이콘.png',
   support:   '/images/common/지원형 아이콘.png',
   universal: '/images/common/만능형 아이콘.png',
+  chaos:     '/images/common/혼돈형 아이콘.png',
 };
 
 const isBaseSkill = (s) => s?.type === 'basic_attack' || s?.direction === 'upper' || s?.direction === 'down';
@@ -92,9 +98,8 @@ export default function HeroDB() {
   const renderRoleFilter = (placement) => (
     <div
       className={`luxury-panel dex-hero-roles dex-hero-roles--${placement}`}
-      style={{ padding: '12px 24px', marginBottom: placement === 'top' ? '20px' : 0, display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}
     >
-      <span style={{ fontSize: '13px', fontWeight: 900, color: 'var(--gold-primary)', marginRight: '6px' }}>역할군 속성:</span>
+      <span>역할군</span>
       {[
         { id: 'all',       label: '전체' },
         { id: 'offensive', label: '공격형' },
@@ -102,13 +107,13 @@ export default function HeroDB() {
         { id: 'defensive', label: '방어형' },
         { id: 'support',   label: '지원형' },
         { id: 'universal', label: '만능형' },
+        { id: 'chaos',     label: '혼돈형' },
       ].map(role => {
         const isActive = activeRoleFilter === role.id;
         return (
           <button key={role.id} onClick={() => setActiveRoleFilter(isActive ? 'all' : role.id)}
-            className={`nav-tab-btn${isActive ? ' active' : ''}`}
-            style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            {role.id !== 'all' && <img src={ROLE_ICON[role.id]} alt="" style={{ width: '16px', height: '16px' }} />}
+            className={`nav-tab-btn${isActive ? ' active' : ''}`}>
+            {role.id !== 'all' && <img src={ROLE_ICON[role.id]} alt="" />}
             {role.label}
           </button>
         );
@@ -117,14 +122,11 @@ export default function HeroDB() {
   );
 
   return (
-    <div className="container fade-in dex-hero-page" style={{ padding: '16px 24px 60px' }}>
+    <div className="container fade-in dex-hero-page" style={{ padding: '16px 28px 60px' }}>
       
       {/* 1. 대분류 탭 & 검색바 */}
-      <div className="luxury-panel dex-hero-toolbar" style={{ padding: '16px 24px', marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
-        <div className="dex-hero-toolbar-title" style={{ fontSize: '18px', fontWeight: 900, color: 'var(--gold-primary)', marginRight: '8px', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Icon name="hero" size={17} /> 영웅 도감
-        </div>
-        <div className="dex-hero-tabs" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', flex: 1 }}>
+      <div className="luxury-panel dex-hero-toolbar">
+        <div className="dex-hero-tabs">
           {[
             { id: 'special', label: '스페셜 영웅' },
             { id: 'normal',  label: '일반 영웅' },
@@ -161,15 +163,15 @@ export default function HeroDB() {
         
         {/* Col 1: 수직 세력 사이드바 */}
         <div className="luxury-panel hero-db-factions" style={{ padding: '16px 12px', gap: '6px' }}>
-          <div className="hero-db-factions-label" style={{ fontSize: '11px', color: 'var(--gold-primary)', fontWeight: 900, paddingLeft: '8px', marginBottom: '8px', letterSpacing: '2px' }}>
-            FACTIONS
+          <div className="hero-db-factions-label" style={{ fontSize: '11px', color: 'var(--gold-primary)', fontWeight: 700, paddingLeft: '8px', marginBottom: '8px' }}>
+            소속
           </div>
           {tabFactions[activeTab]?.map(faction => {
             const isActive = activeFaction === faction;
             return (
               <button key={faction} className="hero-db-faction-btn" onClick={() => { setActiveFaction(isActive ? null : faction); setSearchTerm(''); }}
                 style={{
-                  textAlign: 'left', padding: '12px 14px', fontSize: '14px', fontWeight: 800,
+                  textAlign: 'left', padding: '12px 14px', fontSize: '14px', fontWeight: 700,
                   borderRadius: '8px', cursor: 'pointer', transition: 'all 0.18s ease',
                   background: isActive ? 'rgba(255,255,255,0.86)' : 'transparent',
                   color: isActive ? '#161616' : 'rgba(255,255,255,0.88)',
@@ -215,34 +217,21 @@ export default function HeroDB() {
           {selectedHero ? (
             <div className="fade-in" key={selectedHero.id}>
               
-              {/* 프로필 헤더 */}
-              <div style={{ display: 'flex', gap: '18px', alignItems: 'center', paddingBottom: '16px', borderBottom: '1px solid var(--border-subtle)', marginBottom: '16px' }}>
-                <div style={{ width: '90px', flexShrink: 0, containerType: 'inline-size' }}>
-                  <HeroPortraitCard
-                    hero={selectedHero}
-                    showStars={false}
-                    showRole
-                    showName
-                    cropNameBar={false}
-                  />
+              <header className="dex-hero-head has-art">
+                <img
+                  className={`dex-hero-art${HERO_ART.has(selectedHero.id) ? '' : ' is-portrait'}`}
+                  src={HERO_ART.has(selectedHero.id) ? `/images/hero-art/${encodeURIComponent(selectedHero.id)}.webp` : selectedHero.portraitUrl}
+                  alt=""
+                  draggable={false}
+                />
+                <div className="dex-hero-card">
+                  <HeroPortraitCard hero={selectedHero} showStars={false} showRole showName cropNameBar={false} />
                 </div>
-
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: '12px', color: 'var(--gold-primary)', fontWeight: 800 }}>{selectedHero.group}</div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', margin: '2px 0' }}>
-                    <h3 style={{
-                      fontSize: '24px',
-                      fontWeight: 900,
-                      color: selectedHero.isAwakened ? '#e9d5ff' : '#fff',
-                      textShadow: selectedHero.isAwakened
-                        ? '0 0 8px rgba(192,132,252,0.9), 0 0 18px rgba(168,85,247,0.55)'
-                        : undefined,
-                    }}>
-                      {selectedHero.name.replace('(각성)', '')}
-                    </h3>
-                  </div>
+                <div className="dex-hero-name">
+                  <span>{selectedHero.group}</span>
+                  <h3>{heroLabel(selectedHero.name)}</h3>
                 </div>
-              </div>
+              </header>
 
               <div className="hero-db-view-switch" role="tablist" aria-label="상세 보기">
                 <button type="button" role="tab" aria-selected={detailView === 'skills'} className={detailView === 'skills' ? 'is-on' : ''} onClick={() => setDetailView('skills')}>
@@ -257,7 +246,7 @@ export default function HeroDB() {
               <>
               {/* 스킬 탭 */}
               <div style={{ marginBottom: '16px', width: '100%' }}>
-                <div style={{ fontSize: '13px', color: 'var(--gold-primary)', fontWeight: 800, marginBottom: '10px' }}>스킬</div>
+                <div style={{ fontSize: '13px', color: 'var(--gold-primary)', fontWeight: 700, marginBottom: '10px' }}>스킬</div>
                 <div
                   className={`hero-db-skills${skillGrid.variants ? ' has-variants' : ''}`}
                   style={{ '--sk-cols': skillGrid.cols }}

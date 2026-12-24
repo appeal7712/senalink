@@ -5,7 +5,7 @@ import '../styles/coupon.css';
 
 /**
  * GNB 쿠폰 — 일일 타로카드와 마이프로필 사이. 모달에서 UID로 쿠폰 일괄 사용.
- * 저장된 UID 기준 안 쓴 쿠폰이 남아 있으면 초록 테두리(is-live), 다 썼으면 꺼짐.
+ * 저장된 UID 기준 안 쓴 쿠폰이 남아 있으면 금색 점(is-live), 다 썼으면 꺼짐.
  * 목록 로딩 전에는 빛나지 않음(is-pending).
  */
 export default function CouponButton() {

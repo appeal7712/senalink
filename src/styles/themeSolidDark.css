@@ -6,6 +6,7 @@ html[data-ui-theme="solid"] {
   --bg-card: #1a1f28;
   --bg-card-hover: #222833;
 
+  --page-bg: #0a0c10;
   --glass-bg: #1a1f28;
   --glass-bg-hover: #222833;
   --glass-modal: #1e2430;
@@ -16,23 +17,22 @@ html[data-ui-theme="solid"] {
   --border-steel: rgba(255, 255, 255, 0.14);
   --border-subtle: rgba(255, 255, 255, 0.1);
 
-  --shadow-main: 0 10px 28px rgba(0, 0, 0, 0.45);
   --shadow-gold: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 
+html[data-ui-theme="solid"],
 html[data-ui-theme="solid"] body {
   background-color: #0a0c10;
 }
 
 html[data-ui-theme="solid"] #root::before {
   background-color: #0a0c10;
-  background-image: url('/bg-dark-growing-hd.jpg');
+  background-image: linear-gradient(180deg, rgba(10, 12, 16, 0.4) 0%, #0a0c10 52%), url('/bg-dark-growing-hd.jpg');
 }
 
 /* 유리 블러 전역 제거 */
 html[data-ui-theme="solid"] :where(*, *::before, *::after) {
   backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
 }
 
 html[data-ui-theme="solid"] .gnb-header {
@@ -43,18 +43,10 @@ html[data-ui-theme="solid"] .gnb-header {
 html[data-ui-theme="solid"] .gnb-dropdown-panel {
   background: var(--glass-modal);
   border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: var(--shadow-main), 0 12px 28px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
 }
 
 html[data-ui-theme="solid"] .gnb-dropdown-panel::before {
-  content: none;
-}
-
-html[data-ui-theme="solid"] .site-footer-glass {
-  background: #1a1f28;
-}
-
-html[data-ui-theme="solid"] .site-footer-glass::before {
   content: none;
 }
 
@@ -125,7 +117,6 @@ html[data-ui-theme="solid"] .glass-modal select {
 .ui-theme-switch-input:not(:checked) + label {
   background: rgba(16, 18, 24, 0.42);
   backdrop-filter: blur(16px) saturate(150%);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
   border: 1px solid rgba(255, 255, 255, 0.2);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
@@ -157,7 +148,6 @@ html[data-ui-theme="solid"] .glass-modal select {
 .ui-theme-switch-input:not(:checked) + label .ui-theme-switch-thumb {
   background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.65),
     0 1px 4px rgba(0, 0, 0, 0.14);

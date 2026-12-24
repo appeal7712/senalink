@@ -44,6 +44,7 @@ import { DuelBoard } from './DuelBoard';
 import { fxBoxCount, fxLedger } from './fxGroups';
 import EffectDictionary from './EffectDictionary';
 import '../../styles/teamBuilder.css';
+import { heroLabel } from '../../lib/heroName';
 
 const STORE_KEY = 'senalink_team_builder_v1';
 /** `size` = 넣을 수 있는 영웅 수. 덱 칸은 모드와 상관없이 5칸 진형 배치(길드전은 5칸 중 3명 — 길드전 공략과 같은 방식) */
@@ -131,7 +132,7 @@ function buildChecks({ cards, reqs, missing }) {
   const overlaps = cards.filter((c) => c.overlap);
   for (const c of overlaps) {
     const lost = c.sources.filter((s) => !s.applied);
-    const giver = (s) => nbsp(`${s.heroName} ${fmtValue(s.value, c.dir)}`);
+    const giver = (s) => nbsp(`${heroLabel(s.heroName)} ${fmtValue(s.value, c.dir)}`);
     items.push({
       id: `ov-${c.id}`,
       tone: 'warn',
@@ -152,7 +153,7 @@ function buildChecks({ cards, reqs, missing }) {
       id: `ws-${c.id}`,
       tone: 'warn',
       title: `${c.name} — 받는 영웅 없음`,
-      detail: `${s.heroName}의 효과 대상(${s.scope})이 덱에 없어요.`,
+      detail: `${heroLabel(s.heroName)}의 효과 대상(${s.scope})이 덱에 없어요.`,
       heroes: [s.heroName],
     });
   }
@@ -161,7 +162,7 @@ function buildChecks({ cards, reqs, missing }) {
     items.push({
       id: `rq-${r.id}`,
       tone: r.met ? 'good' : 'warn',
-      title: `${r.heroName} · ${r.label}`,
+      title: `${heroLabel(r.heroName)} · ${r.label}`,
       req: {
         met: r.met,
         have: r.have.map((h) => ({ ...h, short: Math.max(0, r.req.n - h.n) })),
@@ -210,7 +211,7 @@ function targetingSentence(label, effects) {
 }
 
 const DMG_GUARD = /^(물리|마법) (피해 면역|감쇄)$/;
-const DEALER_ROLES = new Set(['offensive', 'magic', 'universal']);
+const DEALER_ROLES = new Set(['offensive', 'magic', 'universal', 'chaos']);
 
 /**
  * 물리/마법 피해 면역 · 감쇄를 가진 상대 영웅 → 반대 속성 공격 권장.
@@ -247,7 +248,7 @@ function damageGuardLines(theirs, myHeroes) {
         danger: immune && myHeroes.length > 0 && ours.length === 0,
         what: `${sorted.map((x) => `${x.name}(${x.targets.join(' · ')})`).join(' · ')} 효과가 있어 ${type} 공격이 ${immune ? '잘 안 먹혀요' : '덜 들어가요'}.`,
         todo: `${other} 공격 영웅으로 공격하세요.${myHeroes.length
-          ? ours.length ? ` (내 덱: ${ours.map((h) => cleanName(h.name)).join(' · ')})` : ` 지금 내 덱엔 ${other} 공격 영웅이 없어요.`
+          ? ours.length ? ` (내 덱: ${ours.map((h) => heroLabel(h.name)).join(' · ')})` : ` 지금 내 덱엔 ${other} 공격 영웅이 없어요.`
           : ''}`,
       });
     }
@@ -265,7 +266,7 @@ function buildThreats(theirs, targeting, enemyReqs, enemyNames, myHeroes = []) {
   const condFor = (heroName, effects) => {
     const r = enemyReqs.find((x) => x.heroName === heroName && x.effects.some((n) => effects.includes(n)));
     if (!r) return null;
-    return { label: r.label, have: r.have.map((h) => `${h.role} ${h.n}명${h.boosted ? `(${h.boostedBy ? `${h.boostedBy} ` : ''}+1)` : ''}`).join(' · '), met: r.met, effectText: r.effectText };
+    return { label: r.label, have: r.have.map((h) => `${h.role} ${h.n}명${h.boosted ? `(${h.boostedBy ? `${heroLabel(h.boostedBy)} ` : ''}+1)` : ''}`).join(' · '), met: r.met, effectText: r.effectText };
   };
   const raise = (c, level) => { if (LEVEL_ORDER[level] < LEVEL_ORDER[c.level]) c.level = level; };
 
@@ -638,9 +639,8 @@ export default function TeamBuilderPage() {
 
   return (
     <div className="container fade-in page-section tb-page">
-      <header className="luxury-panel tb-hero">
+      <header className="page-head tb-hero">
         <div className="tb-hero-copy">
-          <span className="tb-hero-kicker"><Icon name="teamBuilder" size={15} /> TEAM BUILDER</span>
           <h1>팀 빌더</h1>
           <p>칸을 눌러 영웅을 넣으면 <b>세팅 체크</b> · <b>받는 버프</b> · <b>거는 디버프</b>를 정리해 줘요.<br />{isPve ? <>PvE는 <b>아군만</b> 봐요.</> : <>상대 덱을 켜면 <b>조심할 것</b>도 짚어 줘요.</>} (스킬 강화 · 초월 기준)</p>
         </div>
@@ -717,7 +717,7 @@ export default function TeamBuilderPage() {
             onToggle={() => setFxOpen((o) => !o)}
           />
 
-          <section className="luxury-panel tb-analysis">
+          <section className="tb-analysis">
             {enemyOn ? (
               <div className="tb-analysis-head">
                 <div className="tb-clash" role="tablist" aria-label="분석 기준">

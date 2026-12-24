@@ -33,7 +33,7 @@ export function loungeTagLabel(id) {
 }
 
 export const MAX_LOUNGE_TAGS = 5;
-export const MAX_ADMINS = 3; // master 포함
+export const MAX_ADMINS = 5; // 길드마스터 제외, 관리자만
 export const MAX_HUB_MEMBERS = 30;
 export const HISTORY_RETENTION_DAYS = 30;
 /** 길드 히스토리가 이 기간 동안 없으면 허브와 관련 데이터를 서버에서 삭제 */

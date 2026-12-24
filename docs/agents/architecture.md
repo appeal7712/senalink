@@ -15,7 +15,7 @@ Provider 순서 (`main.jsx`): **SuperAdmin → UserProfile → Lounge → App**.
 ### 6.2 사이트 유저 프로필 (`UserProfileContext.jsx`)
 - 문서: `users/{uid}` 실시간 구독 + `saveProfile`.
 - 필드: `nickname`(2–12), `photoURL`, `totalwarTier`, `arenaTier`, `arenaLeague`(선택, `rookie`·`elite`·`champions` — 결투장 리그, 없으면 미선택), `destructionScore`, `combatPower`(선택, 내 전투력 총합·본인 입력), `hubId`, `recommendCount`, `lastProfileRecommendDate`, `dailyTarotPeriodId`(선택, KST 09:00 주기 일일 타로 클릭), `updatedAt`.
-- **마이페이지:** GNB `ProfileDropdown` → `MyPageModal` (본인만 수정).
+- **마이페이지:** GNB `ProfileDropdown` → `MyPageModal` (본인만 수정). 모양 `styles/myPage.css` — 머리글 · 본문만 스크롤 · 저장 줄 고정, 바뀐 게 있을 때만 저장 켜짐, 첫 로그인(`mandatory`)은 닉네임 · 사진만.
 - **일일 타로카드:** GNB `DailyTarotButton` — 외부 링크 + `dailyTarotPeriodId` / localStorage. 규칙 화이트리스트 필드(완화 아님).
 - **닉네임 게이트:** `NicknameGate` — 닉 없을 때 강제 모달 (`/ops` 제외).
 - **공개 프로필:** `PublicProfileModal` — 읽기 전용 + 일일 추천.
@@ -27,7 +27,7 @@ Provider 순서 (`main.jsx`): **SuperAdmin → UserProfile → Lounge → App**.
   - **master** — 개설, 관리자 임명, 마스터 이양, 초대 재발급, 일부 설정
   - **admin** — 공지·강퇴(다른 admin 제외)·점수·빌드 삭제 등. **`masterId` / `inviteCode` 변경 불가**
   - **member** — 가입은 Callable `joinHub`만. 빌드 편집·본인 글 가능
-- 상한: `MAX_HUB_MEMBERS=30`, `MAX_ADMINS=3` (`loungeMeta.js`).
+- 상한: `MAX_HUB_MEMBERS=30`, `MAX_ADMINS=5`(길드마스터 제외, 임명은 길드마스터만) (`loungeMeta.js`).
 - **허브 갱신 알림:** 활동 없이 `HUB_RENEW_WARN_DAYS`(70)일이 지난 허브에 길드원(마스터 · 관리자 · 멤버, 연합 게스트 · 슈퍼 관전 제외)이 들어오면 `HubRenewPrompt` 「100일간 … 삭제됩니다. 갱신하시겠습니까?」. 「갱신」 = `renewHub()` → history 한 줄(`action: 'renew_hub'`) → Functions `onHubHistoryCreated`가 `lastActivityAt` 갱신(**rules · Functions 변경 없음**, 기존 경로). 「나중에」 = 이 탭 `sessionStorage`만. 알림을 못 볼 만큼 안 쓰는 허브는 100일에 기존대로 삭제.
 - **`users.hubId` 보호:** 멤버 스냅샷 오류·빈 목록만으로 hubId를 지우지 말 것. 클리어 전 `getDoc(members/{uid})`로 소속 확인. 로그인 후 세션 없으면 Callable **`resolveMyHub`**로 복구(허브 `members` 스캔 → `users.hubId` 복원).
 
@@ -112,6 +112,7 @@ SITE_MAIN_DOC = ['site', 'main']   // CMS
 | 이름 | 종류 | 역할 |
 |------|------|------|
 | `onHubHistoryCreated` | onCreate | 허브 `lastActivityAt` 갱신 |
+| `onGwResultWritten` | `gwResults` onWrite | 길드전 성공 · 실패 → `gwStats/main` 덱별 합계. 문서의 `applied`와 비교해 차이만 더함(이벤트가 두 번 와도 안전) |
 | `onHubMemberDeleted` | onDelete | 매칭 시 `users.hubId` 클리어 |
 | `joinHub` | Callable | 초대코드 가입 (Admin SDK 트랜잭션, 좀비 hubId 정리) |
 | `resolveMyHub` | Callable | 로그인 유저의 허브 멤버십 재탐색 → `users.hubId` 복구 (모바일에서 hubId만 날아간 경우) |
@@ -127,7 +128,7 @@ SITE_MAIN_DOC = ['site', 'main']   // CMS
 | `snapshotVisitDaily` | Schedule 10분마다 (KST) | 오늘 방문자 합계(`site/stats`+`visitShards` 읽기만) → `site/visitDaily.days[YYYY-MM-DD]` (커질 때만) · Ops 대시보드 그래프용 |
 | `redeemCoupon` | Callable (로그인 불필요) | 넷마블 쿠폰 API 중계 (`{uid, code}` → `{status}`) · Firestore 무접근 · IP당 10분 60회 |
 
-허브 삭제 시 지우는 서브컬렉션: `members`, `history`, `notices`, `posts`, `scores`, `builds`, `allianceGuests` (+ `allianceIndex`·게스트 역포인터 정리).
+허브 삭제 시 지우는 서브컬렉션: `members`, `history`, `notices`, `posts`, `scores`, `builds`, `allianceGuests`, `gwOrders`, `gwResults`, `gwStats` (+ `allianceIndex`·게스트 역포인터 정리).
 
 ---
 

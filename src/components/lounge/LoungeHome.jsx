@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import Icon from '../icons/Icon';
 import { hubRoleIconName } from '../../data/uiIcons';
-import { LOUNGE_AFFILIATIONS, loungeTagLabel } from '../../data/loungeMeta';
 import { useLounge } from '../../context/LoungeContext';
 import { formatJoinedAt, formatLastActive } from '../../lib/formatTime';
 import { backdropDismissProps } from '../../utils/backdropDismiss';
@@ -31,6 +30,14 @@ const ACTION_LABEL = {
   update_build: '공략 수정',
   delete_build: '공략 삭제',
 };
+
+/** 2026.12.24 18:19 — 초까지는 필요 없음 */
+function formatFeedTime(value) {
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
 
 const MAX_IMAGES = 4;
 /**
@@ -69,8 +76,6 @@ export default function LoungeHome() {
 
   if (!activeLounge || !me) return null;
 
-  const affiliation = LOUNGE_AFFILIATIONS.find(a => a.id === activeLounge.affiliation);
-  const tagLabels = (activeLounge.tags || []).map((id) => loungeTagLabel(id));
   const sortedMembers = [...activeLounge.members].sort((a, b) => {
     const rank = { master: 0, admin: 1, member: 2, alliance_guest: 3 };
     return (rank[a.role] ?? 9) - (rank[b.role] ?? 9) || a.nickname.localeCompare(b.nickname, 'ko');
@@ -85,34 +90,16 @@ export default function LoungeHome() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-      {err && <div style={{ color: '#fca5a5', fontWeight: 800, fontSize: '13px' }}>{err}</div>}
+      {err && <div style={{ color: '#fca5a5', fontWeight: 700, fontSize: '13px' }}>{err}</div>}
 
-      <div className="luxury-panel" style={{ padding: '18px 20px', display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center' }}>
-        <span className="kind-pill kind-pill--md" style={{ background: affiliation?.color || '#3dce9a' }}>
-          {affiliation?.label || '소속'}
-        </span>
-        {tagLabels.map(t => (
-          <span key={t} style={{
-            padding: '5px 10px', borderRadius: '999px', fontSize: '12px', fontWeight: 900,
-            background: 'rgba(236,232,224,0.14)', border: '1px solid var(--border-gold)', color: 'var(--gold-light)'
-          }}>{t}</span>
-        ))}
-            <span style={{ marginLeft: 'auto', fontSize: '12.5px', color: '#fff', fontWeight: 700 }}>
-          멤버 {activeLounge.members.length}/{maxMembers} · 관리자 {activeLounge.members.filter(m => m.role === 'master' || m.role === 'admin').length}/{maxAdmins}
-        </span>
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '16px' }}>
-        <section className="luxury-panel" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 900, color: '#fff', display: 'flex', alignItems: 'center', gap: '7px' }}>
-              <Icon name="hubNotice" size={16} /> 공지
-            </h3>
-            <span style={{ fontSize: '12px', color: '#fff', fontWeight: 700 }}>관리자만 작성</span>
+      <div className="hub-home-feeds">
+        <section className="luxury-panel hub-section">
+          <div className="hub-section-head">
+            <h3>공지</h3>
+            <span className="hub-section-hint">관리자만 작성</span>
             {canPostNotice && (
-              <button type="button" onClick={() => setWriteMode('notice')} className="btn-ops"
-                style={{ marginLeft: 'auto', padding: '7px 12px', fontSize: '12px' }}>
-                <Icon name="hubWrite" size={16} /> 공지 작성
+              <button type="button" onClick={() => setWriteMode('notice')} className="btn-quiet">
+                공지 작성
               </button>
             )}
           </div>
@@ -133,15 +120,12 @@ export default function LoungeHome() {
           />
         </section>
 
-        <section className="luxury-panel" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 900, color: '#fff', display: 'flex', alignItems: 'center', gap: '7px' }}>
-              <Icon name="users" size={14} /> 커뮤니티
-            </h3>
-            <span style={{ fontSize: '12px', color: '#fff', fontWeight: 700 }}>전원 작성 가능</span>
-            <button type="button" onClick={() => setWriteMode('post')} className="btn-ops"
-              style={{ marginLeft: 'auto', padding: '7px 12px', fontSize: '12px' }}>
-              <Icon name="hubWrite" size={16} /> 글 작성
+        <section className="luxury-panel hub-section">
+          <div className="hub-section-head">
+            <h3>커뮤니티</h3>
+            <span className="hub-section-hint">전원 작성 가능</span>
+            <button type="button" onClick={() => setWriteMode('post')} className="btn-quiet">
+                글 작성
             </button>
           </div>
           <FeedList
@@ -162,107 +146,62 @@ export default function LoungeHome() {
         </section>
       </div>
 
-      <section className="luxury-panel" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
-          <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 900, color: '#fff', display: 'flex', alignItems: 'center', gap: '7px' }}>
-            <Icon name="hubMembers" size={16} /> 참여 길드원
-          </h3>
-          <span style={{ fontSize: '12px', color: '#fff', fontWeight: 700 }}>
-            {activeLounge.members.length} / {maxMembers}
+      <section className="luxury-panel hub-section">
+        <div className="hub-section-head">
+          <h3>참여 길드원</h3>
+          <span className="hub-section-hint">
+            {activeLounge.members.length}/{maxMembers}명 · 관리자 {activeLounge.members.filter(m => m.role === 'admin').length}/{maxAdmins}
           </span>
         </div>
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
-          gap: '8px',
-          maxHeight: '360px',
-          overflowY: 'auto',
-          paddingRight: '2px',
-        }}>
+        <div className="hub-member-grid">
           {sortedMembers.map(m => (
             <button
               key={m.id}
               type="button"
               onClick={() => setProfileUid(m.id)}
               title="프로필 보기"
-              style={{
-                display: 'flex', alignItems: 'center', gap: '8px',
-                padding: '8px 10px', background: 'rgba(255,255,255,0.08)', borderRadius: '12px',
-                border: '1px solid var(--border-subtle)', minHeight: '44px',
-                width: '100%', textAlign: 'left', cursor: 'pointer', color: 'inherit', font: 'inherit',
-              }}
+              className="hub-member"
             >
               {m.avatarURL ? (
-                <img src={m.avatarURL} alt="" style={{
-                  width: '28px', height: '28px', borderRadius: '8px', flexShrink: 0,
-                  objectFit: 'cover',
-                  border: m.role === 'master' ? '2px solid var(--gold-primary)' : m.role === 'admin' ? '2px solid #7dd3fc' : '1px solid var(--border-subtle)',
-                }} loading="lazy" />
+                <img className="hub-member-avatar" src={m.avatarURL} alt="" loading="lazy" />
               ) : (
-                <div style={{
-                  width: '28px', height: '28px', borderRadius: '8px', flexShrink: 0,
-                  background: m.role === 'master'
-                    ? 'linear-gradient(135deg, var(--gold-primary), var(--gold-dark))'
-                    : m.role === 'admin' ? 'rgba(56,189,248,0.25)' : 'rgba(255,255,255,0.08)',
-                  color: m.role === 'master' ? '#041018' : m.role === 'admin' ? '#7dd3fc' : '#fff',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: '11px', fontWeight: 900
-                }}>
-                  {m.nickname.slice(0, 1)}
-                </div>
+                <span className="hub-member-avatar">{m.nickname.slice(0, 1)}</span>
               )}
-              <div style={{ minWidth: 0, flex: 1 }}>
-                <div style={{ fontSize: '13px', fontWeight: 900, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {m.nickname}
-                </div>
-                <div style={{ fontSize: '10px', fontWeight: 700, color: m.role === 'master' ? 'var(--accent-gold)' : m.role === 'admin' ? '#7dd3fc' : '#fff', display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <span className="hub-member-copy">
+                <strong>{m.nickname}</strong>
+                <span className={`hub-member-role is-${m.role}`}>
                   {hubRoleIconName(m.role) ? <Icon name={hubRoleIconName(m.role)} size={12} /> : null}
                   {ROLE_LABEL[m.role]} · {formatLastActive(m.lastActiveAt)}
-                </div>
-                <div style={{ fontSize: '11px', color: '#fff', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {m.googleEmail || m.googleName || `입장 ${formatJoinedAt(m.joinedAt)}`}
-                </div>
-              </div>
+                </span>
+                <span>{m.googleEmail || m.googleName || `입장 ${formatJoinedAt(m.joinedAt)}`}</span>
+              </span>
             </button>
           ))}
         </div>
       </section>
 
-      <section className="luxury-panel" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-        <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 900, color: '#fff', display: 'flex', alignItems: 'center', gap: '7px' }}>
-          <Icon name="clock" size={14} /> 활동 히스토리
-          <span style={{ fontSize: '12px', color: '#fff', fontWeight: 700 }}>30일 보관 후 자동 삭제</span>
-        </h3>
-        {loungeHistory.length === 0 && <div style={{ color: '#fff', fontSize: '13px', fontWeight: 700 }}>기록이 없습니다.</div>}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '280px', overflowY: 'auto' }}>
+      <section className="luxury-panel hub-section">
+        <div className="hub-section-head">
+          <h3>활동 히스토리</h3>
+          <span className="hub-section-hint">30일 보관 후 자동 삭제</span>
+        </div>
+        {loungeHistory.length === 0 && <div className="hub-empty">기록이 없습니다.</div>}
+        <div className="hub-history">
           {loungeHistory.map(h => (
-            <div key={h.id} style={{
-              padding: '10px 12px', borderRadius: '12px', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)',
-              display: 'flex', flexDirection: 'column', gap: '4px'
-            }}>
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-                <span style={{ fontSize: '12px', fontWeight: 900, color: 'var(--accent-cyan)' }}>{ACTION_LABEL[h.action] || h.action}</span>
-                <span style={{ fontSize: '13px', fontWeight: 800, color: '#fff' }}>{h.target}</span>
-                <span style={{ marginLeft: 'auto', fontSize: '12px', color: '#fff' }}>{new Date(h.createdAt).toLocaleString('ko-KR')}</span>
-              </div>
-              <div style={{ fontSize: '12px', color: '#fff' }}>{h.actor}{h.detail ? ` · ${h.detail}` : ''}</div>
+            <div key={h.id} className="hub-history-row">
+              <span className="hub-history-action">{ACTION_LABEL[h.action] || h.action}</span>
+              <strong>{h.target}</strong>
+              <span className="hub-history-by">{h.actor}{h.detail ? ` · ${h.detail}` : ''}</span>
+              <time>{formatFeedTime(h.createdAt)}</time>
             </div>
           ))}
         </div>
       </section>
 
-      <div style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        gap: 10,
-        marginTop: 4,
-        flexWrap: 'wrap',
-        padding: '0 10px',
-      }}>
+      <div className="hub-home-foot">
         <button
           type="button"
-          className="btn-success-solid"
+          className="btn-quiet"
           onClick={() => {
             if (isAllianceGuestView) {
               exitAllianceHostView();
@@ -276,7 +215,7 @@ export default function LoungeHome() {
         {!isAllianceGuestView ? (
           <button
             type="button"
-            className="btn-danger-solid"
+            className="btn-quiet btn-quiet--danger"
             onClick={() => setLeaveOpen(true)}
           >
             <Icon name="logout" size={13} /> 허브 나가기
@@ -493,7 +432,7 @@ function WritePostModal({ mode, onClose, onSubmit }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           <button type="button" onClick={() => fileRef.current?.click()} disabled={busy || images.length >= MAX_IMAGES}
             style={{
-              padding: '8px 12px', borderRadius: '8px', cursor: busy ? 'wait' : 'pointer', fontWeight: 900, fontSize: '12px',
+              padding: '8px 12px', borderRadius: '8px', cursor: busy ? 'wait' : 'pointer', fontWeight: 700, fontSize: '12px',
               background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.16)', color: '#e2e8f0',
               display: 'inline-flex', alignItems: 'center', gap: '6px', opacity: images.length >= MAX_IMAGES ? 0.5 : 1
             }}>
@@ -528,7 +467,7 @@ function WritePostModal({ mode, onClose, onSubmit }) {
           </div>
         )}
 
-        {localErr && <div style={{ color: '#fca5a5', fontSize: '13px', fontWeight: 800 }}>{localErr}</div>}
+        {localErr && <div style={{ color: '#fca5a5', fontSize: '13px', fontWeight: 700 }}>{localErr}</div>}
 
         <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
           <button type="button" onClick={onClose} className="btn-steel" style={{ padding: '10px 14px', fontSize: '12px' }}>
@@ -544,23 +483,20 @@ function WritePostModal({ mode, onClose, onSubmit }) {
 }
 
 function FeedList({ items, empty, onImageClick, canDeleteItem, onDelete }) {
-  if (!items?.length) return <div style={{ color: '#fff', fontSize: '13px', fontWeight: 700 }}>{empty}</div>;
+  if (!items?.length) return <div className="hub-empty">{empty}</div>;
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '360px', overflowY: 'auto' }}>
+    <div className="hub-feed">
       {items.map(item => {
         const showDelete = canDeleteItem?.(item);
         return (
-          <div key={item.id} style={{ padding: '11px 12px', background: 'rgba(255,255,255,0.08)', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.12)' }}>
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
-              <div style={{ fontSize: '14px', fontWeight: 900, color: '#fff', marginBottom: '4px', flex: 1, minWidth: 0 }}>{item.title}</div>
+          <article key={item.id} className="hub-feed-item">
+            <div className="hub-feed-head">
+              <strong>{item.title}</strong>
               {showDelete && (
-                <button type="button" className="btn-danger-solid" onClick={() => onDelete?.(item.id)}
-                  style={{ flexShrink: 0, padding: '5px 9px', fontSize: '11px' }}>
-                  삭제
-                </button>
+                <button type="button" className="hub-feed-del" onClick={() => onDelete?.(item.id)}>삭제</button>
               )}
             </div>
-            <div style={{ fontSize: '13px', color: '#fff', lineHeight: 1.45, whiteSpace: 'pre-line' }}>{item.body}</div>
+            <p>{item.body}</p>
             {!!item.images?.length && (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(88px, 1fr))', gap: '6px', marginTop: '10px' }}>
                 {item.images.map((src, i) => (
@@ -571,8 +507,8 @@ function FeedList({ items, empty, onImageClick, canDeleteItem, onDelete }) {
                 ))}
               </div>
             )}
-            <div style={{ fontSize: '12px', color: '#fff', marginTop: '6px', fontWeight: 700 }}>{item.author} · {new Date(item.createdAt).toLocaleString('ko-KR')}</div>
-          </div>
+            <span className="hub-feed-meta">{item.author} · {formatFeedTime(item.createdAt)}</span>
+          </article>
         );
       })}
     </div>
@@ -618,5 +554,5 @@ function compressImageFile(file) {
 
 const fieldInput = {
   width: '100%', padding: '9px 10px', background: '#07090e', border: '1px solid var(--border-gold)',
-  color: '#fff', borderRadius: '7px', fontSize: '13px', fontWeight: 800, boxSizing: 'border-box'
+  color: '#fff', borderRadius: '7px', fontSize: '13px', fontWeight: 700, boxSizing: 'border-box'
 };

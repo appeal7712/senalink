@@ -137,7 +137,7 @@ function RankEditModal({ lounge, onClose, onSave }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <input value={gwRank} onChange={e => setGwRank(e.target.value)} inputMode="numeric" placeholder="예: 32"
               style={rankInput} />
-            <span style={{ color: '#fff', fontWeight: 800 }}>위</span>
+            <span style={{ color: '#fff', fontWeight: 700 }}>위</span>
           </div>
         </div>
 
@@ -149,11 +149,11 @@ function RankEditModal({ lounge, onClose, onSave }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <input value={exRank} onChange={e => setExRank(e.target.value)} inputMode="numeric" placeholder="예: 4"
               style={rankInput} />
-            <span style={{ color: '#fff', fontWeight: 800 }}>위</span>
+            <span style={{ color: '#fff', fontWeight: 700 }}>위</span>
           </div>
         </div>
 
-        {err && <div style={{ color: '#fca5a5', fontSize: '13px', fontWeight: 800 }}>{err}</div>}
+        {err && <div style={{ color: '#fca5a5', fontSize: '13px', fontWeight: 700 }}>{err}</div>}
         <button type="button" onClick={submit} disabled={busy} className="btn-ops" style={{ padding: '12px', justifyContent: 'center' }}>
           {busy ? '저장 중…' : '저장'}
         </button>
@@ -164,5 +164,5 @@ function RankEditModal({ lounge, onClose, onSave }) {
 
 const rankInput = {
   flex: 1, padding: '10px 12px', background: '#07090e', border: '1px solid var(--border-gold)',
-  color: '#fff', borderRadius: '8px', fontSize: '14px', fontWeight: 800, boxSizing: 'border-box'
+  color: '#fff', borderRadius: '8px', fontSize: '14px', fontWeight: 700, boxSizing: 'border-box'
 };

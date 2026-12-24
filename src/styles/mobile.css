@@ -1,0 +1,131 @@
+/* 휴대폰 · 태블릿 전용 (≤980) — PC 규칙은 넣지 말 것.
+   위 = 한 줄(로고 · 쿠폰 · 프로필), 메뉴 = 아래 탭 막대, 허브 = 탭이 위에 붙고 공략이 바로 보임 */
+.app-tabbar { display: none; }
+
+@media (max-width: 980px) {
+  .app-shell { --m-bar-bg: #141b30; }
+  :root { --m-top: calc(52px + env(safe-area-inset-top, 0px)); --m-bar: calc(60px + env(safe-area-inset-bottom, 0px)); }
+
+  /* 위 한 줄 */
+  .gnb-header .gnb-nav { display: none; }
+  .gnb-header .gnb-inner { display: flex; justify-content: space-between; height: 52px; padding: 0 14px; gap: 10px; }
+  .gnb-wordmark { font-size: 21px; }
+  .gnb-status { gap: 6px; }
+  .gnb-profile-label { display: none; }
+  .gnb-profile-btn { padding: 4px; }
+
+  /* 아래 메뉴 */
+  .app-tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 1900;
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+    height: var(--m-bar); padding: 0 4px env(safe-area-inset-bottom, 0px); box-sizing: border-box;
+    background: var(--m-bar-bg); border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .app-tabbar-item {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    min-width: 0; padding: 0; border: none; background: none; cursor: pointer;
+    font: 500 11px/1 var(--font-body); letter-spacing: -0.03em; color: rgba(255, 255, 255, 0.58);
+  }
+  .app-tabbar-item .icon-inline { opacity: 0.55; }
+  .app-tabbar-item.is-on { color: var(--accent-gold); font-weight: 700; }
+  .app-tabbar-item.is-on .icon-inline { opacity: 1; }
+  .app-shell { padding-bottom: var(--m-bar); }
+  .tb-picker-drop { bottom: var(--m-bar) !important; }
+
+  /* 허브 머리글: 왼쪽 정렬 한 덩어리 */
+  .hub-header { padding: 14px 2px 16px; margin-bottom: 0; }
+  .hub-header-main { grid-template-columns: minmax(0, 1fr); justify-items: stretch; gap: 14px; text-align: left; }
+  .hub-header-identity { flex-direction: row; align-items: center; gap: 12px; text-align: left; }
+  .hub-header .glass-avatar { width: 52px; height: 52px; flex-shrink: 0; }
+  .hub-header-copy { align-items: flex-start; gap: 3px; }
+  .hub-header-name-row h2 { font-size: 21px; }
+  .hub-header-name-row, .hub-header-tags { justify-content: flex-start; }
+  .hub-header-tags { margin: 0; font-size: 12.5px; }
+  .hub-header .guild-rank-stack { width: 100%; max-width: none; }
+  .hub-header-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+  .hub-header .hub-action-btn { flex-direction: column; justify-content: center; gap: 6px; height: 56px; padding: 0 2px; font-size: 12px; white-space: nowrap; }
+  .hub-header .hub-action-btn .icon-inline { width: 17px !important; height: 17px !important; }
+
+  /* 공략 탭에서는 길드 이름 한 줄만 */
+  .hub-header.is-compact { padding: 10px 2px; }
+  .hub-header.is-compact .hub-header-ranks,
+  .hub-header.is-compact .hub-header-actions,
+  .hub-header.is-compact .hub-header-tags { display: none; }
+  .hub-header.is-compact .glass-avatar { width: 32px; height: 32px; }
+  .hub-header.is-compact .hub-header-copy { flex-direction: row; align-items: baseline; gap: 8px; min-width: 0; }
+  .hub-header.is-compact h2 { font-size: 16px; white-space: nowrap; }
+  .hub-header.is-compact .hub-header-meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+
+  /* 허브 탭: 위에 붙어 따라옴 */
+  .hub-tab-wrap.luxury-panel { position: sticky; top: var(--m-top); z-index: 60; margin: 0 -10px 16px; padding: 4px 8px; border-width: 1px 0; border-radius: 0; background: var(--m-bar-bg); }
+  .hub-tab-bar { display: grid !important; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; padding: 0; margin: 0; overflow: visible; }
+  .hub-tab-bar .tab-bar-split { display: none; }
+  .hub-tab-bar .nav-tab-btn { flex-direction: column; justify-content: center; gap: 4px !important; min-width: 0; height: 50px; padding: 0 !important; border-radius: 10px; font-size: 12px; line-height: 1; letter-spacing: -0.03em; }
+  .hub-tab-bar .nav-tab-btn .icon-inline { display: block !important; width: 18px; height: 18px; }
+
+
+  /* 손가락으로 누르는 버튼은 최소 34px */
+  .community-pvp-card-actions .btn-edit,
+  .community-pvp-card-actions .btn-danger-solid,
+  .gw-defense-actions .btn-edit,
+  .gw-defense-actions .btn-danger-solid,
+  .gw-defense-actions .kind-pill { height: 34px; }
+
+  /* ── 덱 편성 창: 전체 화면. 덱 → 영웅/장비 → 세팅 디테일 → 스킬 순서 → 제목 · 추천도 → 저장(고정) ── */
+  .modal-scrim:has(> .editing-build-modal:not(.gw-counter-edit-modal)) { padding: 0 !important; }
+  .editing-build-modal.glass-modal:not(.gw-counter-edit-modal) {
+    width: 100vw !important; max-width: none !important; height: 100dvh !important; max-height: none !important;
+    margin: 0; border: 0; border-radius: 0 !important; padding: 0 0 env(safe-area-inset-bottom, 0px) !important;
+  }
+  .editing-build-modal:not(.gw-counter-edit-modal) > .editing-build-modal-header,
+  .editing-build-modal:not(.gw-counter-edit-modal) .editing-build-modal-header-main { display: contents !important; }
+  .editing-build-modal:not(.gw-counter-edit-modal) .editing-build-modal-title-row {
+    position: sticky; top: 0; z-index: 30; order: 0; flex-shrink: 0; box-sizing: border-box; min-height: 52px;
+    padding: calc(6px + env(safe-area-inset-top, 0px)) 14px 6px; background: var(--glass-modal); border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .editing-build-modal > .deck-edit-scroll-body { order: 2; flex-shrink: 0; }
+  .editing-build-modal .editing-build-round-toggles { order: 1; justify-content: center; width: auto !important; margin: 12px 10px 0; }
+  .editing-build-modal .editing-build-round-toggles button { flex: 1 1 0; min-height: 40px; }
+  .editing-build-modal .editing-build-modal-header-main > .editing-build-title-input-row { order: 3; flex-direction: column; align-items: stretch !important; gap: 6px; width: auto !important; margin: 4px 14px 12px; }
+  .editing-build-modal .editing-build-modal-header-main > .editing-build-arena-toggles { order: 4; width: auto !important; margin: 0 14px 16px; }
+  .editing-build-modal:not(.gw-counter-edit-modal) > div:last-child { position: sticky; bottom: 0; z-index: 30; order: 9; margin-top: auto; padding: 10px 14px !important; background: var(--glass-modal); }
+  .editing-build-modal .editing-build-grid { padding: 12px 10px !important; }
+  .editing-build-modal .editing-build-grid > .editing-build-left-stack { display: contents; }
+  .editing-build-modal .editing-build-left-stack > * { order: 1; }
+  .editing-build-modal .editing-build-grid > .deck-work-panel { order: 2; }
+  .editing-build-modal .editing-build-left-stack > .editing-build-detail-panel { order: 3; }
+  .editing-build-modal .editing-build-grid > .editing-build-timeline-col { order: 4; }
+  .editing-build-modal .deck-edit-head-label { text-align: left; font-size: 13px; }
+  .editing-build-modal .editing-build-timeline-list:not(:has(.skill-step-remove)),
+  .editing-build-modal .editing-build-timeline-list:not(:has(.skill-step-remove)) .skill-timeline-scroller { height: auto !important; min-height: 0 !important; flex: none !important; }
+  .deck-work-panel { padding: 10px; }
+  .deck-work-tab { min-height: 44px; font-size: 15px; }
+  .skill-adder-turns button { min-height: 38px; font-size: 14px; }
+  .skill-adder-dirs button { min-height: 44px; font-size: 14px; }
+
+  /* 도감: 큰 카드 4장 대신 한 줄 탭 → 영웅이 첫 화면에 */
+  .dex-hub-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px !important; }
+  .dex-hub-tabs .hg-card { min-height: 0; height: 64px; padding: 6px 2px; border-radius: 12px; }
+  .dex-hub-tabs .hg-desc { display: none; }
+  .dex-hub-tabs .hg-title { font-size: 12.5px; letter-spacing: -0.05em; white-space: nowrap; }
+  .hero-db-grid { gap: 8px !important; }
+  .dex-hero-toolbar.luxury-panel { margin-bottom: 8px; padding: 8px 10px; border: 0; background: none; }
+  .hero-db-factions.luxury-panel,
+  .dex-hero-roles--stack.luxury-panel { padding: 0 10px !important; border: 0; border-radius: 0; background: none; }
+  .hero-db-faction-btn { padding: 9px 12px !important; }
+  /* 역할군은 아이콘만 — 7개가 한 줄에 다 보이게 (글자는 화면 낭독용으로 남음) */
+  .dex-hero-roles--stack { display: grid !important; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px !important; overflow: visible !important; }
+  .dex-hero-roles--stack > span { display: none; }
+  .dex-hero-roles--stack .nav-tab-btn { justify-content: center; height: 40px; padding: 0 !important; border-radius: 10px; }
+  .dex-hero-roles--stack .nav-tab-btn:has(img) { font-size: 0; gap: 0; }
+  .dex-hero-roles--stack .nav-tab-btn img { width: 22px; height: 22px; margin: 0; }
+
+  /* 공용 허브: 갈래를 고르면 카드 3장이 한 줄 탭으로 줄고 공략이 바로 보임 */
+  .community-page:has(.community-body) .page-head { display: none; }
+  .community-page:has(.community-body) .community-hero-gates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .community-page:has(.community-body) .hg-card { min-height: 0; height: 64px; padding: 6px 2px; border-radius: 12px; }
+  .community-page:has(.community-body) .hg-desc { display: none; }
+  .community-page:has(.community-body) .hg-title { font-size: 13px; white-space: nowrap; }
+  .community-page .community-pvp-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .community-page .community-pvp-modes .nav-tab-btn { justify-content: center; min-width: 0; padding-left: 2px; padding-right: 2px; font-size: 12.5px; letter-spacing: -0.04em; white-space: nowrap; }
+}

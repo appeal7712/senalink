@@ -1,9 +1,15 @@
 import { Fragment, useState, useEffect, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from './icons/Icon';
-import HeroPortraitCard from './HeroPortraitCard';
+import BossStage from './BossStage';
+import GwMiniTrio from './GwMiniTrio';
+import GwCounterModal from './GwCounterModal';
+import { GwDeckInfo, GwMyResult } from './GwResult';
+import { normalizeFormationId, padNames5, resolvePet } from '../lib/gwDeckView';
 import InGameDeckCard from './InGameDeckCard';
 import HeroGridPicker from './HeroGridPicker';
+import DeckEditPanel from './DeckEditPanel';
+import { useDeckEditView } from '../lib/deckEditView';
 import HeroGearPanel, { emptyGearConfig } from './HeroGearPanel';
 import { pets } from '../data/pets';
 import { backdropDismissProps } from '../utils/backdropDismiss';
@@ -14,44 +20,11 @@ import { showToast } from './Toast';
 import { formatUpdateAtDisplay } from './PublicProfileModal';
 import { gwDeckHitHeroes, gwDeckMatchesQuery } from '../lib/gwDeckSearch';
 import GwDeckSearch from './GwDeckSearch';
+import { dropHeroReservations } from '../lib/skillReservations';
+import { heroLabel } from '../lib/heroName';
 
 const emptyNames5 = () => ['', '', '', '', ''];
 const emptyGear5 = () => [emptyGearConfig(), emptyGearConfig(), emptyGearConfig(), emptyGearConfig(), emptyGearConfig()];
-const resolvePet = (petId) => pets.find(p => p.id === petId) || pets[0];
-
-const normalizeFormationId = (id) => {
-  if (id === '2f1b') return 'protect';
-  if (id === '1f2b') return 'basic';
-  return id || 'protect';
-};
-
-const padNames5 = (names = []) => {
-  const next = [...names];
-  while (next.length < 5) next.push('');
-  return next.slice(0, 5).map(n => n || '');
-};
-
-function MiniHeroTrio({ heroNames = [], resolveHeroByName, size = 34, hitNames = null }) {
-  const filled = heroNames.filter(Boolean).slice(0, 3);
-  const width = size * 3 + 4;
-  const hasHits = Boolean(hitNames?.size);
-  return (
-    <div className={`gw-mini-trio${hasHits ? ' has-search-hits' : ''}`} style={{ width: `${width}px`, flexShrink: 0 }}>
-      {[0, 1, 2].map(i => {
-        const h = filled[i] ? resolveHeroByName(filled[i]) : null;
-        return (
-          <div key={i} className={`gw-mini-trio-slot${hasHits && hitNames.has(filled[i]) ? ' is-search-hit' : ''}`} style={{
-            width: `${size}px`, marginLeft: i === 0 ? 0 : '2px',
-            flexShrink: 0, zIndex: 3 - i
-          }}>
-            {h ? <HeroPortraitCard hero={h} showStars showRole showName={false} /> : null}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
 function GwTrioDeckEditor({
   heroNames, formationId, onFormationChange, onHeroNamesChange, heroes,
   gearConfigs, onGearConfigsChange, showGear = false,
@@ -65,6 +38,7 @@ function GwTrioDeckEditor({
   const [slotIdx, setSlotIdx] = useState(0);
   const names = padNames5(heroNames);
   const filledCount = names.filter(Boolean).length;
+  const editView = useDeckEditView({ heroNames: names, max: 3 });
 
   const swapGearSlots = (a, b) => {
     if (!gearConfigs || !onGearConfigsChange || a === b) return;
@@ -125,6 +99,22 @@ function GwTrioDeckEditor({
     }
   };
 
+  /** 넣은 영웅 빼기 — 그 칸 장비 · 그 영웅 스킬 예약도 같이 비움 */
+  const removeHeroAt = (idx) => {
+    const removed = names[idx];
+    if (!removed) return;
+    const next = [...names];
+    next[idx] = '';
+    onHeroNamesChange(next);
+    if (gearConfigs && onGearConfigsChange) {
+      onGearConfigsChange(gearConfigs.map((g, i) => (i === idx ? emptyGearConfig() : g)));
+    }
+    if (showReservation && onReservationChange && !next.includes(removed)) {
+      onReservationChange(dropHeroReservations(reservedSkills, removed));
+    }
+    setSlotIdx(idx);
+  };
+
   const deckCard = (
     <InGameDeckCard
       teamName={editingLayout ? '' : '영웅 배치'}
@@ -139,11 +129,12 @@ function GwTrioDeckEditor({
       reservedSkills={reservedSkills}
       onReservationChange={showReservation ? onReservationChange : undefined}
       selectedSlotIdx={slotIdx}
-      onSlotClick={setSlotIdx}
+      onSlotClick={(idx) => { setSlotIdx(idx); editView.openSlot(idx); }}
       onFormationChange={onFormationChange}
       petObj={petObj}
       onPetChange={onPetChange}
       onHeroDrop={handleHeroDrop}
+      onHeroRemove={removeHeroAt}
     />
   );
 
@@ -163,8 +154,8 @@ function GwTrioDeckEditor({
               {deckCard}
             </div>
             <div className="glass-inset editing-build-detail-panel gw-counter-setting-detail" style={{ padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 4, minHeight: 0 }}>
-              <div style={{ fontSize: 11, color: 'var(--accent-cyan)', fontWeight: 800, flexShrink: 0 }}>
-                영웅 세팅 디테일{currentSlotName ? ` · ${currentSlotName}` : ''}
+              <div style={{ fontSize: 11, color: 'var(--accent-cyan)', fontWeight: 700, flexShrink: 0 }}>
+                영웅 세팅 디테일{currentSlotName ? ` · ${heroLabel(currentSlotName)}` : ''}
               </div>
               <textarea
                 className="editing-build-detail-textarea"
@@ -180,37 +171,17 @@ function GwTrioDeckEditor({
               />
             </div>
           </div>
-          <div
-            className="glass-inset editing-build-gear-panel editing-build-right-panel"
-            style={{
-              flex: 1, minWidth: 0, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10,
-              boxSizing: 'border-box',
-            }}
-          >
-            <HeroGearPanel
-              embedded
-              showDetail={false}
-              heroNames={names}
-              configs={gearConfigs}
-              selectedIdx={slotIdx}
-              onSelectIdx={setSlotIdx}
-              onChange={onGearConfigsChange}
-            />
-          </div>
-        </div>
-        <div className="glass-inset editing-build-hero-picker gw-counter-hero-picker" style={{ padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10, width: '100%', boxSizing: 'border-box', flexShrink: 0 }}>
-          <div style={{ fontSize: 14, fontWeight: 900, color: '#fff', display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-            <Icon name="hero" size={14} /> 영웅 목록 · {filledCount}/3
-          </div>
-          <HeroGridPicker
+          <DeckEditPanel
             heroes={heroes}
-            selectedNames={names.filter(Boolean)}
+            heroNames={names}
+            slot={slotIdx}
+            onSlotChange={setSlotIdx}
             onPick={pickHero}
-            currentSlotName={names[slotIdx] || ''}
-            fillHeight={false}
-            height={100}
-            loungeDensity
-            showSearch
+            max={3}
+            gear={gearConfigs}
+            onGearChange={onGearConfigsChange}
+            view={editView.view}
+            onViewChange={editView.setView}
           />
         </div>
         {onOtherDetailChange && (
@@ -218,7 +189,7 @@ function GwTrioDeckEditor({
             className="glass-inset gw-counter-other-detail-panel"
             style={{ padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 4, flexShrink: 0 }}
           >
-            <div style={{ fontSize: 11, color: 'var(--accent-cyan)', fontWeight: 800 }}>기타 디테일</div>
+            <div style={{ fontSize: 11, color: 'var(--accent-cyan)', fontWeight: 700 }}>기타 디테일</div>
             <textarea
               className="gw-counter-other-detail-input"
               rows={2}
@@ -234,8 +205,8 @@ function GwTrioDeckEditor({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-      <div style={{ fontSize: '12px', color: 'var(--accent-cyan)', fontWeight: 800 }}>
-        배치 {filledCount}/3 · 드래그로 배치/교체 · 펫/진형은 덱 카드에서 변경
+      <div style={{ fontSize: '12px', color: 'var(--accent-cyan)', fontWeight: 700 }}>
+        배치 {filledCount}/3 · 드래그로 배치/교체 · ✕로 빼기 · 펫/진형은 덱 카드에서 변경
       </div>
       <div className="pvp-deck-editor-row" style={{
         display: 'grid',
@@ -265,7 +236,7 @@ function GwTrioDeckEditor({
 export default function GuildWarAttackPanel({
   gwAttacks, setGwAttacks, selectedGwAttackId, setSelectedGwAttackId,
   inspectingCounter, setInspectingCounter, guildRoom, onBuildHistory, resolveHeroByName, heroes,
-  canDeleteBuild,
+  canDeleteBuild, guide = null, results, members, initialAltId = null,
 }) {
   const selectedTarget = gwAttacks.find(g => g.id === selectedGwAttackId) || null;
 
@@ -274,7 +245,7 @@ export default function GuildWarAttackPanel({
     id: null, parentId: null, title: '', heroNames: emptyNames5(), note: '', formationId: 'protect', petId: pets[0]?.id,
   });
   const [altsOpenId, setAltsOpenId] = useState(null);
-  const [selectedAltId, setSelectedAltId] = useState(null);
+  const [selectedAltId, setSelectedAltId] = useState(initialAltId);
   const [deckQuery, setDeckQuery] = useState('');
   const isSearching = deckQuery.trim().length > 0;
 
@@ -299,7 +270,6 @@ export default function GuildWarAttackPanel({
   const [isCounterModalOpen, setIsCounterModalOpen] = useState(false);
   const [counterForm, setCounterForm] = useState({ id: null, title: '', heroNames: emptyNames5(), reservedSkills: [], otherDetail: '', formationId: 'protect', petId: pets[0]?.id, heroGearConfigs: emptyGear5() });
   const [counterClipboard, setCounterClipboard] = useState(null);
-  const [suppressInspectPaint, setSuppressInspectPaint] = useState(false);
   /** 터치·드래그 고스트 { kind, targetId?, fromId, title, rank?, x, y, w, h, ox, oy } */
   const [dragGhost, setDragGhost] = useState(null);
   const dragGhostRef = useRef(null);
@@ -311,10 +281,7 @@ export default function GuildWarAttackPanel({
   const closeCounterModal = () => closeOverlayFromUI(() => setIsCounterModalOpen(false));
   const guardTargetClose = useUnsavedGuard(isTargetModalOpen, targetForm);
   const guardCounterClose = useUnsavedGuard(isCounterModalOpen, counterForm);
-  const closeInspectModal = () => closeOverlayFromUI(() => {
-    setSuppressInspectPaint(false);
-    setInspectingCounter(null);
-  });
+  const closeInspectModal = () => closeOverlayFromUI(() => setInspectingCounter(null));
 
   useEffect(() => {
     if (!isTargetModalOpen) return;
@@ -806,7 +773,7 @@ export default function GuildWarAttackPanel({
           </div>
         ) : null}
         <div className="gw-attack-target-heroes-col">
-          <MiniHeroTrio
+          <GwMiniTrio
             heroNames={deck.heroNames}
             resolveHeroByName={resolveHeroByName}
             size={42}
@@ -933,8 +900,8 @@ export default function GuildWarAttackPanel({
           <div className="gw-counter-empty">등록된 카운터 덱이 없습니다.</div>
         )}
         {(deck.counters || []).map((c, idx) => (
+          <div key={c.id} className="gw-counter-item">
           <div
-            key={c.id}
             className={`gw-counter-row${dragGhost?.kind === 'counter' && dragGhost?.fromId === c.id ? ' is-dragging-source' : ''}`}
             data-counter-id={c.id}
             onClick={() => {
@@ -978,7 +945,7 @@ export default function GuildWarAttackPanel({
               </div>
               <span className="gw-counter-rule" aria-hidden>|</span>
             </div>
-            <MiniHeroTrio heroNames={c.heroNames} resolveHeroByName={resolveHeroByName} size={42} />
+            <GwMiniTrio heroNames={c.heroNames} resolveHeroByName={resolveHeroByName} size={42} />
             <div className="gw-counter-copy">
               <div className="gw-counter-title">{c.title}</div>
               {c.author ? (
@@ -988,6 +955,7 @@ export default function GuildWarAttackPanel({
                 </>
               ) : null}
             </div>
+            <GwMyResult results={results} counter={c} />
             <span className="gw-counter-detail">상세 <Icon name="chevronRight" size={12} /></span>
             <div className="gw-counter-actions">
               {canDeleteBuild?.(c) ? (
@@ -1002,6 +970,8 @@ export default function GuildWarAttackPanel({
               ) : null}
             </div>
           </div>
+          <GwDeckInfo results={results} counter={c} members={members} />
+          </div>
         ))}
       </div>
     </div>
@@ -1009,6 +979,17 @@ export default function GuildWarAttackPanel({
 
   return (
     <>
+    <div style={{ marginBottom: 14 }}>
+      <BossStage
+        art="gw-attack"
+        tone="#ff8f8f"
+        title="길드전 공격"
+        desc={gwAttacks.length ? `3v3 · 등록된 상대 덱 ${gwAttacks.length}개` : '3v3 · 아직 등록된 상대 덱이 없습니다'}
+        actionLabel="상대 덱 추가"
+        onAction={openCreateTarget}
+      />
+    </div>
+    {guide}
     <div className="gw-attack-layout">
       <div className="luxury-panel tint-red gw-attack-list">
         <div className="gw-attack-list-head">
@@ -1027,9 +1008,6 @@ export default function GuildWarAttackPanel({
               title="덱 이름이나 영웅 이름 글자로 찾기 · 순서 무관 (예: 윤동목, 목동윤, ㅇㄷㅁ)"
             />
           )}
-          <button onClick={openCreateTarget} className="btn-ops" type="button">
-            <Icon name="plus" size={13} /> 상대 덱 추가
-          </button>
         </div>
         <div className="gw-attack-list-body">
           {gwAttacks.length === 0 && (
@@ -1097,7 +1075,7 @@ export default function GuildWarAttackPanel({
           <>
             <div className="gw-attack-detail-head">
               <div className="gw-attack-detail-identity">
-                <MiniHeroTrio heroNames={selectedDeck.heroNames} resolveHeroByName={resolveHeroByName} size={44} />
+                <GwMiniTrio heroNames={selectedDeck.heroNames} resolveHeroByName={resolveHeroByName} size={44} />
                 <div>
                   <div className="gw-attack-detail-title-row">
                     <span className="gw-attack-vs-pill">{selectedAltId ? '파생' : '상대'}</span>
@@ -1114,11 +1092,11 @@ export default function GuildWarAttackPanel({
     </div>
 
       {isTargetModalOpen && (
-        <ModalScrim style={{ zIndex: 3600, padding: '16px' }}
+        <ModalScrim ownBack style={{ zIndex: 3600, padding: '16px' }}
           {...backdropDismissProps(guardTargetClose(closeTargetModal))}>
           <div onClick={e => e.stopPropagation()} className="glass-modal gw-target-edit-modal" style={{ width: 'min(720px, 96vw)', maxHeight: '90vh', overflowY: 'auto', padding: '24px', borderRadius: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
-              <h3 style={{ fontSize: '19px', fontWeight: 900, display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
+              <h3 style={{ fontSize: '19px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
                 <Icon name="guildwar" size={18} color="var(--gold-primary)" />
                 {targetForm.parentId
                   ? (targetForm.id ? '파생 덱 수정' : '파생 덱 추가')
@@ -1138,7 +1116,7 @@ export default function GuildWarAttackPanel({
               </button>
             </div>
             <div>
-              <div style={{ fontSize: '13px', color: '#94a3b8', marginBottom: '5px', fontWeight: 800 }}>제목</div>
+              <div style={{ fontSize: '13px', color: '#94a3b8', marginBottom: '5px', fontWeight: 700 }}>제목</div>
               <input value={targetForm.title} onChange={e => setTargetForm({ ...targetForm, title: e.target.value })} placeholder="예: 선란클 or 윤동연"
                 style={{ width: '100%', padding: '10px 12px', background: '#07090e', border: '1px solid var(--border-gold)', color: '#fff', borderRadius: '7px', fontSize: '14px', boxSizing: 'border-box' }} />
             </div>
@@ -1152,17 +1130,17 @@ export default function GuildWarAttackPanel({
               onPetChange={p => setTargetForm({ ...targetForm, petId: p.id })}
             />
             <div>
-              <div style={{ fontSize: '13px', color: '#94a3b8', marginBottom: '5px', fontWeight: 800 }}>특이사항 (선택)</div>
+              <div style={{ fontSize: '13px', color: '#94a3b8', marginBottom: '5px', fontWeight: 700 }}>특이사항 (선택)</div>
               <textarea value={targetForm.note} onChange={e => setTargetForm({ ...targetForm, note: e.target.value })} rows={3}
                 style={{ width: '100%', padding: '10px 12px', background: '#07090e', border: '1px solid var(--border-gold)', color: '#fff', borderRadius: '7px', fontSize: '13px', boxSizing: 'border-box', resize: 'vertical', fontFamily: 'inherit' }} />
             </div>
-            <button onClick={saveTarget} style={{ padding: '13px', background: 'linear-gradient(135deg, var(--gold-primary), var(--gold-dark))', color: '#000', fontWeight: 900, border: 'none', borderRadius: '8px', cursor: 'pointer', fontSize: '15px' }}>저장</button>
+            <button onClick={saveTarget} style={{ padding: '13px', background: 'var(--gold-primary)', color: '#000', fontWeight: 700, border: 'none', borderRadius: '8px', cursor: 'pointer', fontSize: '15px' }}>저장</button>
           </div>
         </ModalScrim>
       )}
 
       {isCounterModalOpen && (
-        <ModalScrim style={{ zIndex: 3600, padding: '16px', overflow: 'hidden' }}
+        <ModalScrim ownBack style={{ zIndex: 3600, padding: '16px', overflow: 'hidden' }}
           {...backdropDismissProps(guardCounterClose(closeCounterModal))}>
           <div
             className="luxury-panel glass-modal editing-build-modal gw-counter-edit-modal"
@@ -1189,13 +1167,13 @@ export default function GuildWarAttackPanel({
                   </button>
                 </div>
                 <div className="editing-build-title-input-row gw-counter-edit-title-header" style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1, maxWidth: 420, minWidth: 0 }}>
-                  <span style={{ fontSize: 12, color: '#fff', fontWeight: 800, whiteSpace: 'nowrap' }}>제목:</span>
+                  <span style={{ fontSize: 12, color: '#fff', fontWeight: 700, whiteSpace: 'nowrap' }}>제목:</span>
                   <input
                     type="text"
                     value={counterForm.title}
                     onChange={e => setCounterForm({ ...counterForm, title: e.target.value })}
                     placeholder="예: 마덱 카운터 덱"
-                    style={{ width: '100%', padding: '6px 12px', background: '#07090e', border: '1px solid var(--border-gold)', color: '#fff', borderRadius: 6, fontSize: 12, fontWeight: 800, boxSizing: 'border-box' }}
+                    style={{ width: '100%', padding: '6px 12px', background: '#07090e', border: '1px solid var(--border-gold)', color: '#fff', borderRadius: 6, fontSize: 12, fontWeight: 700, boxSizing: 'border-box' }}
                   />
                 </div>
               </div>
@@ -1232,7 +1210,7 @@ export default function GuildWarAttackPanel({
                 onPetChange={p => setCounterForm({ ...counterForm, petId: p.id })}
                 showReservation
                 reservedSkills={counterForm.reservedSkills}
-                onReservationChange={s => setCounterForm({ ...counterForm, reservedSkills: s })}
+                onReservationChange={s => setCounterForm(f => ({ ...f, reservedSkills: s }))}
               />
             </div>
 
@@ -1246,68 +1224,8 @@ export default function GuildWarAttackPanel({
       )}
 
       {inspectingCounter && (
-        <ModalScrim
-          className={`gw-inspect-scrim${suppressInspectPaint ? ' modal-scrim--covered' : ''}`}
-          style={{
-            zIndex: 3700,
-            padding: '16px',
-            ...(suppressInspectPaint ? { display: 'none' } : {}),
-          }}
-          {...backdropDismissProps(closeInspectModal)}>
-          <div onClick={e => e.stopPropagation()} className="glass-modal gw-inspect-modal" style={{
-            maxHeight: '90vh', overflowY: 'auto', padding: '16px', borderRadius: '18px',
-            display: 'flex', flexDirection: 'column', gap: '12px', boxSizing: 'border-box'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px', width: '100%' }}>
-              <h3 style={{
-                fontSize: '17px', fontWeight: 900, display: 'flex', alignItems: 'flex-start', gap: '7px',
-                margin: 0, minWidth: 0, lineHeight: 1.35, overflowWrap: 'anywhere'
-              }}><Icon name="swords" size={16} color="var(--accent-cyan)" /> {inspectingCounter.title}</h3>
-              <button onClick={closeInspectModal} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', flexShrink: 0, padding: 0 }}><Icon name="closeBtn" size={18} /></button>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', width: '100%' }}>
-              <div className="build-title-meta" style={{ minWidth: 0 }}>등록: <strong>{inspectingCounter.author}</strong> ({formatUpdateAtDisplay(inspectingCounter.updatedAt)})</div>
-              <button
-                type="button"
-                onClick={() => copyCounter(inspectingCounter)}
-                className="btn-ops"
-                style={{ flexShrink: 0, padding: '6px 11px', fontSize: '12px', whiteSpace: 'nowrap' }}
-              >
-                <Icon name="copy" size={13} style={{ filter: 'invert(1)' }} /> 덱 복사
-              </button>
-            </div>
-
-            <div className="gw-inspect-stack">
-              <div className="gw-inspect-deck">
-                <InGameDeckCard
-                  teamName="카운터 덱"
-                  overviewTitle={inspectingCounter.title || '카운터 덱'}
-                  formationId={normalizeFormationId(inspectingCounter.formationId)}
-                  heroList={padNames5(inspectingCounter.heroNames).map((name, idx) => {
-                    const baseHero = resolveHeroByName(name);
-                    return baseHero ? { hero: baseHero, gearConfig: (inspectingCounter.heroGearConfigs || [])[idx] } : name;
-                  })}
-                  slotCount={5}
-                  maxHeroes={3}
-                  petObj={resolvePet(inspectingCounter.petId)}
-                  contentMode="pvp"
-                  reservedSkills={inspectingCounter.reservedSkills}
-                  overviewNotes={(inspectingCounter.otherDetail || inspectingCounter.gearNote)
-                    ? [{ label: '기타 디테일', text: inspectingCounter.otherDetail || inspectingCounter.gearNote }]
-                    : []}
-                  onUnderlyingCover={setSuppressInspectPaint}
-                  overviewEnemyDeck={selectedDeck ? {
-                    title: selectedDeck.title,
-                    formationId: normalizeFormationId(selectedDeck.formationId),
-                    heroNames: padNames5(selectedDeck.heroNames),
-                    petObj: resolvePet(selectedDeck.petId),
-                    note: selectedDeck.note || '',
-                  } : null}
-                />
-              </div>
-            </div>
-          </div>
-        </ModalScrim>
+        <GwCounterModal counter={inspectingCounter} target={selectedDeck} results={results}
+          resolveHeroByName={resolveHeroByName} onClose={closeInspectModal} onCopy={copyCounter} />
       )}
       {dragGhost && createPortal(
         <div

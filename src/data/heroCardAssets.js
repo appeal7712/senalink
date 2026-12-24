@@ -13,6 +13,7 @@ export const SP_BADGE = {
   plus: `${HERO_CARD_BASE}/badge/SPBG01.webp`,
   plusPlus: `${HERO_CARD_BASE}/badge/SPBG03.webp`,
   alt: `${HERO_CARD_BASE}/badge/SPBG02.webp`,
+  chaos: `${HERO_CARD_BASE}/badge/SPBG04.webp`,
 };
 
 export const ROLE_ICON_NEGI = {
@@ -21,6 +22,7 @@ export const ROLE_ICON_NEGI = {
   defensive: `${HERO_CARD_BASE}/role/RoleIcon_03.webp`,
   support: `${HERO_CARD_BASE}/role/RoleIcon_04.webp`,
   universal: `${HERO_CARD_BASE}/role/RoleIcon_05.webp`,
+  chaos: `${HERO_CARD_BASE}/role/RoleIcon_13.webp`,
 };
 
 export const STAR_ICON = {
@@ -67,7 +69,10 @@ export function getHeroCardChrome(hero, meta) {
     bgKey = '03';
   }
 
-  if (rarity === 'legendary++' || rarity === '伝説++' || tier === 'old_seven') {
+  if (hero?.role === 'chaos') {
+    /* 혼돈형은 등급과 상관없이 전용 테두리 */
+    badge = SP_BADGE.chaos;
+  } else if (rarity === 'legendary++' || rarity === '伝説++' || tier === 'old_seven') {
     badge = SP_BADGE.plusPlus;
   } else if (rarity === 'legendary+' || rarity === '伝説+' || tier === 'special') {
     badge = SP_BADGE.plus;

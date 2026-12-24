@@ -15,12 +15,13 @@ import ExclusiveGearOptionBar from './ExclusiveGearOptionBar';
 import Icon from '../icons/Icon';
 import ModalScrim from '../ModalScrim';
 import { backdropDismissProps } from '../../utils/backdropDismiss';
+import { heroLabel } from '../../lib/heroName';
 
 const GEAR_HERO_IDS = new Set(Object.keys(exclusiveGearByHeroId));
 const PRIORITY_KEYS = Array.from({ length: EXCLUSIVE_GEAR_PRIORITY_COUNT }, (_, i) => String(i + 1));
 
 function cleanName(hero) {
-  return String(hero?.name || '').replace('(각성)', '').trim();
+  return heroLabel(hero?.name);
 }
 
 function findHero(id) {
@@ -253,7 +254,7 @@ export default function ExclusiveGearGuide() {
 
   return (
     <div className="exgear-guide">
-      <div className="luxury-panel exgear-intro-panel">
+      <div className="exgear-intro-panel">
         <div className="exgear-head">
           <div className="exgear-head-copy">
             <h2 className="exgear-title">전용장비 옵션 추천</h2>

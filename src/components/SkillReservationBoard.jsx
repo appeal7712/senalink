@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import SafeImg from './icons/SafeImg';
 import HeroPortraitCard from './HeroPortraitCard';
+import { heroLabel } from '../lib/heroName';
 
 /** 영웅에서 예약 가능한 스킬 목록 — 각성기 / 스킬1 / 스킬2 (도감과 동일: upper=스킬1, down=스킬2) */
 export function getReservableSkills(hero) {
@@ -59,7 +60,7 @@ export function describeReservedSkill(entry, resolveHeroByName) {
   const hero = resolveHeroByName?.(entry.heroName);
   const key = reservationSkillKey(entry);
   const skill = getReservableSkills(hero).find(s => s.key === key)?.skill;
-  return `${entry.heroName} · ${skill?.name || skillKeyLabel(key)}`;
+  return `${heroLabel(entry.heroName)} · ${skill?.name || skillKeyLabel(key)}`;
 }
 
 function SkillIconButton({
@@ -114,7 +115,7 @@ function SkillIconButton({
             background: '#0369a1',
             color: '#fff',
             fontSize: badgeFont,
-            fontWeight: 900,
+            fontWeight: 700,
             padding: '3px 8px',
             minWidth: '22px',
             borderRadius: '999px',
@@ -131,7 +132,7 @@ function SkillIconButton({
         )}
       </button>
       {caption && (
-        <span style={{ fontSize: '10px', fontWeight: 800, color: '#fff', lineHeight: 1 }}>{caption}</span>
+        <span style={{ fontSize: '10px', fontWeight: 700, color: '#fff', lineHeight: 1 }}>{caption}</span>
       )}
     </div>
   );
@@ -227,14 +228,14 @@ export default function SkillReservationBoard({
                   <div className="skill-reserve-name" style={{
                     fontSize: useCompact ? '12px' : '13px',
                     color: '#e2e8f0',
-                    fontWeight: 900,
+                    fontWeight: 700,
                     maxWidth: `${portraitSize + 10}px`,
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     whiteSpace: 'nowrap',
                     textAlign: 'center',
                   }}>
-                    {name}
+                    {heroLabel(name)}
                   </div>
                 </div>
 
@@ -244,7 +245,7 @@ export default function SkillReservationBoard({
                       width: `${iconSize}px`, height: `${iconSize}px`, borderRadius: '10px',
                       background: 'rgba(0,0,0,0.35)', border: '1px solid var(--border-subtle)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      fontSize: '11px', color: '#64748b', fontWeight: 800
+                      fontSize: '11px', color: '#64748b', fontWeight: 700
                     }}>?</div>
                   )}
                   {stacked.map(({ key, skill }) => (

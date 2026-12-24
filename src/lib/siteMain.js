@@ -97,9 +97,12 @@ export function useSiteMain() {
   const [content, setContent] = useState(() => mergeSiteMain(null));
   const [loaded, setLoaded] = useState(false);
   const [fromServer, setFromServer] = useState(false);
+  /** 저장해도 되는지 — 아직 못 읽은 채 저장하면 메인 내용을 빈 값으로 덮음 */
+  const [confirmed, setConfirmed] = useState(false);
 
   useEffect(() => {
     const unsub = onSnapshot(doc(db, ...SITE_MAIN_DOC), (snap) => {
+      if (snap.exists() || !snap.metadata.fromCache) setConfirmed(true);
       if (snap.exists()) {
         setContent(mergeSiteMain(snap.data()));
         setFromServer(true);
@@ -116,7 +119,7 @@ export function useSiteMain() {
     return unsub;
   }, []);
 
-  return { content, loaded, fromServer };
+  return { content, loaded, fromServer, confirmed };
 }
 
 export async function saveSiteMain(partial, uid) {

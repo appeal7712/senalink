@@ -31,7 +31,7 @@
 
 | kind | 모달 클래스 | 적용 화면 |
 |------|-------------|-----------|
-| `arena` | `.arena-body-scroll-modal` | 길드 결투장 · 커뮤니티 결투장/상급 · **길드전 방어 덱 수정** (`gw-defense-edit-modal` 추가) |
+| `arena` | `.arena-body-scroll-modal` | 길드 결투장 · 총력전(길드 · 공용) · 커뮤니티 결투장/상급 · **길드전 방어 덱 수정** (`gw-defense-edit-modal` 추가) |
 | `pve` | `.pve-body-scroll-modal` | 길드 **공성전·강림원정대** (3열+타임라인) |
 
 #### 브레이크포인트 (가로 × 세로)
@@ -42,17 +42,36 @@
 | **가로 ≤980** | 모바일 세로 스택 · `index.css` 덱 수정 블록만 (건드릴 때 극도로 주의) |
 | **PC 높이** | 모달 = 내용 높이(`height: auto`), 상한 `max-height: 94vh`. 화면이 낮아 넘치면 본문(`.deck-edit-scroll-body`, 항상 `overflow-y: auto`)만 스크롤. (예전 세로 ≥1021 `overflow-y: hidden` 규칙은 제거됨) |
 
-#### 영웅 목록 = 딱 2줄 (모든 덱 수정 창 공통)
+#### 휴대폰 · 태블릿 틀 = `src/styles/mobile.css` 하나 (≤980, 2026-12-24)
 
-공략 추가를 누르면 영웅이 **2줄 깔끔하게**(이름까지, 3줄째 안 비침) 보이는 것이 기준. 카드 크기는 그대로, 목록 칸 높이만 맞춤.
+휴대폰으로만 쓰는 유저가 많음 → PC를 줄인 화면이 아니라 따로 짠 배치. **새 휴대폰 규칙은 이 파일에.** PC 규칙은 넣지 말 것.
 
-| 창 | PC | 모바일 ≤980 |
-|----|----|-------------|
-| 결투장 · 길드전 방어 · 공성 · 강림 | `--deck-hero-list-2rows: 172px` (`deckEditScrollModal.css`) | 공용 156px (카드 71.9) 그대로 |
-| 길드전 카운터 | `.gw-counter-hero-picker .hero-grid-picker-grid` 164px (`index.css` 베이스, 모바일 공통) | 동일 164px |
-| 길드전 상대·파생 덱 | `HeroGridPicker height={176}` | `.gw-target-edit-modal .hero-grid-picker-grid` max 176px (`index.css` ≤980) |
+- **위 한 줄(52px)** = 로고 · 타로 · 쿠폰 · 프로필. **메뉴 6개는 아래 탭 막대** `.app-tabbar`(`GNB.jsx`가 헤더 밖에 따로 그림 — 헤더의 backdrop-filter 안에 넣으면 fixed가 깨짐). 화면 아래에 고정되는 것을 새로 만들면 `bottom: var(--m-bar)`만큼 띄울 것.
+- **길드 허브**: 공략 탭에서는 `LoungeHubHeader compact` = 길드 이름 한 줄만. 순위 · 길드원 관리 · 복사 · 설정은 「홈」 탭에서. 허브 탭은 위에 붙어 따라옴(sticky).
+- **덱 편성 창은 전체 화면**: 덱 → 영웅/장비 → 세팅 디테일 → 스킬 순서 → 제목 · 추천도 → 저장(고정). `display: contents` + `order`로만 바꾸므로 JSX 순서는 PC 기준 그대로. 카운터 창만 예전 틀.
+- 도감 · 공용 허브: 큰 카드 → 한 줄 탭, 역할군은 아이콘만.
+- 버튼 높이 34px 이상, 가로 넘침 0(360 · 390에서 `scrollWidth` 확인).
 
-카드 크기·줄간격이 바뀌면 위 숫자를 **같이** 다시 계산할 것 (2 × 카드 높이 + 줄간격 + 위아래 여백, 3번째 줄 시작보다 작게).
+#### 색 = 게임 의미 (밍봉 확정, 지우지 말 것)
+
+바탕은 남색 유지(2026-12-24 먹색으로 바꿔 봤으나 밍봉이 남색 선택). 강림 보스(태오 파랑 · 연희 노랑 · 카일 빨강 · 카르마 청록 · 파괴신 회색) · 공성 요일(마법 파랑 · 물리 빨강 · 단일 보라) 색은 **고른 것 하나만 은은하게**(`BossStage`의 `--tone`), 한 화면에 여러 색을 동시에 칠하지 말 것. 시즌 카드 · 길드 소속 색은 유지. 강림 편성 창 1라운드 = 보스 색, 2라운드 = 빨강.
+
+#### 작업 칸 = 영웅 선택 ↔ 장비 세팅 (모든 덱 편성 창 공통, 2026-12-24)
+
+영웅 목록이 장비 아래(맨 밑)에 있어 첫 단계마다 스크롤하던 구조를 바꿈. **덱 카드 옆 한 칸**이 고른 자리에 맞춰 바뀐다.
+
+| 파일 | 역할 |
+|----|----|
+| `src/components/DeckEditPanel.jsx` | 탭 「영웅 선택 n/5」 · 「장비 세팅」 + 전용장비 버튼. 목록은 `HeroGridPicker`, 장비는 `HeroGearPanel showTitle={false}` |
+| `src/lib/deckEditView.js` | `useDeckEditView({ heroNames, max, resetKey })` — 다 차면 장비로, 영웅을 빼면 영웅 선택으로, 라운드 · 팀이 바뀌면(resetKey) 다시 판단. 덱 칸 클릭은 `openSlot(idx)`(빈 칸 = 영웅, 찬 칸 = 장비) |
+| `src/components/SkillStepAdder.jsx` | PvE 스킬 순서 추가 — 턴 → 영웅 초상화 → 스킬 버튼(누르면 바로 추가). 길드 공성 · 강림 + 공용 PvE |
+| `src/styles/deckEditPanel.css` | 위 셋의 모양 · 휴대폰 목록 3줄(244px) |
+
+- 쓰는 곳: `GuildLounge`(공성 · 강림 · 결투장 · 총력전) · `GuildWarDefensePanel` · `GuildWarAttackPanel` 카운터 · `CommunityGuideEditor` · `CommunityTotalWarEditor` · `OpsMetaDeckModal`. **창마다 영웅 목록 · 장비 칸을 다시 만들지 말 것.**
+- PC 목록 높이 = 줄 단위로 떨어지게 `--deck-hero-rows-h`(결투장 4줄 363px · 공성/강림 5줄 456px, 줄간격 16). 카드 크기를 바꾸면 같이 다시 계산(다음 줄이 비치지 않게).
+- 덱 카드 영웅의 ✕ = 빼기(그 칸 장비 · 스킬 예약도 비움, PvE 스킬 시전 순서는 남김).
+- 제목을 비우고 저장하면 영웅 이름 세 명으로 제목이 붙는다(길드 공성 · 강림 · 결투장).
+- 길드전 상대 · 파생 덱(장비 없음)만 예전처럼 덱 아래 `HeroGridPicker height={176}`.
 
 #### 덱 편성 창 상단 = 공통 기준 하나 (`src/components/DeckEditHeader.jsx` + index.css 「덱 편성 창 상단 (DeckEditHeader)」, 밍봉 확정)
 
@@ -85,13 +104,13 @@
 #### 스크롤 규칙 (PC)
 
 - **본문 스크롤:** `.deck-edit-scroll-body` 하나만 (세로 부족 시).
-- **내부 스크롤 허용:** 영웅 목록 (`.arena-hero-grid` / `.pve-hero-grid`) · PvE 스킬 순서 (`.skill-timeline-scroller` — 높이 px 고정, `.cursor/rules` 준수).
+- **내부 스크롤 허용:** 영웅 목록 (`.hero-grid-picker-grid`) · PvE 스킬 순서 (`.skill-timeline-scroller` — 높이 px 고정, `.cursor/rules` 준수).
 - **그 외 영역** (장비·덱·세팅 디테일·타임라인 추가 등): 내부 스크롤 금지 — `useDeckEditScrollWheelForward`가 모달 capture에서 휠을 본문으로 전달.
 - **세팅 디테일:** 좌열 `flex: 1` — 덱 바로 아래부터 좌열 하단까지 박스·textarea가 **가득 채움**. `margin-top: auto`로 위·아래 빈 공간 만들지 말 것.
 
 #### PvE 토큰 (arena와 분리)
 
-- 공성·강림: `--deck-gear-h: 520px` (강림 라운드 라벨·세팅 디테일 여유; 결투장 496px).
+- 공성·강림: `--deck-gear-h: 584px` (본문이 한 줄이라 스킬 순서 목록 + 추가 칸이 이 높이 안에; 결투장 496px).
 - 레이아웃 **높이 구간마다 바꾸지 않음** — 화면 높이가 낮으면 본문만 스크롤.
 
 #### 길드전 방어 덱 수정 (`GuildWarDefensePanel.jsx`)
@@ -113,3 +132,6 @@
 5. **내부 스크롤은 최소** — 영웅 목록(+ PvE 스킬 리스트)만. 장비 패널·좌열에 `overflow-y: auto` 추가 제안하지 말 것.
 6. **헬퍼·DOM 구조 공유** — `GuildLounge` · `CommunityGuideEditor` · `GuildWarDefensePanel`은 동일 `deckEditScrollBodyWrapperProps` / `useDeckEditScrollWheelForward` 패턴.
 7. **배포 전 체크리스트 (PC 981+, 풀 높이 / 줄인 높이 각각):** 본문 스크롤 유무 · 휠이 장비/디테일/빈 여백에서 먹는지 · 세팅 디테일 좌열 가득 참 · 영웅 목록만 내부 스크롤 · PvE 타임라인 scroller 높이 고정 유지.
+
+**상단바(GNB) 폭:** ≥1241 한 줄, 981~1240 한 줄 유지(메뉴 여백 축소 · 마이프로필은 그림만), ≤980 아래 탭 바. 메뉴와 오른쪽 버튼 사이는 항상 20px 이상(`.gnb-inner` column-gap).
+**티어 표:** `styles/tierBoard.css` 한 곳(공용 허브 · 티어리스트 메이커). ≤760은 옆으로 밀지 않고 역할군 칸을 풀어 이어서 표시.

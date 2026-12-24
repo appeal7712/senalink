@@ -40,14 +40,35 @@ export default function GuildRankBoard() {
   }, [guilds, affiliation, board]);
 
   return (
-    <div className="luxury-panel guild-board" style={{ padding: '22px 20px', marginBottom: '24px' }}>
-      <div className="guild-board-top">
+    <section className="main-section guild-board">
+      <div className="main-section-head">
         <div>
-          <h3 className="guild-board-title">
-            <Icon name="medal" size={16} /> 길드 순위
-          </h3>
-          <div className="guild-board-hint">전시즌 기준 (길드 관리자가 직접 갱신)</div>
+          <h2 className="main-section-title">
+            길드 순위
+          </h2>
+          <p className="main-section-hint">전시즌 기준, 길드 관리자가 직접 갱신합니다</p>
         </div>
+        <div className="guild-board-tools">
+          <div className="guild-board-filters">
+            <button
+              type="button"
+              className={`guild-board-filter${affiliation === 'all' ? ' is-on' : ''}`}
+              onClick={() => setAffiliation('all')}
+            >
+              통합
+            </button>
+            {LOUNGE_AFFILIATIONS.map(a => (
+              <button
+                key={a.id}
+                type="button"
+                className={`guild-board-filter${affiliation === a.id ? ' is-on' : ''}`}
+                onClick={() => setAffiliation(a.id)}
+                style={affiliation === a.id ? { background: a.color, color: '#161616', borderColor: 'transparent' } : undefined}
+              >
+                {a.label.replace(' 길드', '')}
+              </button>
+            ))}
+          </div>
         <div className="guild-board-modes" role="tablist">
           {BOARDS.map(b => {
             const on = board === b.id;
@@ -67,29 +88,9 @@ export default function GuildRankBoard() {
           })}
         </div>
       </div>
-
-      <div className="guild-board-filters">
-        <button
-          type="button"
-          className={`guild-board-filter${affiliation === 'all' ? ' is-on' : ''}`}
-          onClick={() => setAffiliation('all')}
-        >
-          통합
-        </button>
-        {LOUNGE_AFFILIATIONS.map(a => (
-          <button
-            key={a.id}
-            type="button"
-            className={`guild-board-filter${affiliation === a.id ? ' is-on' : ''}`}
-            onClick={() => setAffiliation(a.id)}
-            style={affiliation === a.id ? { background: a.color, color: '#161616', borderColor: 'transparent' } : undefined}
-          >
-            {a.label.replace(' 길드', '')}
-          </button>
-        ))}
       </div>
 
-      <div className="guild-board-box">
+      <div className="luxury-panel main-surface">
         {rows.length === 0 ? (
           <div className="guild-board-empty">등록된 순위가 없습니다.</div>
         ) : (
@@ -112,7 +113,7 @@ export default function GuildRankBoard() {
                       </span>
                       <div className="guild-board-name-text">
                         <div className="rank-member-name">{g.name}</div>
-                        <span className="kind-pill kind-pill--sm guild-board-aff" style={{ background: aff.color }}>
+                        <span className="kind-pill kind-pill--sm guild-board-aff" style={{ color: aff.color }}>
                           {aff.label.replace(' 길드', '')}
                         </span>
                       </div>
@@ -128,6 +129,6 @@ export default function GuildRankBoard() {
           </div>
         )}
       </div>
-    </div>
+    </section>
   );
 }

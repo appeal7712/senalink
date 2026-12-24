@@ -16,8 +16,8 @@ export function PvpModeBadge({ mode, size = 'md' }) {
   const m = normalizePvpMode(mode);
   return (
     <span
-      className={`kind-pill ${size === 'sm' ? 'kind-pill--sm' : 'kind-pill--md'}`}
-      style={{ background: PVP_MODE_PILL[m] }}
+      className={`kind-pill kind-pill--soft ${size === 'sm' ? 'kind-pill--sm' : 'kind-pill--md'}`}
+      style={{ '--pill': PVP_MODE_PILL[m] }}
     >
       {m} 세팅
     </span>

@@ -7,10 +7,12 @@ const HANGUL_LAST = 0xd7a3;
 
 /**
  * 길드에서 앞글자가 아닌 다른 글자로 부르는 영웅 (영웅 이름 → 부르는 말).
- * 오목은 오공 · 오르카와 「오」가 겹쳐서 「목」으로 부름.
+ * 오목은 오공 · 오르카와 「오」가 겹쳐서 「목」으로 부름. 기드온 「긷」 · 겔리두스 「겔두」는 단톡 오더에서 쓰는 말.
  */
 export const HERO_SEARCH_ALIASES = {
   오목: ['목'],
+  기드온: ['긷'],
+  겔리두스: ['겔두'],
 };
 
 function choseongOf(ch) {
@@ -24,7 +26,7 @@ const normalize = (s) => String(s || '').replace(/\s+/g, '').toLowerCase();
 const charMatches = (q, t) => q === t || (CHOSEONG_SET.has(q) && choseongOf(t) === q);
 
 /** 영웅 하나를 부를 수 있는 말들: 이름 단어마다(카마도 탄지로 → 카마도 · 탄지로) + 별명 */
-function heroCallWords(name) {
+export function heroCallWords(name) {
   const raw = String(name || '').replace('(각성)', '').trim().toLowerCase();
   if (!raw) return [];
   const words = raw.split(/[\s&]+/).filter(Boolean);

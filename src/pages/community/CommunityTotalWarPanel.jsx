@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import InGameDeckCard from '../../components/InGameDeckCard';
-import StrategyActionBar from '../../components/StrategyActionBar';
+import BossStage from '../../components/BossStage';
 import PublicProfileModal, { AuthorMeta } from '../../components/PublicProfileModal';
 import { PvpModeBadge } from '../../components/PvpModeToggle';
 import HeroPortraitCard from '../../components/HeroPortraitCard';
@@ -160,33 +160,16 @@ export default function CommunityTotalWarPanel() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div className="luxury-panel totalwar-tier-grid" style={{ padding: 10 }}>
-        {TOTALWAR_TIERS.map((t) => {
-          const isActive = activeTier === t.id;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              className="totalwar-tier-btn"
-              onClick={() => setActiveTier(t.id)}
-              style={{
-                border: isActive ? `2px solid ${t.color}` : '1px solid rgba(255,255,255,0.1)',
-                background: isActive ? `${t.color}22` : 'rgba(255,255,255,0.04)',
-                color: isActive ? '#fff' : 'var(--text-muted)',
-                boxShadow: isActive ? `0 0 16px ${t.color}55` : 'none',
-              }}
-            >
-              <span>{t.label}</span>
-              <img className="totalwar-tier-icon" src={t.iconUrl} alt="" />
-            </button>
-          );
-        })}
-      </div>
-
-      <StrategyActionBar
-        icon="totalwar"
-        title={`${tier.label} 등급 공략`}
-        hint={`${tier.deckCount}팀 편성 · 펫 · 장비 · 스킬 예약`}
+      <BossStage
+        label="등급"
+        artUrl={tier.iconUrl}
+        emblem
+        tone={tier.color}
+        title={`${tier.label} 등급`}
+        desc={`총력전 · ${tier.deckCount}팀 편성`}
+        tabs={TOTALWAR_TIERS.map((t) => ({ id: t.id, name: t.label, sub: `${t.deckCount}팀` }))}
+        value={activeTier}
+        onChange={setActiveTier}
         actionLabel="공략 추가"
         onAction={canCreate ? openCreate : undefined}
       />
@@ -261,7 +244,7 @@ export default function CommunityTotalWarPanel() {
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-              <h3 style={{ fontSize: 18, fontWeight: 900, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <h3 style={{ fontSize: 18, fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Icon name="totalwar" size={18} color="var(--gold-primary)" />
                 총력전 팀 선택 · {tier.label} 등급
               </h3>
@@ -270,7 +253,7 @@ export default function CommunityTotalWarPanel() {
               </button>
             </div>
             <div>
-              <div style={{ fontSize: 12, color: '#fff', marginBottom: 5, fontWeight: 800 }}>제목</div>
+              <div style={{ fontSize: 12, color: '#fff', marginBottom: 5, fontWeight: 700 }}>제목</div>
               <input
                 value={pickTitle}
                 onChange={(e) => setPickTitle(e.target.value)}
@@ -282,7 +265,7 @@ export default function CommunityTotalWarPanel() {
                 }}
               />
             </div>
-            <div style={{ fontSize: 13, fontWeight: 800, color: '#fff' }}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: '#fff' }}>
               세팅할 팀을 고르세요. 장비 · 펫 · 스킬 예약은 결투장과 같은 창에서 설정합니다.
             </div>
             <div
@@ -306,22 +289,17 @@ export default function CommunityTotalWarPanel() {
                       color: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10,
                     }}
                   >
-                    <div style={{ fontSize: 14, fontWeight: 900, color: 'var(--gold-light)' }}>{i + 1}팀</div>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--gold-light)' }}>{i + 1}팀</div>
                     <div className="totalwar-team-lead-face" style={{ width: 48, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       {leadHero
                         ? <HeroPortraitCard hero={leadHero} showStars showRole showName={false} />
-                        : <span style={{ fontSize: 10, color: '#64748b', fontWeight: 800 }}>빈 덱</span>}
+                        : <span style={{ fontSize: 10, color: '#64748b', fontWeight: 700 }}>빈 덱</span>}
                     </div>
                     <button
                       type="button"
                       onClick={() => setEditTeam(i)}
-                      style={{
-                        width: '100%', padding: '8px 10px', borderRadius: 8, cursor: 'pointer',
-                        fontSize: 12, fontWeight: 900,
-                        background: 'rgba(56,189,248,0.16)',
-                        border: '1.5px solid var(--accent-cyan)',
-                        color: 'var(--accent-cyan)',
-                      }}
+                      className="btn-quiet"
+                      style={{ width: '100%', justifyContent: 'center' }}
                     >
                       세팅하기
                     </button>

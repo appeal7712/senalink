@@ -1,0 +1,200 @@
+/* 길드전 오더(홈, 오늘 상대 주요 덱 + 코멘트) · 공격 성공/실패 기록 — GuildWarOrders.jsx · GwResult.jsx */
+.hub-home-stage { margin-bottom: 16px; }
+.gw-order-stage .boss-stage-body { min-height: 196px; }
+.hub-home-stage .boss-stage-desc { word-break: keep-all; }
+.gw-order-list { border-top: 1px solid rgba(255, 255, 255, 0.08); background: rgba(17, 23, 43, 0.88); }
+html[data-ui-theme="solid"] .gw-order-list { background: rgba(18, 22, 29, 0.9); }
+.gw-order-none { margin: 0; padding: 20px 32px; font-size: 13.5px; color: rgba(255, 255, 255, 0.66); word-break: keep-all; }
+
+.gw-order { display: flex; flex-direction: column; gap: 12px; padding: 20px 32px; }
+.gw-order + .gw-order { border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.gw-order h3 { margin: 0; font-size: 15px; font-weight: 700; color: #fff; }
+/* 상대 덱(왼쪽 빨강) → 우리 공격 덱(오른쪽 파랑). 공격 탭과 같은 색 약속 — 두 칸 색을 섞지 말 것(밍봉) */
+.gw-match { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 0; padding: 20px 32px; }
+.gw-match-enemy, .gw-match-ally { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 16px 20px; }
+.gw-match-enemy { border-radius: 16px 0 0 16px; background: rgba(196, 58, 72, 0.24); }
+.gw-match-ally { border-radius: 0 16px 16px 0; background: rgba(52, 120, 206, 0.2); }
+.gw-match h4 { margin: 0; font-size: 13.5px; font-weight: 700; line-height: 1.4; }
+.gw-match-enemy h4 { color: #ffaeae; }
+.gw-match-ally h4 { color: #9ccbff; }
+.gw-match-enemy header { display: flex; align-items: center; justify-content: space-between; }
+.gw-match-enemy .gw-order-open { flex: none; flex-direction: column; align-items: flex-start; gap: 10px; }
+.gw-match-enemy strong { font-size: 18px; font-weight: 700; line-height: 1.35; letter-spacing: -0.02em; color: #fff; overflow-wrap: anywhere; }
+.gw-order-gone { margin: 0; font-size: 13px; color: rgba(255, 255, 255, 0.6); }
+/* 관리자 코멘트 — 이 칸에서 가장 먼저 읽혀야 함 */
+.gw-order-memo { padding-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+.gw-order-memo .gw-order-text { font-size: 15.5px; font-weight: 600; color: #fff; }
+.gw-order-memo > span { display: flex; align-items: baseline; gap: 12px; margin-top: 6px; font-size: 12.5px; color: rgba(255, 255, 255, 0.62); font-variant-numeric: tabular-nums; }
+.gw-order-memo button, .gw-order-all { padding: 4px 0; border: 0; background: none; color: rgba(255, 255, 255, 0.8); font: 600 12.5px/1.4 inherit; font-family: inherit; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.35); text-underline-offset: 3px; cursor: pointer; }
+.gw-order-memo button:hover, .gw-order-all:hover { color: #fff; }
+.gw-order-memo-add { padding: 13px 16px; border: 1px dashed rgba(255, 255, 255, 0.22); border-radius: 14px; background: none; color: rgba(255, 255, 255, 0.72); font: 600 14px/1.4 inherit; font-family: inherit; text-align: left; cursor: pointer; }
+.gw-order-memo-add:hover { border-color: rgba(255, 255, 255, 0.45); color: #fff; }
+.gw-order-all { align-self: flex-start; margin-top: 6px; }
+.gw-order-picker-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.gw-order-picker .gw-attack-search { flex: none; width: 100%; max-width: none; margin: 0; box-sizing: border-box; }
+.gw-order.gw-order-extra { padding: 14px 32px; }
+.gw-order-text { margin: 0; max-width: 78ch; font-size: 15px; line-height: 1.65; color: rgba(255, 255, 255, 0.92); white-space: pre-wrap; overflow-wrap: anywhere; }
+.gw-order-tools { display: inline-flex; gap: 14px; margin-left: auto; }
+.gw-order-tools button { padding: 4px 0; border: 0; background: none; color: rgba(255, 255, 255, 0.62); font: 600 13px/1.4 inherit; font-family: inherit; cursor: pointer; }
+.gw-order-tools button:hover { color: #fff; }
+.gw-order-fold { display: flex; align-items: center; gap: 8px; width: 100%; padding: 0; border: 0; background: none; color: rgba(255, 255, 255, 0.62); font: 600 13px/1.4 inherit; font-family: inherit; text-align: left; cursor: pointer; }
+.gw-order-fold span { margin-left: auto; }
+.gw-order-fold svg, .gw-order-fold img { transition: transform 0.18s; }
+.gw-order-fold[aria-expanded="true"] > :last-child { transform: rotate(180deg); }
+
+/* 공격 탭 위 가이드라인 */
+.gw-guide-box { margin-bottom: 14px; border: 1px solid var(--glass-border); border-radius: 16px; background: var(--glass-bg); }
+.gw-guide-box .gw-order { padding: 16px 20px; }
+
+/* 글 아래에 붙는 공략 */
+.gw-order-guides { display: flex; flex-direction: column; margin: -4px 0; }
+.gw-order-counter { display: flex; flex-direction: column; gap: 9px; min-width: 0; padding: 12px 0; }
+.gw-order-counter-open { display: flex; align-items: center; gap: 6px 12px; width: 100%; min-width: 0; padding: 0; border: 0; background: none; color: rgba(255, 255, 255, 0.6); font-family: inherit; text-align: left; cursor: pointer; }
+.gw-order-counter .gw-order-copy { flex: 1 1 0; }
+.gw-order-counter-open:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.gw-order-counter + .gw-order-counter { border-top: 1px solid rgba(255, 255, 255, 0.06); }
+.gw-order-open { flex: 1 1 260px; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 0; border: 0; background: none; color: rgba(255, 255, 255, 0.6); font-family: inherit; text-align: left; cursor: pointer; }
+.gw-order-open:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.gw-order-copy { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 8px; min-width: 0; }
+.gw-order-copy strong { font-size: 14.5px; font-weight: 700; line-height: 1.35; color: #fff; overflow-wrap: anywhere; }
+.gw-order-copy small { font-size: 12.5px; color: rgba(255, 255, 255, 0.62); overflow-wrap: anywhere; }
+.gw-order-copy .gw-deck-brief { flex-basis: 100%; }
+.gw-order-copy em { padding: 1px 7px; border-radius: 6px; background: #9ccbff; color: #0e2036; font-size: 11.5px; font-weight: 700; font-style: normal; line-height: 1.5; }
+
+.gw-deck-brief { display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 13px; line-height: 1.45; color: rgba(255, 255, 255, 0.72); }
+.gw-deck-brief b { font-weight: 600; color: #fff; }
+
+/* 오더 입력칸 */
+.gw-compose { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.gw-compose textarea { width: 100%; box-sizing: border-box; padding: 13px 15px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px; background: rgba(8, 12, 26, 0.5); color: #fff; font: 500 15px/1.6 inherit; font-family: inherit; resize: vertical; }
+.gw-compose textarea::placeholder { color: rgba(255, 255, 255, 0.5); }
+.gw-compose textarea:focus { outline: none; border-color: rgba(255, 255, 255, 0.45); }
+.gw-order-pick { max-height: 300px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px; background: rgba(8, 12, 26, 0.34); }
+.gw-order-pick .gw-order-none { padding: 14px; }
+.gw-order-pick button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 9px 12px; border: 0; background: none; color: #fff; font-family: inherit; text-align: left; cursor: pointer; }
+.gw-order-pick button + button { border-top: 1px solid rgba(255, 255, 255, 0.07); }
+.gw-order-pick button:hover { background: rgba(255, 255, 255, 0.05); }
+.gw-order-pick strong { flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.gw-order-pick button[aria-pressed="true"] { background: rgba(255, 255, 255, 0.08); }
+.gw-order-pick i { display: grid; place-items: center; flex-shrink: 0; width: 24px; height: 24px; box-sizing: border-box; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 7px; }
+.gw-order-pick [aria-pressed="true"] i { border-color: #fff; background: #fff; color: #16181f; }
+.gw-order-pick small { max-width: 40%; font-size: 12px; color: rgba(255, 255, 255, 0.62); overflow-wrap: anywhere; }
+.gw-compose-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.gw-compose-foot .btn-ops { min-width: 76px; justify-content: center; }
+.gw-compose-foot .btn-ops:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* 성공 · 실패 — 누른 것만 색이 들어옴 */
+/* 공격 덱 밑 정보 박스 — 승률 · 진 이유 · 후기 */
+.gw-info { display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; border-radius: 12px; background: rgba(8, 12, 26, 0.42); font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, 0.74); font-variant-numeric: tabular-nums; }
+.gw-info.is-empty { color: rgba(255, 255, 255, 0.55); }
+.gw-info-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; }
+.gw-info-line strong { font-size: 15px; font-weight: 700; color: #fff; }
+.gw-info-line strong.is-win { color: #7fdcae; }
+.gw-info-line strong.is-lose { color: #ffb4b4; }
+.gw-info-line button { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; padding: 4px 0; border: 0; background: none; color: #fff; font: 600 13px/1.4 inherit; font-family: inherit; cursor: pointer; }
+.gw-info-line button > :last-child { transition: transform 0.18s; }
+.gw-info-line button[aria-expanded="true"] > :last-child { transform: rotate(180deg); }
+.gw-info-why { margin: 0; word-break: keep-all; }
+.gw-info-why b { margin-left: 4px; font-weight: 600; color: #ffb4b4; }
+.gw-my-result { flex-shrink: 0; font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, 0.82); white-space: nowrap; }
+.gw-my-result.is-win { color: #7fdcae; }
+.gw-my-result.is-lose { color: #ffb4b4; }
+.gw-counter-item { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+
+/* 덱 상세 창 */
+.gw-inspect-modal { display: flex; flex-direction: column; gap: 12px; max-height: 90vh; box-sizing: border-box; padding: 16px; border-radius: 18px; overflow-y: auto; }
+.gw-inspect-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; width: 100%; }
+.gw-inspect-head h3 { display: flex; align-items: flex-start; gap: 7px; min-width: 0; margin: 0; font-size: 17px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.gw-inspect-head button { flex-shrink: 0; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; }
+.gw-inspect-sub { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; }
+.gw-inspect-sub > div { min-width: 0; }
+.gw-inspect-sub .btn-ops { flex-shrink: 0; padding: 6px 11px; font-size: 12px; white-space: nowrap; }
+.gw-result { display: flex; flex-direction: column; gap: 10px; width: 100%; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.gw-result-mine-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.gw-result-mine-row > span { font-size: 14px; font-weight: 600; color: #fff; white-space: nowrap; }
+.gw-result-mine-row .gw-result-btns { flex: 0 1 180px; }
+.gw-result-hint { margin: 0; font-size: 12.5px; line-height: 1.5; color: rgba(255, 255, 255, 0.62); word-break: keep-all; }
+.gw-result-btns { display: flex; flex-shrink: 0; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 10px; overflow: hidden; }
+.gw-result-btns button { flex: 1 1 0; height: 40px; padding: 0 12px; border: 0; background: rgba(255, 255, 255, 0.06); color: rgba(255, 255, 255, 0.86); font: 600 13px/1 inherit; font-family: inherit; cursor: pointer; transition: background 0.15s; }
+.gw-result-btns button + button { border-left: 1px solid rgba(255, 255, 255, 0.16); }
+.gw-result-btns button:hover { background: rgba(255, 255, 255, 0.14); }
+.gw-result-btns button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.gw-result-btns .is-win[aria-pressed="true"] { background: #2f9e6b; color: #fff; }
+.gw-result-btns .is-lose[aria-pressed="true"] { background: #c24a4a; color: #fff; }
+.gw-result-form { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.gw-result-reasons { display: flex; flex-wrap: wrap; gap: 6px; }
+.gw-result-reasons button { height: 32px; padding: 0 12px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 10px; background: none; color: rgba(255, 255, 255, 0.82); font: 600 12.5px/1 inherit; font-family: inherit; cursor: pointer; }
+.gw-result-reasons button:hover { background: rgba(255, 255, 255, 0.08); }
+.gw-result-reasons [aria-pressed="true"] { background: #fff; border-color: #fff; color: #16181f; }
+.gw-result-note { display: flex; gap: 8px; }
+.gw-result-note input { flex: 1 1 auto; min-width: 0; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 10px; background: rgba(8, 12, 26, 0.5); color: #fff; font: 500 13.5px/1 inherit; font-family: inherit; }
+.gw-result-note input:focus { outline: none; border-color: rgba(255, 255, 255, 0.45); }
+.gw-result-note .btn-quiet { flex-shrink: 0; }
+/* 공격 후기 — 정해진 높이만 펼치고 안에서 스크롤 */
+.gw-reviews { max-height: 190px; margin: 2px 0 0; padding: 0 10px 0 0; border-top: 1px solid rgba(255, 255, 255, 0.1); overflow-y: auto; overscroll-behavior: contain; list-style: none; }
+.gw-reviews li > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.gw-reviews li { padding: 9px 0; font-size: 13.5px; line-height: 1.5; color: rgba(255, 255, 255, 0.92); }
+.gw-reviews li + li { border-top: 1px solid rgba(255, 255, 255, 0.07); }
+.gw-reviews b { flex-shrink: 0; font-size: 12.5px; font-weight: 700; }
+.gw-reviews .is-win { color: #7fdcae; }
+.gw-reviews .is-lose { color: #ffb4b4; }
+.gw-reviews span { min-width: 0; overflow-wrap: anywhere; }
+.gw-reviews small { font-size: 12px; color: rgba(255, 255, 255, 0.6); }
+
+@media (max-width: 760px) {
+  .hub-home-stage { margin-bottom: 12px; }
+  .gw-order-stage .boss-stage-body { min-height: 166px; }
+  .hub-home-stage .boss-stage-desc { max-width: 210px; }
+  .gw-order, .gw-order-none { padding: 16px; }
+  .gw-match { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+  .gw-match-enemy, .gw-match-ally { padding: 14px; }
+  .gw-match-enemy { gap: 8px; border-radius: 16px 16px 0 0; }
+  .gw-match-ally { border-radius: 0 0 16px 16px; }
+  .gw-match-enemy .gw-order-open { flex-direction: row; align-items: center; }
+  .gw-order-open { flex-basis: 100%; }
+  .gw-result-reasons button { height: 36px; }
+  .gw-result-note input { height: 40px; font-size: 16px; }
+  .gw-compose textarea { font-size: 16px; }
+  .gw-order.gw-order-extra { padding: 12px 16px; }
+  /* 버튼 3개는 좁은 폭에서 넘침 — 공격 탭은 바로 위 탭 줄에 있음 */
+  .gw-order-toattack { display: none; }
+  .gw-info { padding: 9px 10px; font-size: 12.5px; }
+  .gw-info-line { gap: 2px 7px; }
+  .gw-info-line strong { font-size: 14px; }
+  .gw-info-line button { font-size: 12.5px; }
+}
+/* 공격 탭 카운터 덱 줄이 칸 배치(grid)로 바뀌는 폭(index.css) — 따로 한 줄을 줘서 손잡이 칸을 밀지 않게 */
+@media (max-width: 1020px) {
+  .gw-counter-row > .gw-my-result { grid-column: 1 / -1; justify-self: center; }
+}
+
+/* ── 길드전 방어 1덱 ~ 5덱 칸 ── */
+.gw-lines { border-radius: 20px; background: rgba(24, 48, 88, 0.5); overflow: hidden; }
+.gw-line { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 0 20px; padding: 20px 22px; }
+.gw-line + .gw-line { border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.gw-line.is-drop-target { background: rgba(125, 180, 255, 0.14); box-shadow: inset 3px 0 0 #7db4ff; }
+.gw-line-head { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding-top: 4px; }
+.gw-line-head h3 { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.2; color: #fff; word-break: keep-all; }
+.gw-line-head h3 b { margin-right: 1px; font-size: 32px; font-weight: 700; line-height: 1; color: #9cc7ff; }
+.gw-line-add { display: inline-flex; align-items: center; gap: 5px; padding: 6px 0; border: 0; background: none; font-family: inherit; font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, 0.72); white-space: nowrap; cursor: pointer; }
+.gw-line-add:hover { color: #fff; }
+.gw-line-empty { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 52px; padding: 0 16px; border: 1px dashed rgba(255, 255, 255, 0.2); border-radius: 14px; background: none; font-family: inherit; font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.7); cursor: pointer; }
+.gw-line-empty:hover { border-color: rgba(255, 255, 255, 0.4); color: #fff; }
+.gw-line-pick .kind-toggle-btn { min-width: 44px; padding-inline: 0; }
+.gw-line-pick-pc { margin-left: 16px; }
+.gw-defense-edit-modal .editing-build-modal-title-row { align-items: center; }
+.gw-line-pick-mobile { display: none; }
+.gw-line-pick .kind-toggle-btn.is-on { background: #7db4ff; color: #0b1730; }
+@media (max-width: 980px) {
+  /* 좁은 폭은 바깥 여백 없이 — 카드가 좁아지면 초상화와 수정 버튼이 겹침 */
+  .gw-lines { border-radius: 0; background: none; }
+  .gw-line { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px 0; }
+  .gw-line-pick-pc { display: none; }
+  .gw-line-pick-mobile { display: contents; }
+  .gw-line-pick-mobile .deck-edit-head-label { width: 100%; text-align: left; }
+  .gw-line .gw-defense-card > .community-pvp-card-head > .community-pvp-card-actions .gw-defense-alt-btn { padding-inline: 5px; gap: 4px; }
+  .gw-line-head { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 0 4px; }
+  .gw-line-head h3 { font-size: 16px; }
+  .gw-line-head h3 b { font-size: 26px; }
+  .gw-line-add { margin-left: auto; }
+}

@@ -39,14 +39,14 @@
   gap: 8px;
   margin: 0;
   font-size: 18px;
-  font-weight: 900;
+  font-weight: 700;
   color: var(--gold-primary);
 }
 
 .opsx-subtitle {
   margin: 0 0 4px;
   font-size: 15px;
-  font-weight: 900;
+  font-weight: 700;
   color: #fff;
 }
 
@@ -64,7 +64,7 @@
   background: rgba(239, 68, 68, 0.1);
   color: #fecaca;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .opsx-empty {
@@ -82,7 +82,7 @@
   background: rgba(255, 255, 255, 0.04);
   color: #e2e8f0;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
 }
@@ -118,7 +118,7 @@
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   color: rgba(226, 232, 240, 0.8);
 }
 
@@ -128,14 +128,14 @@
   gap: 8px;
   margin-top: 6px;
   font-size: 24px;
-  font-weight: 900;
+  font-weight: 700;
   color: #fff;
   font-variant-numeric: tabular-nums;
 }
 
 .opsx-kpi-sub {
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   color: rgb(var(--kpi-tone));
 }
 
@@ -154,7 +154,7 @@
   background: transparent;
   color: rgba(226, 232, 240, 0.75);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 .opsx-seg button.is-on {
@@ -249,7 +249,7 @@
   border: 1px solid rgba(255, 255, 255, 0.18);
   color: #fff;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -314,7 +314,7 @@
   background: rgba(245, 201, 106, 0.18);
   color: var(--gold-primary);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .opsx-rank-name {
@@ -324,14 +324,14 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   color: #fff;
 }
 
 .opsx-rank-val {
   flex-shrink: 0;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   color: rgba(203, 213, 225, 0.9);
   font-variant-numeric: tabular-nums;
 }
@@ -362,7 +362,7 @@
   padding: 2px 8px;
   border-radius: 999px;
   font-size: 11px;
-  font-weight: 900;
+  font-weight: 700;
   white-space: nowrap;
 }
 .opsx-badge.tone-red {
@@ -416,7 +416,7 @@
   background: rgba(8, 12, 22, 0.75);
   color: #fff;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 .opsx-select option {
@@ -441,7 +441,7 @@
   background: rgba(255, 255, 255, 0.03);
   color: rgba(226, 232, 240, 0.85);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 .opsx-chip > span {
@@ -489,7 +489,7 @@
   padding: 10px 12px;
   text-align: left;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.02em;
   color: rgba(148, 163, 184, 0.95);
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
@@ -527,7 +527,7 @@
 }
 
 .opsx-cell-main {
-  font-weight: 900;
+  font-weight: 700;
   color: #fff;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -583,7 +583,7 @@
 
 .opsx-detail-name {
   font-size: 17px;
-  font-weight: 900;
+  font-weight: 700;
   color: #fff;
   word-break: break-all;
 }
@@ -636,7 +636,7 @@
   background: rgba(94, 200, 255, 0.12);
   color: #93d8ff;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .opsx-open-btn {
@@ -674,7 +674,7 @@
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 700;
   color: #fff;
   overflow: hidden;
   white-space: nowrap;
@@ -685,7 +685,7 @@
   padding: 1px 6px;
   border-radius: 6px;
   font-size: 10px;
-  font-weight: 900;
+  font-weight: 700;
   background: rgba(255, 255, 255, 0.08);
   color: rgba(203, 213, 225, 0.95);
 }
@@ -723,7 +723,7 @@
   background: rgba(239, 68, 68, 0.1);
   color: #fecaca;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 .opsx-kick:hover:not(:disabled) {
@@ -755,7 +755,7 @@
   background: none;
   color: #93d8ff;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   text-align: left;
   cursor: pointer;
 }
@@ -802,19 +802,19 @@
 /* 메인 편집 — 유저가 제출한 메타 덱 (OpsMetaDeckSubmissions) */
 .opsx-subs { width: min(1100px, 96vw); max-height: 90vh; overflow-y: auto; padding: 20px; border-radius: 26px; display: flex; flex-direction: column; gap: 12px; color: #fff; }
 .opsx-subs-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.opsx-subs-head h3 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 900; }
+.opsx-subs-head h3 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; }
 .opsx-subs-head button { background: none; border: none; color: #fff; cursor: pointer; display: flex; }
 .opsx-subs-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-.opsx-subs-tabs button { padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.05); color: #cbd5e1; font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
-.opsx-subs-tabs button b { margin-left: 4px; font-weight: 900; opacity: 0.8; }
+.opsx-subs-tabs button { padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.05); color: #cbd5e1; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.opsx-subs-tabs button b { margin-left: 4px; font-weight: 700; opacity: 0.8; }
 .opsx-subs-tabs button.is-on { background: rgba(236, 232, 224, 0.92); border-color: transparent; color: #161616; }
-.opsx-subs-error { margin: 0; padding: 8px 12px; border-radius: 10px; background: rgba(239, 68, 68, 0.18); color: #fecaca; font-size: 12.5px; font-weight: 800; }
+.opsx-subs-error { margin: 0; padding: 8px 12px; border-radius: 10px; background: rgba(239, 68, 68, 0.18); color: #fecaca; font-size: 12.5px; font-weight: 700; }
 .opsx-subs-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 500px), 1fr)); gap: 12px; }
 .opsx-sub { display: flex; gap: 12px; padding: 12px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(8, 12, 22, 0.45); }
 .opsx-sub-deck { width: 230px; flex-shrink: 0; }
 .opsx-sub-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 700; }
-.opsx-sub-status { align-self: flex-start; padding: 1px 9px; border-radius: 999px; border: 1px solid; font-size: 11px; font-weight: 900; }
-.opsx-sub-title { font-size: 15px; font-weight: 900; }
+.opsx-sub-status { align-self: flex-start; padding: 1px 9px; border-radius: 999px; border: 1px solid; font-size: 11px; font-weight: 700; }
+.opsx-sub-title { font-size: 15px; font-weight: 700; }
 .opsx-sub-desc { color: rgba(255, 255, 255, 0.78); line-height: 1.5; }
 .opsx-approve { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; padding: 10px; border-radius: 12px; background: rgba(0, 0, 0, 0.28); }
 .opsx-approve-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
@@ -822,7 +822,7 @@
 .opsx-approve-slots button small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: rgba(255, 255, 255, 0.6); }
 .opsx-approve-slots button.is-on { border-color: var(--gold-primary); background: rgba(236, 232, 224, 0.18); color: #fff; }
 .opsx-approve-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.opsx-approve-fields input { padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border-gold); background: #07090e; color: #fff; font: inherit; font-size: 12.5px; font-weight: 800; min-width: 0; }
+.opsx-approve-fields input { padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border-gold); background: #07090e; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; min-width: 0; }
 @media (max-width: 640px) {
   .opsx-sub { flex-direction: column; }
   .opsx-sub-deck { width: 100%; }

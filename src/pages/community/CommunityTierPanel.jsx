@@ -10,6 +10,8 @@ import {
 import { useSuperAdmin } from '../../context/SuperAdminContext';
 import HeroPortraitCard from '../../components/HeroPortraitCard';
 import Icon from '../../components/icons/Icon';
+import BossStage from '../../components/BossStage';
+import { heroLabel } from '../../lib/heroName';
 
 const ROLE_COLS = [
   { id: 'offensive', label: ROLE_LABELS.offensive },
@@ -17,12 +19,13 @@ const ROLE_COLS = [
   { id: 'defensive', label: ROLE_LABELS.defensive },
   { id: 'support', label: ROLE_LABELS.support },
   { id: 'universal', label: ROLE_LABELS.universal },
+  { id: 'chaos', label: ROLE_LABELS.chaos },
 ];
 
 const POOL_ROLE_FILTERS = [{ id: 'all', label: '전체' }, ...ROLE_COLS];
 
 function cleanName(hero) {
-  return String(hero?.name || '').replace('(각성)', '').trim();
+  return heroLabel(hero?.name);
 }
 
 function findHero(id) {
@@ -184,49 +187,28 @@ export default function CommunityTierPanel() {
 
   return (
     <div className="hub-tier">
-      <div className="hub-tier-head">
-        <div className="glass-inset hub-tier-modes" role="tablist" aria-label="티어리스트 모드">
-          {COMMUNITY_TIER_SECTIONS.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              role="tab"
-              aria-selected={section === s.id}
-              className={`hub-tier-mode${section === s.id ? ' is-on' : ''}`}
-              onClick={() => setSection(s.id)}
-              disabled={editing}
-            >
-              {s.label}
+      <BossStage
+        label="티어리스트 모드"
+        art="tier"
+        tone="#ec84c4"
+        title={`${COMMUNITY_TIER_SECTIONS.find((s) => s.id === section)?.label || ''} 티어 리스트`}
+        desc={updatedAt ? `${new Date(updatedAt).toLocaleDateString('ko-KR')} 갱신` : '역할군별 영웅 티어'}
+        tabs={COMMUNITY_TIER_SECTIONS.map((s) => ({ id: s.id, name: s.label }))}
+        value={section}
+        onChange={(id) => { if (!editing) setSection(id); }}
+        secondary={!isSuperAdmin ? null : editing ? (
+          <>
+            <button type="button" className="btn-ops" onClick={onSave} disabled={busy}>
+              <Icon name="save" size={14} /> {busy ? '저장 중…' : '저장'}
             </button>
-          ))}
-        </div>
-
-        <div className="hub-tier-actions">
-          {updatedAt ? (
-            <span className="hub-tier-updated">
-              갱신 {new Date(updatedAt).toLocaleDateString('ko-KR')}
-            </span>
-          ) : null}
-          {isSuperAdmin ? (
-            editing ? (
-              <>
-                <button type="button" className="tierlist-reset" onClick={cancelEdit} disabled={busy}>
-                  취소
-                </button>
-                <button type="button" className="btn-ops" onClick={onSave} disabled={busy}>
-                  <Icon name="save" size={14} />
-                  {busy ? '저장 중…' : '저장'}
-                </button>
-              </>
-            ) : (
-              <button type="button" className="btn-ops" onClick={startEdit}>
-                <Icon name="edit" size={14} />
-                수정
-              </button>
-            )
-          ) : null}
-        </div>
-      </div>
+            <button type="button" className="btn-quiet" onClick={cancelEdit} disabled={busy}>취소</button>
+          </>
+        ) : (
+          <button type="button" className="btn-ops" onClick={startEdit}>
+            <Icon name="edit" size={14} /> 수정
+          </button>
+        )}
+      />
 
       {loadError ? <div className="hub-tier-error">{loadError}</div> : null}
 
@@ -266,9 +248,9 @@ export default function CommunityTierPanel() {
                     <img src={tier.iconUrl} alt={tier.id} />
                   </div>
                   {ROLE_COLS.map((r) => (
-                    <div key={r.id} className="glass-inset hub-tier-cell">
+                    <div key={r.id} className={`hub-tier-cell${(byRole[r.id] || []).length ? '' : ' is-empty'}`}>
                       {(byRole[r.id] || []).length === 0 ? (
-                        <span className="hub-tier-cell-empty">{editing ? '드롭' : '—'}</span>
+                        <span className="hub-tier-cell-empty">{editing ? '드롭' : ''}</span>
                       ) : (
                         (byRole[r.id] || []).map((hero) => (
                           <HeroChip

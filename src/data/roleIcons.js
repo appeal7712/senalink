@@ -5,6 +5,7 @@ export const ROLE_ICONS = {
   defensive: '/images/common/방어형 아이콘.png',
   support:   '/images/common/지원형 아이콘.png',
   universal: '/images/common/만능형 아이콘.png',
+  chaos:     '/images/common/혼돈형 아이콘.png',
 };
 
 export const ROLE_LABELS = {
@@ -13,4 +14,5 @@ export const ROLE_LABELS = {
   defensive: '방어형',
   support: '지원형',
   universal: '만능형',
+  chaos: '혼돈형',
 };

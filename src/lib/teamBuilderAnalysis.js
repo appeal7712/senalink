@@ -1,3 +1,5 @@
+import { heroLabel } from './heroName.js';
+
 /**
  * 팀 빌더 — 덱 영웅들의 스킬 효과를 읽어 아군 강화 / 적군 약화 / 특수 기믹 / 발동 조건 /
  * 동일 상시 효과 중복(높은 수치 하나만 적용)을 정리한다. 순수 함수 (React·Firebase 무관).
@@ -11,6 +13,7 @@ const ROLE_BY_KR = {
   방어형: 'defensive',
   지원형: 'support',
   만능형: 'universal',
+  혼돈형: 'chaos',
 };
 
 const CC_NAMES = new Set([
@@ -73,9 +76,16 @@ function lookupTooltip(tips, name) {
   return '';
 }
 
+const TOOLTIP_SKILL_LABELS = { 액티브: ['스킬1', '스킬2', '스킬'], '각성 패시브': ['각성기'], '각성 스킬': ['각성기'] };
+
 /** 툴팁 문장 → { base, enhanced } 수치(%) */
-function tooltipValue(tip) {
+function tooltipValue(tip, skillLabel) {
   const t = String(tip || '');
+  /* 스킬마다 수치가 다른 툴팁 — 「(액티브: 22% / 각성 패시브: 16%)」 레이첼 · 「(스킬1: 31% / 패시브: 23%)」 토미오카 기유 */
+  for (const [, who, n] of t.matchAll(/(각성 패시브|각성 스킬|액티브|스킬1|스킬2|기본 공격|패시브)\s*:\s*([\d.]+)%/g)) {
+    const labels = TOOLTIP_SKILL_LABELS[who] || [who];
+    if (labels.includes(skillLabel)) return { base: Number(n), enhanced: null };
+  }
   const enhanced = t.match(/스킬\s*강화\s*시\s*([\d.]+)%/);
   const withoutEnh = t.replace(/\([^)]*스킬\s*강화[^)]*\)/g, '');
   const base = withoutEnh.match(/([\d.]+)%/);
@@ -227,6 +237,9 @@ function splitAmount(head) {
     .replace(/^.*?소모하여\s+/, '');
   const exec = h.match(/생명력\s*([\d.]+%)\s*이하의 적을 즉시 처형/);
   if (exec) return { name: '처형', amount: `생명력 ${exec[1]} 이하` };
+  /* 광폭 — 불사처럼 죽을 때 되살아나는 상태, 지속은 턴이 아니라 게이지(태오 혼돈형 「광폭 상태로 부활 [10 게이지]」) */
+  const frenzy = h.match(/^광폭 상태로 부활(?:\s+(\d+)\s*게이지)?/);
+  if (frenzy) return { name: '광폭', amount: frenzy[1] ? `${frenzy[1]}게이지` : null };
   const undying = h.match(/^(불사|불굴)\s*상태로 부활/);
   if (undying) return { name: undying[1], amount: null };
   if (/연속 발동/.test(h)) {
@@ -260,7 +273,7 @@ function classify(name) {
   if (/디버프 해제/.test(n)) return 'cleanse';
   if (/버프 해제|턴제 버프 감소|버프 차단|턴제 디버프 증가/.test(n)) return 'dispel';
   if (/회복 불가|받는 회복량 감소|받는 보호막 감소/.test(n)) return 'antiheal';
-  if (/권능|부활|불사|불굴|축복|피해 면역|피해 무효화|보호막|생명력 회복|생명력 고정|지속 회복|위장|링크|방호|수호령|감쇄|엄호|흡혈|행동 제어 면역|면역$/.test(n)) return 'survival';
+  if (/권능|부활|불사|불굴|광폭|축복|피해 면역|피해 무효화|보호막|생명력 회복|생명력 고정|지속 회복|위장|링크|방호|수호령|감쇄|엄호|흡혈|행동 제어 면역|면역$/.test(n)) return 'survival';
   if (/증가|감소|강탈|취약|반사/.test(n)) return 'stat';
   return 'utility';
 }
@@ -308,7 +321,8 @@ function makeEntries({ hero, skill, target: rawTarget, raw, source, tips, rareSe
     .trim();
   const meta = readTokens(tokens, line);
   const { condition, effect } = splitCondition(core);
-  const parts = effect.split(/\s+및\s+/).map((p) => p.trim()).filter(Boolean);
+  /* 「… 적중당할 시: 디버프 해제 1개, 스킬 쿨타임 감소 10초, …」 — 조건 뒤 쉼표 나열도 효과 하나씩 */
+  const parts = effect.split(/\s시\s*:\s/.test(core) ? /\s+및\s+|,\s+/ : /\s+및\s+/).map((p) => p.trim()).filter(Boolean);
   const scope = targetScope(target);
   const side = targetSide(target);
 
@@ -340,7 +354,7 @@ function makeEntries({ hero, skill, target: rawTarget, raw, source, tips, rareSe
     const markChance = markLine ? String(tip || '').match(/([\d.]+)%\s*확률/) : null;
     const tv = category === 'cc' || category === 'dot'
       ? { base: null, enhanced: null }
-      : markLine ? { base: markChance ? Number(markChance[1]) : null, enhanced: null } : tooltipValue(tip);
+      : markLine ? { base: markChance ? Number(markChance[1]) : null, enhanced: null } : tooltipValue(tip, skillSlotLabel(skill));
     const direct = amount && /^[\d.]+%$/.test(amount) ? Number(amount.replace('%', '')) : pctInName;
     const enhanced = enhanceValues?.get(normKey(baseName)) ?? null;
     const rare = rareSet?.has(stacking ? key : normKey(baseName));
@@ -1008,17 +1022,21 @@ export function fmtFxValue(value, label, dir) {
 
 export const LEGEND_RINGS = ['불사', '권능', '부활'];
 
+/** 반지와 이름은 달라도 그 반지를 막는 패시브 — 「광폭 보유 시 불사 미발동」(태오 혼돈형, 밍봉 확인 2026-12-24) */
+const RING_BLOCKED_BY = { 광폭: '불사' };
+
 /**
- * 영웅 패시브가 자신에게 거는 불사 · 권능 · 부활 → 같은 반지는 효과 없음.
- * @returns {{ [ring]: { source: '' | '강화' | '2초월' | '6초월' } }}
+ * 영웅 패시브가 자신에게 거는 불사 · 권능 · 부활(+ 광폭) → 그 반지는 효과 없음. `by` = 막는 패시브 이름.
+ * @returns {{ [ring]: { by: string, source: '' | '강화' | '2초월' | '4초월' | '6초월' } }}
  */
 export function ownRevivals(hero) {
   const out = {};
   for (const e of collectHeroEntries(hero)) {
-    if (e.kind !== 'effect' || e.skillType !== 'passive' || !LEGEND_RINGS.includes(e.name)) continue;
+    const ring = RING_BLOCKED_BY[e.name] || e.name;
+    if (e.kind !== 'effect' || e.skillType !== 'passive' || !LEGEND_RINGS.includes(ring)) continue;
     if (!(e.scope.kind === 'self' || /^자신/.test(String(e.target || '')))) continue;
     const source = e.source === 'base' ? '' : e.source;
-    if (!out[e.name] || source === '') out[e.name] = { source };
+    if (!out[ring] || source === '') out[ring] = { by: e.name, source };
   }
   return out;
 }
@@ -1087,8 +1105,8 @@ export function effectCards(analysis, team, includeEnhance = true, { selfOnly = 
         }
         const inter = sharedRecipients(higher, x, team);
         if (inter && !inter.length) return;
-        const who = inter ? `${inter.join(' · ')}에게는` : `${best.heroName} 대상(${scopeText(best)})과 겹치는 ${x.side === 'enemy' ? '적' : '영웅'}은`;
-        partialNotes.push(`${who} ${best.heroName} ${val(best)}, 나머지는 ${x.heroName} ${val(x)}가 적용돼요.`);
+        const who = inter ? `${inter.map(heroLabel).join(' · ')}에게는` : `${heroLabel(best.heroName)} 대상(${scopeText(best)})과 겹치는 ${x.side === 'enemy' ? '적' : '영웅'}은`;
+        partialNotes.push(`${who} ${heroLabel(best.heroName)} ${val(best)}, 나머지는 ${heroLabel(x.heroName)} ${val(x)}가 적용돼요.`);
       });
     }
     const sources = [...r.byHero.values()]
@@ -1487,7 +1505,7 @@ export function buildHeroEffectIndex(allHeroes, { includeEnhance = true, rareSet
 
 /* ───────────── 편성 조건 (공격형 N명 이상 등) ───────────── */
 
-const ROLE_LABEL_KR = { offensive: '공격형', magic: '마법형', defensive: '방어형', support: '지원형', universal: '만능형' };
+const ROLE_LABEL_KR = { offensive: '공격형', magic: '마법형', defensive: '방어형', support: '지원형', universal: '만능형', chaos: '혼돈형' };
 
 function parseRoleRequirement(text) {
   const t = String(text || '');
@@ -1496,7 +1514,7 @@ function parseRoleRequirement(text) {
     const roles = parseRoles(m[1]);
     if (roles.length) return { roles, n: Number(m[3]), each: !!m[2] || roles.length > 1 };
   }
-  m = t.match(/(공격형|마법형|방어형|지원형|만능형)(?:\s*영웅)?\s*(\d+)명\s*이상\s*편성/);
+  m = t.match(/(공격형|마법형|방어형|지원형|만능형|혼돈형)(?:\s*영웅)?\s*(\d+)명\s*이상\s*편성/);
   if (m) return { roles: [ROLE_BY_KR[m[1]]], n: Number(m[2]), each: true };
   return null;
 }
@@ -1512,13 +1530,13 @@ function roleRequirementMet(e, counts) {
 }
 
 /**
- * 덱 역할 수 (+ 「아군 역할 지원」: 5인 3명·3인 2명 이상인 역할은 1명 더)
+ * 덱 역할 수 (+ 「아군 역할 지원」: 5인 3명·3인 2명 이상인 역할은 1명 더). 혼돈형은 역할 자체가 이 효과를 지님(「혼돈의 힘」)
  */
 export function teamRoleCounts(team, teamSize) {
   const counts = {};
   for (const h of team) counts[h.role] = (counts[h.role] || 0) + 1;
   const supporters = team
-    .filter((h) => (h.skills || []).some((s) => skillEffects(s).some((e) => (e.details || []).some((d) => d.includes('아군 역할 지원')))))
+    .filter((h) => h.role === 'chaos' || (h.skills || []).some((s) => skillEffects(s).some((e) => (e.details || []).some((d) => d.includes('아군 역할 지원')))))
     .map((h) => cleanHeroName(h.name));
   const support = supporters.length > 0;
   const threshold = teamSize >= 5 ? 3 : 2;
